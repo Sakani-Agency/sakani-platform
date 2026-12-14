@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,13 +21,17 @@ export async function signUp(formData: FormData) {
     redirect(`/${locale}/auth?error=invalid`);
   }
 
+  const headerStore = await headers();
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || headerStore.get("origin") || "";
+  if (!origin) redirect(`/${locale}/auth?error=configuration`);
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName, phone },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/${locale}/auth/callback`
+      emailRedirectTo: new URL(`/${locale}/auth/callback`, origin).toString()
     }
   });
 
