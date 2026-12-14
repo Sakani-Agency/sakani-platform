@@ -17,3 +17,13 @@
 - Row Level Security (RLS) is enabled on the identity tables.
 
 This is the identity foundation only. Phone OTP verification, email confirmation policy, employee invitations, and role administration UI are subsequent implementation steps.
+
+## Authentication dashboard settings
+
+In Supabase Authentication settings:
+- Enable email confirmations.
+- Add the local callback URL `http://localhost:3000/**` to the allowed redirect URLs.
+- Add the production Sakani domain callback URL after the domain is configured.
+- Configure an SMS provider before enabling phone OTP verification.
+
+The current registration form collects the customer's phone number, but it does not yet verify that number. Do not treat the phone as verified until the SMS OTP flow is implemented and tested.
