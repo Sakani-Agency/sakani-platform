@@ -1,0 +1,12 @@
+{
+  "brand": "Sakani Agency",
+  "tagline": "Your home and guide in Ethiopia",
+  "services": {
+    "realEstate": "Apartments and villas",
+    "currency": "Currency exchange",
+    "travel": "Flight tickets",
+    "shipping": "Shipping",
+    "universities": "University applications",
+    "visas": "Visas and procedural assistance"
+  }
+}
