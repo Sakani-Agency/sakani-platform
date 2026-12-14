@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/i18n/config";
+import { signIn, signUp } from "./actions";
+
+const copy = {
+  ar: {
+    title: "حساب سكني",
+    intro: "أنشئ حساباً لتتمكن من إرسال طلباتك ومتابعتها.",
+    register: "إنشاء حساب عميل",
+    name: "الاسم الكامل",
+    phone: "رقم الهاتف مع مفتاح الدولة",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور (8 أحرف على الأقل)",
+    create: "إنشاء الحساب",
+    login: "لديك حساب؟ تسجيل الدخول",
+    loginTitle: "تسجيل الدخول",
+    enter: "دخول",
+    home: "العودة للرئيسية",
+    error: "تعذر إكمال العملية. تحقق من البيانات وحاول مجدداً."
+  },
+  en: {
+    title: "Sakani account",
+    intro: "Create an account to submit and track your requests.",
+    register: "Create customer account",
+    name: "Full name",
+    phone: "Phone number with country code",
+    email: "Email address",
+    password: "Password (at least 8 characters)",
+    create: "Create account",
+    login: "Already registered? Sign in",
+    loginTitle: "Sign in",
+    enter: "Sign in",
+    home: "Back to home",
+    error: "We could not complete the request. Check your details and try again."
+  },
+  am: {
+    title: "የሳካኒ መለያ",
+    intro: "ጥያቄዎችን ለማስገባትና ለመከታተል መለያ ይፍጠሩ።",
+    register: "የደንበኛ መለያ ይፍጠሩ",
+    name: "ሙሉ ስም",
+    phone: "የሀገር መለያ ኮድ ያለው ስልክ",
+    email: "ኢሜይል",
+    password: "የይለፍ ቃል (ቢያንስ 8 ቁምፊዎች)",
+    create: "መለያ ይፍጠሩ",
+    login: "መለያ አለዎት? ይግቡ",
+    loginTitle: "ግባ",
+    enter: "ግባ",
+    home: "ወደ መነሻ ተመለስ",
+    error: "ሂደቱ አልተሳካም። መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።"
+  }
+} as const;
+
+export default async function AuthPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) notFound();
+  const locale = rawLocale;
+  const t = copy[locale];
+  const { error } = await searchParams;
+
+  return (
+    <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto grid min-h-screen max-w-5xl gap-8 px-5 py-10 md:grid-cols-2">
+      <section className="rounded-3xl bg-white p-6 shadow-sm">
+        <Link href={`/${locale}`} className="text-sm text-sakani underline">{t.home}</Link>
+        <h1 className="mt-6 text-2xl font-bold text-sakani">{t.title}</h1>
+        <p className="mt-2 text-slate-600">{t.intro}</p>
+        {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{t.error}</p> : null}
+        <h2 className="mt-8 text-lg font-semibold">{t.register}</h2>
+        <form action={signUp} className="mt-4 grid gap-3">
+          <input type="hidden" name="locale" value={locale} />
+          <label className="grid gap-1 text-sm">{t.name}<input required name="full_name" autoComplete="name" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.phone}<input required name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.password}<input required minLength={8} name="password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
+          <button className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.create}</button>
+        </form>
+      </section>
+      <section className="rounded-3xl border border-slate-200 p-6">
+        <h2 className="text-lg font-semibold">{t.loginTitle}</h2>
+        <form action={signIn} className="mt-4 grid gap-3">
+          <input type="hidden" name="locale" value={locale} />
+          <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.password}<input required name="password" type="password" autoComplete="current-password" className="rounded-xl border p-3" /></label>
+          <button className="rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">{t.enter}</button>
+        </form>
+      </section>
+    </main>
+  );
+}
