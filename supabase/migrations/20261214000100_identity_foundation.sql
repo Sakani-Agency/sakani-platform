@@ -115,10 +115,15 @@ create policy "organizations_select_member"
     )
   );
 
-grant select, insert, update on public.profiles to authenticated;
-grant select on public.organization_memberships to authenticated;
-grant select on public.organizations to authenticated;
+-- Restrict profile writes to basic contact fields only.
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+grant insert (id, full_name, phone) on public.profiles to authenticated;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 -- No anonymous table access. Authenticated users cannot create memberships.
 revoke all on public.organization_memberships from anon, authenticated;
 grant select on public.organization_memberships to authenticated;
+
+revoke all on public.organizations from anon, authenticated;
+grant select on public.organizations to authenticated;
