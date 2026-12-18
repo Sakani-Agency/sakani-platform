@@ -6,10 +6,10 @@ import { signIn, signUp } from "./actions";
 const copy = {
   ar: {
     title: "حساب سكني",
-    intro: "أنشئ حساباً لتتمكن من إرسال طلباتك ومتابعتها.",
+    intro: "تصفح خدماتنا بحرية، وأنشئ حساباً عند الحاجة لإرسال طلباتك ومتابعتها.",
     register: "إنشاء حساب عميل",
     name: "الاسم الكامل",
-    phone: "رقم الهاتف مع مفتاح الدولة",
+    phone: "رقم الهاتف (اختياري)",
     email: "البريد الإلكتروني",
     password: "كلمة المرور (8 أحرف على الأقل)",
     create: "إنشاء الحساب",
@@ -21,10 +21,10 @@ const copy = {
   },
   en: {
     title: "Sakani account",
-    intro: "Create an account to submit and track your requests.",
+    intro: "Browse our services freely. Create an account when you need to submit and track requests.",
     register: "Create customer account",
     name: "Full name",
-    phone: "Phone number with country code",
+    phone: "Phone number (optional)",
     email: "Email address",
     password: "Password (at least 8 characters)",
     create: "Create account",
@@ -36,10 +36,10 @@ const copy = {
   },
   am: {
     title: "የሳካኒ መለያ",
-    intro: "ጥያቄዎችን ለማስገባትና ለመከታተል መለያ ይፍጠሩ።",
+    intro: "አገልግሎቶቻችንን በነፃ ይመልከቱ። ጥያቄ ለማስገባትና ለመከታተል መለያ ይፍጠሩ።",
     register: "የደንበኛ መለያ ይፍጠሩ",
     name: "ሙሉ ስም",
-    phone: "የሀገር መለያ ኮድ ያለው ስልክ",
+    phone: "ስልክ ቁጥር (አማራጭ)",
     email: "ኢሜይል",
     password: "የይለፍ ቃል (ቢያንስ 8 ቁምፊዎች)",
     create: "መለያ ይፍጠሩ",
@@ -75,7 +75,7 @@ export default async function AuthPage({
         <form action={signUp} className="mt-4 grid gap-3">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-1 text-sm">{t.name}<input required name="full_name" autoComplete="name" className="rounded-xl border p-3" /></label>
-          <label className="grid gap-1 text-sm">{t.phone}<input required name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.phone}<input name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.password}<input required minLength={8} name="password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
           <button className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.create}</button>
