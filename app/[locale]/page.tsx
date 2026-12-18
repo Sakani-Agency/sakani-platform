@@ -24,7 +24,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Link href={`/${locale}/auth`} className="mt-6 inline-flex rounded-xl bg-sakani px-5 py-3 font-semibold text-white">
         {locale === "ar" ? "تسجيل الدخول / إنشاء حساب" : locale === "en" ? "Sign in / Create account" : "ግባ / መለያ ፍጠር"}
       </Link>
-      <Link href={`/${locale}/requests/new`} className="mt-4 inline-flex rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">\n        {locale === "ar" ? "إرسال طلب خدمة" : locale === "en" ? "Submit a service request" : "የአገልግሎት ጥያቄ ይላኩ"}\n      </Link>\n      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <Link href={`/${locale}/requests/new`} className="mt-4 inline-flex rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">
+        {locale === "ar" ? "إرسال طلب خدمة" : locale === "en" ? "Submit a service request" : "የአገልግሎት ጥያቄ ይላኩ"}
+      </Link>
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(t.services).map(([key, label]) => (
           <li key={key} className="rounded-2xl bg-white p-5 shadow">{label}</li>
         ))}
