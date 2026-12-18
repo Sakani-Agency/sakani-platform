@@ -17,7 +17,7 @@ export async function signUp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!fullName || !phone || !email || password.length < 8) {
+  if (!fullName || !email || password.length < 8) {
     redirect(`/${locale}/auth?error=invalid`);
   }
 
@@ -30,7 +30,7 @@ export async function signUp(formData: FormData) {
     email,
     password,
     options: {
-      data: { full_name: fullName, phone },
+      data: { full_name: fullName, ...(phone ? { phone } : {}) },
       emailRedirectTo: new URL(`/${locale}/auth/callback`, origin).toString()
     }
   });
