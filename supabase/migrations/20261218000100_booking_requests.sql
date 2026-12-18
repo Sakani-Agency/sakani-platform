@@ -18,7 +18,7 @@ create table if not exists public.booking_requests (
   )),
   contact_name text not null check (length(trim(contact_name)) between 2 and 120),
   phone_country_code text not null
-    check (phone_country_code ~ '^\\+[1-9][0-9]{0,3}$'),
+    check (phone_country_code ~ '^\+[1-9][0-9]{0,3}$'),
   phone_number text not null
     check (phone_number ~ '^[0-9]{6,15}$'),
   whatsapp_available boolean not null default false,
