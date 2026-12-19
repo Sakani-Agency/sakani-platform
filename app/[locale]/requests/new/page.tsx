@@ -73,13 +73,17 @@ export default async function NewRequestPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ submitted?: string; error?: string }>;
+  searchParams: Promise<{ submitted?: string; error?: string; service?: string }>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const t = copy[locale];
-  const { submitted, error } = await searchParams;
+  const { submitted, error, service } = await searchParams;
+  const validServiceKeys = services.map(([key]) => key);
+  const selectedService = validServiceKeys.includes(service ?? "")
+    ? service
+    : "realEstate";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -102,7 +106,7 @@ export default async function NewRequestPage({
         <form action={submitBookingRequest} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 shadow-sm">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-2 text-sm font-medium">{t.services}
-            <select name="service_key" required className="rounded-xl border p-3">
+            <select name="service_key" required defaultValue={selectedService} className="rounded-xl border p-3">
               {services.map(([key, ar, en, am]) => <option key={key} value={key}>{locale === "ar" ? ar : locale === "en" ? en : am}</option>)}
             </select>
           </label>
