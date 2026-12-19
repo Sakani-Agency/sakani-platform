@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { submitBookingRequest } from "./actions";
+import { submitBookingRequest } from "../actions";
 
 const copy = {
   ar: {
