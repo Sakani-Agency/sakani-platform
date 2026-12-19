@@ -95,12 +95,12 @@ export default async function NewRequestPage({
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
       {!user || !user.email_confirmed_at ? (
-        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+        <section className="mt-6 rounded-xl border border-slate-200 p-4">
           <p>{t.login}</p>
-          <Link href={`/${locale}/auth`} className="mt-4 inline-flex rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.loginLink}</Link>
+          <Link href={`/${locale}/auth`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
-      ) : (
-        <form action={submitBookingRequest} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 shadow-sm">
+      ) : null}
+      <form action={submitBookingRequest} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 shadow-sm">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-2 text-sm font-medium">{t.services}
             <select name="service_key" required defaultValue={selectedService} className="rounded-xl border p-3">
@@ -124,8 +124,7 @@ export default async function NewRequestPage({
             <textarea name="details" rows={5} maxLength={5000} className="rounded-xl border p-3" />
           </label>
           <button type="submit" className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.submit}</button>
-        </form>
-      )}
+      </form>
     </main>
   );
 }
