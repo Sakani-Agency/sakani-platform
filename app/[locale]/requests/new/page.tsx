@@ -80,10 +80,7 @@ export default async function NewRequestPage({
   const locale = rawLocale;
   const t = copy[locale];
   const { submitted, error, service } = await searchParams;
-  const validServiceKeys = services.map(([key]) => key);
-  const selectedService = validServiceKeys.includes(service ?? "")
-    ? service
-    : "realEstate";
+  const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
