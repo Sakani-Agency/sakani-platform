@@ -29,7 +29,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </Link>
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(t.services).map(([key, label]) => (
-          <li key={key} className="rounded-2xl bg-white p-5 shadow">{label}</li>
+          <li key={key}>
+            <Link
+              href={`/${locale}/requests/new?service=${encodeURIComponent(key)}`}
+              className="block rounded-2xl bg-white p-5 shadow transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sakani"
+            >
+              {label}
+            </Link>
+          </li>
         ))}
       </ul>
     </main>
