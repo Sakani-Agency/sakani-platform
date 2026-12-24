@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { updateRequestStatus } from "./actions";
+import { addTeamMember, updateRequestStatus } from "./actions";
 
 const copy = {
   ar: {
@@ -106,6 +106,14 @@ export default async function AdminPage({ params, searchParams }: {
         {["owner", "admin"].includes(membership.role) && (
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-bold">{t.staff}</h2>
+            <form action={addTeamMember} className="mb-5 grid gap-3 rounded-2xl border border-[#e7e1d6] bg-white p-5 sm:grid-cols-[1fr_220px_auto]">
+              <input type="hidden" name="locale" value={locale} />
+              <input name="user_id" required placeholder={locale === "ar" ? "معرّف المستخدم (UUID) من Supabase" : locale === "am" ? "የተጠቃሚ UUID መለያ" : "User ID (UUID) from Supabase"} className="min-w-0 rounded-xl border border-[#ddd6ca] px-3 py-2 text-sm" />
+              <select name="role" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-2 text-sm">
+                {(membership.role === "owner" ? roles : roles.filter((role) => !["owner", "admin"].includes(role))).map((role) => <option key={role} value={role}>{t.roles[role]}</option>)}
+              </select>
+              <button className="rounded-xl bg-[#202725] px-4 py-2 text-sm font-semibold text-white">{locale === "ar" ? "تفعيل العضوية" : locale === "am" ? "አባልነት አንቃ" : "Activate membership"}</button>
+            </form>
             {!team?.length ? <div className="rounded-2xl border border-dashed border-[#d8d1c4] bg-white p-6 text-sm text-[#68716e]">{t.noStaff}</div> :
               <div className="grid gap-3 sm:grid-cols-2">
                 {team.map((member) => (
