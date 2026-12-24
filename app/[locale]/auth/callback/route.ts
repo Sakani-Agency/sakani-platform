@@ -6,6 +6,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { locale: rawLocale } = await params;
   const locale = isLocale(rawLocale) ? rawLocale : "ar";
   const code = request.nextUrl.searchParams.get("code");
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const recoveryPath = `/${locale}/auth/update-password`;
+  const next = requestedNext === recoveryPath ? recoveryPath : `/${locale}/account`;
 
   if (!code) {
     return NextResponse.redirect(new URL(`/${locale}/auth?error=verification`, request.url));
@@ -15,8 +18,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
+    console.error("[sakani-auth] callback exchange failed", { code: error.code, message: error.message });
     return NextResponse.redirect(new URL(`/${locale}/auth?error=verification`, request.url));
   }
 
-  return NextResponse.redirect(new URL(`/${locale}/account`, request.url));
+  return NextResponse.redirect(new URL(next, request.url));
 }
