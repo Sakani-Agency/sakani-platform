@@ -12,6 +12,7 @@ const copy = {
     phone: "رقم الهاتف (اختياري)",
     email: "البريد الإلكتروني",
     password: "كلمة المرور (8 أحرف على الأقل)",
+    confirmPassword: "تأكيد كلمة المرور",
     create: "إنشاء الحساب",
     login: "لديك حساب؟ تسجيل الدخول",
     loginTitle: "تسجيل الدخول",
@@ -28,6 +29,7 @@ const copy = {
     phone: "Phone number (optional)",
     email: "Email address",
     password: "Password (at least 8 characters)",
+    confirmPassword: "Confirm password",
     create: "Create account",
     login: "Already registered? Sign in",
     loginTitle: "Sign in",
@@ -44,6 +46,7 @@ const copy = {
     phone: "ስልክ ቁጥር (አማራጭ)",
     email: "ኢሜይል",
     password: "የይለፍ ቃል (ቢያንስ 8 ቁምፊዎች)",
+    confirmPassword: "የይለፍ ቃል ያረጋግጡ",
     create: "መለያ ይፍጠሩ",
     login: "መለያ አለዎት? ይግቡ",
     loginTitle: "ግባ",
@@ -81,6 +84,7 @@ export default async function AuthPage({
           <label className="grid gap-1 text-sm">{t.phone}<input name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.password}<input required minLength={8} name="password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.confirmPassword}<input required minLength={8} name="confirm_password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
           <button className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.create}</button>
         </form>
       </section>
