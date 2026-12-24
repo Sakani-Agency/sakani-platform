@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { signIn, signUp } from "./actions";
+import PasswordInput from "./password-input";
 
 const copy = {
   ar: {
@@ -13,6 +14,8 @@ const copy = {
     email: "البريد الإلكتروني",
     password: "كلمة المرور (8 أحرف على الأقل)",
     confirmPassword: "تأكيد كلمة المرور",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
     create: "إنشاء الحساب",
     login: "لديك حساب؟ تسجيل الدخول",
     loginTitle: "تسجيل الدخول",
@@ -30,6 +33,8 @@ const copy = {
     email: "Email address",
     password: "Password (at least 8 characters)",
     confirmPassword: "Confirm password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     create: "Create account",
     login: "Already registered? Sign in",
     loginTitle: "Sign in",
@@ -47,6 +52,8 @@ const copy = {
     email: "ኢሜይል",
     password: "የይለፍ ቃል (ቢያንስ 8 ቁምፊዎች)",
     confirmPassword: "የይለፍ ቃል ያረጋግጡ",
+    showPassword: "የይለፍ ቃል አሳይ",
+    hidePassword: "የይለፍ ቃል ደብቅ",
     create: "መለያ ይፍጠሩ",
     login: "መለያ አለዎት? ይግቡ",
     loginTitle: "ግባ",
@@ -83,8 +90,8 @@ export default async function AuthPage({
           <label className="grid gap-1 text-sm">{t.name}<input required name="full_name" autoComplete="name" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.phone}<input name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
-          <label className="grid gap-1 text-sm">{t.password}<input required minLength={8} name="password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
-          <label className="grid gap-1 text-sm">{t.confirmPassword}<input required minLength={8} name="confirm_password" type="password" autoComplete="new-password" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.password}<PasswordInput required minLength={8} name="password" autoComplete="new-password" showLabel={t.showPassword} hideLabel={t.hidePassword} /></label>
+          <label className="grid gap-1 text-sm">{t.confirmPassword}<PasswordInput required minLength={8} name="confirm_password" autoComplete="new-password" showLabel={t.showPassword} hideLabel={t.hidePassword} /></label>
           <button className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.create}</button>
         </form>
       </section>
@@ -93,7 +100,7 @@ export default async function AuthPage({
         <form action={signIn} className="mt-4 grid gap-3">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
-          <label className="grid gap-1 text-sm">{t.password}<input required name="password" type="password" autoComplete="current-password" className="rounded-xl border p-3" /></label>
+          <label className="grid gap-1 text-sm">{t.password}<PasswordInput name="password" autoComplete="current-password" showLabel={t.showPassword} hideLabel={t.hidePassword} /></label>
           <button className="rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">{t.enter}</button>
         </form>
         <Link href={`/${locale}/auth/forgot-password`} className="mt-4 inline-block text-sm text-sakani underline">{t.forgot}</Link>
