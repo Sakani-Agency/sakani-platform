@@ -88,9 +88,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <main dir={dirOf(locale)} className="min-h-screen bg-[#f3f0e9] text-[#252a28]">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
-        <Link href={`/${locale}`} aria-label={t.brand} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
-        <nav aria-label={t.languages} className="flex items-center gap-3 text-xs font-semibold text-[#626965] sm:gap-5 sm:text-sm">
+      <header className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-4">
+        <div aria-hidden="true" />
+        <Link href={`/${locale}`} aria-label={t.brand} className="justify-self-center rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
+        <nav aria-label={t.languages} className="flex items-center justify-self-end gap-2 text-[11px] font-semibold text-[#626965] sm:gap-4 sm:text-sm">
           {locales.map((l) => (
             <Link key={l} href={`/${l}`} lang={l} className={l === locale ? "text-[#a47f37] underline underline-offset-4" : "hover:text-[#a47f37]"}>
               {l.toUpperCase()}
@@ -105,17 +106,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="relative overflow-hidden bg-[#202725] text-white">
         <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full border border-[#c6a45b]/20" />
         <div className="pointer-events-none absolute -left-10 -top-16 h-52 w-52 rounded-full border border-[#c6a45b]/20" />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:py-20 md:grid-cols-[1.05fr_0.95fr] md:py-24">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 px-5 py-12 text-center sm:py-16 md:py-20">
           <div className="relative">
             <p className="mb-5 inline-flex items-center gap-3 text-sm font-semibold tracking-[0.12em] text-[#d6b66f]"><span className="h-px w-8 bg-[#d6b66f]" />{t.brand}<span className="h-px w-8 bg-[#d6b66f]" /></p>
-            <h1 className="max-w-3xl text-4xl font-bold leading-[1.5] sm:text-5xl md:text-6xl">{t.tagline}</h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-[#e0e3e1] sm:text-lg">{t.intro}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.5] sm:text-5xl md:text-6xl">{t.tagline}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#e0e3e1] sm:text-lg">{t.intro}</p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a href="#services" className="rounded-full bg-[#c6a45b] px-7 py-3 font-bold text-[#202725] transition hover:bg-[#dfc27f]">{t.explore}</a>
               <Link href={`/${locale}/requests/new`} className="rounded-full border border-white/40 px-7 py-3 font-semibold text-white transition hover:border-[#d6b66f] hover:text-[#e4c77f]">{t.contact}</Link>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-xl">
+          <div className="relative mx-auto w-full max-w-3xl">
             <div className="absolute -inset-4 rounded-[2.5rem] border border-[#c6a45b]/20" />
             <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#39443e] via-[#29332f] to-[#171e1b] p-5 shadow-2xl shadow-black/30 sm:p-7">
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-[#d6b66f]/20" />
@@ -157,8 +158,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {t.services.map(([key, title, description, icon, image]) => (
-            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-3xl border border-[#e2ded5] bg-white p-7 shadow-[0_8px_30px_rgba(32,39,37,0.04)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_18px_45px_rgba(32,39,37,0.10)]">
-              <div className="relative -mx-7 -mt-7 mb-6 h-44 overflow-hidden bg-[#e8e3d8]"><img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#202725]/55 via-transparent to-transparent" /><div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div></div>
+            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-[28px] border border-[#e2ded5] bg-white p-6 shadow-[0_12px_35px_-25px_rgba(32,39,37,.32)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_24px_55px_-28px_rgba(32,39,37,.35)]">
+              <div className="relative -mx-6 -mt-6 mb-6 h-52 overflow-hidden bg-[#e8e3d8]"><img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#202725]/55 via-transparent to-transparent" /><div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div></div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
               <span className="mt-5 inline-flex text-sm font-bold text-[#9a7839]">{locale === "ar" ? "اطلب الخدمة ←" : locale === "en" ? "Request service →" : "አገልግሎት ይጠይቁ →"}</span>
