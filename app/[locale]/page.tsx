@@ -157,7 +157,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {t.services.map(([key, title, description, icon]) => (
-            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/requests/new?service=${encodeURIComponent(key)}`} className="group relative overflow-hidden rounded-3xl border border-[#e2ded5] bg-white p-7 shadow-[0_8px_30px_rgba(32,39,37,0.04)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_18px_45px_rgba(32,39,37,0.10)]">
+            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-3xl border border-[#e2ded5] bg-white p-7 shadow-[0_8px_30px_rgba(32,39,37,0.04)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_18px_45px_rgba(32,39,37,0.10)]">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#e8dfca] bg-gradient-to-br from-[#f5f0e6] to-[#ebe4d5] text-3xl text-[#9a7839] shadow-sm transition group-hover:scale-105 group-hover:bg-[#202725] group-hover:text-[#e4c77f]">{icon}</div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
