@@ -18,7 +18,7 @@ const copy = {
     submit: "إرسال الطلب",
     login: "لإرسال طلب، سجّل الدخول أولاً ثم أكّد بريدك الإلكتروني.",
     loginLink: "تسجيل الدخول أو إنشاء حساب",
-    success: "تم استلام طلبك بنجاح. سيظهر ضمن طلباتك بعد تفعيل سجل الطلبات.",
+    success: "تم استلام طلبك بنجاح. سيقوم فريق سكني بمراجعته والتواصل معك.",
     invalid: "تحقق من البيانات المدخلة. تأكد من مفتاح الدولة ورقم الهاتف.",
     failed: "تعذر إرسال الطلب الآن. حاول مرة أخرى.",
     home: "الرئيسية"
@@ -35,7 +35,7 @@ const copy = {
     submit: "Submit request",
     login: "Please sign in and confirm your email before submitting a request.",
     loginLink: "Sign in or create an account",
-    success: "Your request was received successfully.",
+    success: "Your request was received successfully. The Sakani team will review it and contact you.",
     invalid: "Check your details, country code, and phone number.",
     failed: "We could not submit your request. Please try again.",
     home: "Home"
