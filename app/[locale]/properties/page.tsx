@@ -174,11 +174,41 @@ export default async function PropertiesPage({ params }: { params: Promise<{ loc
           
         </div>
 
-        <div className="my-10 overflow-hidden rounded-[28px] border border-[#e6e0d5] bg-[linear-gradient(135deg,#f1eee7,#faf9f5)] px-5 py-14 text-center sm:py-20">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[26px] border border-[#c6a45b]/30 bg-[#202725] text-4xl text-[#d6b66f] shadow-lg shadow-[#202725]/10">⌂</div>
-          <h2 className="mt-6 text-2xl font-bold tracking-tight text-[#202725]">{t.emptyTitle}</h2>
-          <p className="mx-auto mt-3 max-w-xl leading-8 text-[#68716e]">{t.emptyText}</p>
-        </div>
+        <section className="my-10">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold tracking-widest text-[#9b7938]">{locale === "ar" ? "نماذج للعرض فقط" : locale === "en" ? "SAMPLE LISTINGS" : "የማሳያ ዝርዝሮች"}</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#202725]">{locale === "ar" ? "تعرّف على شكل عروض السكن" : locale === "en" ? "Explore sample accommodation cards" : "የማሳያ መኖሪያዎችን ይመልከቱ"}</h2>
+            </div>
+            <span className="rounded-full border border-[#c6a45b]/50 bg-[#fbf6e9] px-3 py-2 text-xs font-bold text-[#80652f]">{locale === "ar" ? "بيانات وهمية — ليست متاحة للحجز" : locale === "en" ? "DEMO DATA — NOT BOOKABLE" : "የሙከራ መረጃ — ለቦታ ማስያዝ አይደለም"}</span>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { id: "demo-01", title: locale === "ar" ? "شقة عصرية بإضاءة واسعة" : locale === "en" ? "Bright modern apartment" : "ዘመናዊ ብሩህ አፓርታማ", area: locale === "ar" ? "بوليه" : "Bole", rooms: 2, price: "75,000", usd: "520", stay: locale === "ar" ? "شهرياً" : locale === "en" ? "per month" : "በወር", style: "from-[#c8b99a] via-[#e8dfcd] to-[#a5b0a2]" },
+              { id: "demo-02", title: locale === "ar" ? "فيلا عائلية بحديقة" : locale === "en" ? "Family villa with garden" : "የቤተሰብ ቪላ ከአትክልት ጋር", area: locale === "ar" ? "قرجي" : "Qurji", rooms: 4, price: "180,000", usd: "1,250", stay: locale === "ar" ? "شهرياً" : locale === "en" ? "per month" : "በወር", style: "from-[#a8b5a5] via-[#e6dfca] to-[#b9a27b]" },
+              { id: "demo-03", title: locale === "ar" ? "شقة مريحة للإقامة القصيرة" : locale === "en" ? "Comfortable short-stay apartment" : "ለአጭር ቆይታ ምቹ አፓርታማ", area: locale === "ar" ? "هيا أرات" : "Haya Arat", rooms: 2, price: "3,500", usd: "25", stay: locale === "ar" ? "يومياً" : locale === "en" ? "per day" : "በቀን", style: "from-[#b8aa91] via-[#e9e2d4] to-[#8d9c91]" }
+            ].map((property) => (
+              <article key={property.id} className="overflow-hidden rounded-[24px] border border-[#e7e1d6] bg-white shadow-[0_12px_35px_-25px_rgba(32,39,37,0.35)]">
+                <div className={`relative flex h-48 items-end overflow-hidden bg-gradient-to-br ${property.style} p-5`}>
+                  <div aria-hidden="true" className="absolute inset-x-7 bottom-0 h-32 rounded-t-[70px] border-x-8 border-t-8 border-white/50 bg-[#f7f1e5]/50" />
+                  <div aria-hidden="true" className="absolute bottom-0 left-1/2 h-24 w-20 -translate-x-1/2 rounded-t-xl border-x-4 border-t-4 border-white/60 bg-[#647568]/40" />
+                  <span className="relative rounded-full bg-[#202725]/85 px-3 py-1.5 text-xs font-bold text-white">{locale === "ar" ? "عرض تجريبي" : locale === "en" ? "Demo listing" : "የሙከራ ማሳያ"}</span>
+                </div>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div><h3 className="font-bold text-[#202725]">{property.title}</h3><p className="mt-1 text-sm text-[#737b75]">{property.area} · {property.rooms} {locale === "ar" ? "غرف" : locale === "en" ? "bedrooms" : "መኝታ ክፍሎች"}</p></div>
+                    <span className="shrink-0 rounded-full bg-[#f4f0e7] px-2.5 py-1 text-xs font-semibold text-[#796237]">{property.stay}</span>
+                  </div>
+                  <div className="mt-5 flex items-end justify-between border-t border-[#eee9df] pt-4">
+                    <div><p className="text-xs text-[#858a85]">{locale === "ar" ? "سعر توضيحي" : locale === "en" ? "Illustrative price" : "የምሳሌ ዋጋ"}</p><p className="mt-1 text-lg font-bold text-[#202725]">{property.price} <span className="text-xs font-medium">ETB</span></p><p className="text-xs text-[#858a85]">≈ {property.usd} USD</p></div>
+                    <Link href={`/${locale}/requests/new?service=realEstate&sample=${property.id}`} className="rounded-full bg-[#202725] px-4 py-2.5 text-xs font-bold text-[#e8d8b1] hover:bg-[#3d5147]">{locale === "ar" ? "استفسر" : locale === "en" ? "Enquire" : "ይጠይቁ"}</Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-xs leading-6 text-[#777e78]">{locale === "ar" ? "هذه الأسماء والمناطق والأسعار والصور التوضيحية مولّدة لأغراض تجربة التصميم فقط، ولا تمثل عقارات حقيقية أو أسعار سوق أو توفراً فعلياً." : locale === "en" ? "Names, areas, prices and illustrative visuals are fictional and provided only to preview the design. They do not represent real properties, market prices or actual availability." : "ስሞች፣ አካባቢዎች፣ ዋጋዎችና ምስሎች የዲዛይን ሙከራ ብቻ ናቸው። እውነተኛ ንብረትን ወይም ዋጋን አይወክሉም።"}</p>
+        </section>
 
         <div className="relative overflow-hidden rounded-[28px] bg-[#303a36] p-7 text-white shadow-[0_20px_55px_-35px_rgba(32,39,37,0.65)] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-10"><div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border border-[#c6a45b]/20" />
           <div>
