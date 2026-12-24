@@ -2,21 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --sakani-ink: #202725;
+  --sakani-olive: #3d5147;
+  --sakani-olive-deep: #29372f;
+  --sakani-sand: #f5f2eb;
+  --sakani-paper: #fffefa;
+  --sakani-gold: #c6a45b;
+  --sakani-gold-soft: #e8d8b1;
+  --sakani-muted: #68716e;
+  --sakani-line: #e5e0d6;
+  --sakani-danger: #a33c35;
+  --sakani-radius-card: 1.5rem;
+  --sakani-shadow-card: 0 12px 36px rgba(32, 39, 37, .07);
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
+  background: var(--sakani-sand);
+  color: var(--sakani-ink);
   font-family: "Noto Sans Arabic", Tahoma, "Noto Sans Ethiopic", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 ::selection {
-  color: #202725;
-  background: #e6d4a7;
+  color: var(--sakani-ink);
+  background: var(--sakani-gold-soft);
 }
 :focus-visible {
-  outline-color: #c6a45b;
+  outline: 2px solid var(--sakani-gold);
+  outline-offset: 3px;
 }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+input, select, textarea {
+  max-width: 100%;
+}
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+img, video, svg { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
