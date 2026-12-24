@@ -39,7 +39,7 @@ Build Sakani as a unified local-services platform with service-specific journeys
 - Common App application journey and requirements: https://www.commonapp.org/apply/
 - Nusuk Umrah packages and service journey: https://umrah.nusuk.sa/
 - Official Nusuk service catalogue: https://www.nusuk.sa/en/services/
-- DHL shipment tracking reference: https://www.dhl.com/global-en/home/tracking.html
-- VFS Global visa application tracking reference: https://www.vfsglobal.com/en/individuals/track-your-application.html
+- DHL shipment tracking reference: https://www.dhl.com/et-en/home.html
+- VFS Global visa application tracking reference: https://visa.vfsglobal.com/eth/en/can/track-application
 
 These are UX benchmarks, not claims of integration or affiliation. External sites and their current availability may change.
