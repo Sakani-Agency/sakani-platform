@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale } from "@/i18n/config";
+import SakaniLogo from "@/components/SakaniLogo";
 
 const copy = {
   ar: {
@@ -91,7 +92,7 @@ export default async function PropertiesPage({ params }: { params: Promise<{ loc
   return (
     <main dir={dirOf(locale)} className="min-h-screen bg-[#f3f0e9] text-[#252a28]">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Link href={`/${locale}`} className="text-xl font-extrabold text-[#202725]">{t.brand}</Link>
+        <Link href={`/${locale}`} aria-label={t.back} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
         <Link href={`/${locale}`} className="rounded-full border border-[#c6a45b]/60 px-4 py-2 text-sm font-semibold text-[#202725] hover:bg-white">{t.back}</Link>
       </header>
 
@@ -131,7 +132,7 @@ export default async function PropertiesPage({ params }: { params: Promise<{ loc
             <label className="grid gap-2 text-sm font-semibold">{t.max}
               <input name="max" type="number" min="0" inputMode="numeric" placeholder="80,000" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
             </label>
-            <button type="button" className="self-end rounded-xl bg-[#c6a45b] px-5 py-3 font-bold text-[#202725]">{t.search}</button>
+            <button type="submit" className="self-end rounded-xl bg-[#c6a45b] px-5 py-3 font-bold text-[#202725] transition hover:bg-[#dfc27f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a47f37]">{t.search}</button>
           </form>
           <p className="mt-4 text-xs leading-6 text-[#777d78]">{t.note}</p>
         </div>
