@@ -10,6 +10,11 @@ function safeLocale(value: FormDataEntryValue | null): "ar" | "en" | "am" {
   return isLocale(locale) ? locale : "ar";
 }
 
+function safeNext(value: FormDataEntryValue | null, locale: "ar" | "en" | "am"): string {
+  const next = String(value ?? "");
+  return next.startsWith(`/${locale}/requests/new`) && !next.startsWith("//") ? next : `/${locale}/account`;
+}
+
 export async function signUp(formData: FormData) {
   const locale = safeLocale(formData.get("locale"));
   const fullName = String(formData.get("full_name") ?? "").trim();
@@ -17,6 +22,7 @@ export async function signUp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
+  const next = safeNext(formData.get("next"), locale);
 
   if (password !== confirmPassword) {
     redirect(`/${locale}/auth?error=password_mismatch`);
@@ -34,12 +40,14 @@ export async function signUp(formData: FormData) {
 
   try {
     const supabase = await createClient();
+    const callbackUrl = new URL(`/${locale}/auth/callback`, origin);
+    callbackUrl.searchParams.set("next", next);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { full_name: fullName, ...(phone ? { phone } : {}) },
-        emailRedirectTo: new URL(`/${locale}/auth/callback`, origin).toString()
+        emailRedirectTo: callbackUrl.toString()
       }
     });
 
@@ -60,6 +68,7 @@ export async function signIn(formData: FormData) {
   const locale = safeLocale(formData.get("locale"));
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const next = safeNext(formData.get("next"), locale);
 
   if (!email || !password) redirect(`/${locale}/auth?error=invalid`);
 
@@ -71,7 +80,7 @@ export async function signIn(formData: FormData) {
       redirect(`/${locale}/auth?error=login`);
     }
     console.info("[sakani-auth] signin succeeded", { userIdPresent: Boolean(data.user?.id), sessionPresent: Boolean(data.session) });
-    redirect(`/${locale}/account`);
+    redirect(next);
   } catch (error) {
     if (error && typeof error === "object" && "digest" in error) throw error;
     console.error("[sakani-auth] signin exception", error instanceof Error ? error.message : "unknown error");
