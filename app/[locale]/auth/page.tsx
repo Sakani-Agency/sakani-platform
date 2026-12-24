@@ -15,6 +15,7 @@ const copy = {
     create: "إنشاء الحساب",
     login: "لديك حساب؟ تسجيل الدخول",
     loginTitle: "تسجيل الدخول",
+    forgot: "نسيت كلمة المرور؟",
     enter: "دخول",
     home: "العودة للرئيسية",
     error: "تعذر إكمال العملية. تحقق من البيانات وحاول مجدداً."
@@ -30,6 +31,7 @@ const copy = {
     create: "Create account",
     login: "Already registered? Sign in",
     loginTitle: "Sign in",
+    forgot: "Forgot your password?",
     enter: "Sign in",
     home: "Back to home",
     error: "We could not complete the request. Check your details and try again."
@@ -45,6 +47,7 @@ const copy = {
     create: "መለያ ይፍጠሩ",
     login: "መለያ አለዎት? ይግቡ",
     loginTitle: "ግባ",
+    forgot: "የይለፍ ቃልዎን ረሱ?",
     enter: "ግባ",
     home: "ወደ መነሻ ተመለስ",
     error: "ሂደቱ አልተሳካም። መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።"
@@ -89,6 +92,7 @@ export default async function AuthPage({
           <label className="grid gap-1 text-sm">{t.password}<input required name="password" type="password" autoComplete="current-password" className="rounded-xl border p-3" /></label>
           <button className="rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">{t.enter}</button>
         </form>
+        <Link href={`/${locale}/auth/forgot-password`} className="mt-4 inline-block text-sm text-sakani underline">{t.forgot}</Link>
       </section>
     </main>
   );
