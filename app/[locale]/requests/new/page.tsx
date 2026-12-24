@@ -21,7 +21,10 @@ const copy = {
     success: "تم استلام طلبك بنجاح. سيقوم فريق سكني بمراجعته والتواصل معك.",
     invalid: "تحقق من البيانات المدخلة. تأكد من مفتاح الدولة ورقم الهاتف.",
     failed: "تعذر إرسال الطلب الآن. حاول مرة أخرى.",
-    home: "الرئيسية"
+    home: "الرئيسية",
+    selectedProperty: "العقار الذي اخترته (عرض تجريبي)",
+    sampleWarning: "هذا مثال توضيحي وليس عقاراً متاحاً للحجز. طلبك استفسار فقط.",
+    accountLink: "متابعة طلباتي"
   },
   en: {
     title: "Send a request to Sakani",
@@ -38,7 +41,10 @@ const copy = {
     success: "Your request was received successfully. The Sakani team will review it and contact you.",
     invalid: "Check your details, country code, and phone number.",
     failed: "We could not submit your request. Please try again.",
-    home: "Home"
+    home: "Home",
+    selectedProperty: "Selected property (sample)",
+    sampleWarning: "This is an illustrative sample, not a bookable property. Your submission is an enquiry only.",
+    accountLink: "Track my requests"
   },
   am: {
     title: "ጥያቄ ወደ ሳካኒ ይላኩ",
@@ -55,8 +61,17 @@ const copy = {
     success: "ጥያቄዎ በተሳካ ሁኔታ ደርሶናል።",
     invalid: "የገቡትን መረጃ፣ የአገር ኮድና ስልክ ቁጥር ያረጋግጡ።",
     failed: "ጥያቄውን መላክ አልተቻለም። እንደገና ይሞክሩ።",
-    home: "መነሻ"
+    home: "መነሻ",
+    selectedProperty: "የመረጡት ቤት (የሙከራ ማሳያ)",
+    sampleWarning: "ይህ ለማብራሪያ ብቻ ነው፤ ለቦታ ማስያዝ አይገኝም። ጥያቄዎ መረጃ ለመጠየቅ ብቻ ነው።",
+    accountLink: "ጥያቄዎቼን ይከታተሉ"
   }
+} as const;
+
+const demoProperties = {
+  "demo-01": { ar: "شقة عصرية بإضاءة طبيعية — بوليه — 75,000 بير شهرياً", en: "Bright modern apartment — Bole — 75,000 ETB/month", am: "ዘመናዊ አፓርታማ — ቦሌ — 75,000 ብር/ወር" },
+  "demo-02": { ar: "فيلا عائلية بحديقة خاصة — قرجي — 180,000 بير شهرياً", en: "Family villa with private garden — Qurji — 180,000 ETB/month", am: "የቤተሰብ ቪላ — ቁርጂ — 180,000 ብር/ወር" },
+  "demo-03": { ar: "شقة للإقامة القصيرة — هيا أرات — 3,500 بير يومياً", en: "Short-stay apartment — Haya Arat — 3,500 ETB/day", am: "ለአጭር ቆይታ አፓርታማ — ሃያ አራት — 3,500 ብር/ቀን" }
 } as const;
 
 const services = [
@@ -74,13 +89,15 @@ export default async function NewRequestPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ submitted?: string; error?: string; service?: string }>;
+  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string }>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const t = copy[locale];
-  const { submitted, error, service } = await searchParams;
+  const { submitted, error, service, sample } = await searchParams;
+  const selectedSample = sample && sample in demoProperties ? sample as keyof typeof demoProperties : null;
+  const selectedSampleTitle = selectedSample ? demoProperties[selectedSample][locale] : null;
   const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -94,7 +111,8 @@ export default async function NewRequestPage({
       </header>
       <h1 className="text-3xl font-bold tracking-tight text-[#202725] sm:text-4xl">{t.title}</h1>
       <p className="mt-3 max-w-xl leading-8 text-[#626965]">{t.intro}</p>
-      {submitted ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success}</p> : null}
+      {submitted ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success} <Link href={`/${locale}/account`} className="mt-2 inline-block font-bold underline">{t.accountLink}</Link></p> : null}
+      {selectedSampleTitle ? <section className="mt-6 rounded-2xl border border-[#d9c89e] bg-[#fbf7eb] p-5"><p className="text-xs font-bold text-[#80632e]">{t.selectedProperty}</p><p className="mt-2 font-semibold">{selectedSampleTitle}</p><p className="mt-2 text-sm leading-6 text-[#71664f]">{t.sampleWarning}</p></section> : null}
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
       {!user || !user.email_confirmed_at ? (
@@ -105,6 +123,7 @@ export default async function NewRequestPage({
       ) : (
       <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
           <input type="hidden" name="locale" value={locale} />
+          {selectedSample ? <input type="hidden" name="property_sample_id" value={selectedSample} /> : null}
           <label className="grid gap-2 text-sm font-medium">{t.services}
             <select name="service_key" required defaultValue={selectedService} className="rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20">
               {services.map(([key, ar, en, am]) => <option key={key} value={key}>{locale === "ar" ? ar : locale === "en" ? en : am}</option>)}
