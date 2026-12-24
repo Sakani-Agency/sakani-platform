@@ -72,13 +72,14 @@ export default async function AuthPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const t = copy[locale];
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
+  const safeNext = next && next.startsWith(`/${locale}/requests/new`) && !next.startsWith("//") ? next : `/${locale}/account`;
 
   return (
     <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto grid min-h-screen max-w-5xl gap-8 px-5 py-10 md:grid-cols-2">
@@ -90,6 +91,7 @@ export default async function AuthPage({
         <h2 className="mt-8 text-lg font-semibold">{t.register}</h2>
         <form action={signUp} className="mt-4 grid gap-3">
           <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={safeNext} />
           <label className="grid gap-1 text-sm">{t.name}<input required name="full_name" autoComplete="name" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.phone}<input name="phone" type="tel" autoComplete="tel" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
@@ -102,6 +104,7 @@ export default async function AuthPage({
         <h2 className="text-lg font-semibold">{t.loginTitle}</h2>
         <form action={signIn} className="mt-4 grid gap-3">
           <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={safeNext} />
           <label className="grid gap-1 text-sm">{t.email}<input required name="email" type="email" autoComplete="email" className="rounded-xl border p-3" /></label>
           <label className="grid gap-1 text-sm">{t.password}<PasswordInput name="password" autoComplete="current-password" showLabel={t.showPassword} hideLabel={t.hidePassword} /></label>
           <button className="rounded-xl border border-sakani px-5 py-3 font-semibold text-sakani">{t.enter}</button>
