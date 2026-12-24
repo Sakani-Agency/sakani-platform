@@ -48,6 +48,39 @@ const labels = {
   am: { home: "መነሻ", request: "ጥያቄ ይጀምሩ", steps: "እንዴት ይሰራል?", checklist: "እነዚህን መረጃዎች ያዘጋጁ", details: "በጥያቄዎ ውስጥ የሚካተቱ", back: "ወደ አገልግሎቶች ተመለስ", support: "ከሳካኒ ቡድን እገዛ", supportText: "ሁሉንም ዝርዝር አስቀድመው ማወቅ አያስፈልግም። ያሉዎትን መረጃዎች ይላኩ።" }
 };
 
+const demoExamples: Record<ServiceKey, Record<"ar" | "en" | "am", { title: string; subtitle: string; rows: string[]; badge: string }[]>> = {
+  currency: {
+    ar: [{ title: "مثال تحويل توضيحي", subtitle: "جنيه سوداني ⇄ بير إثيوبي", rows: ["المبلغ الافتراضي: 100,000 جنيه سوداني", "سعر افتراضي للتجربة: 1 SDG = 0.09 ETB", "الناتج الحسابي: 9,000 بير قبل أي رسوم"], badge: "سعر وهمي — ليس سعر السوق" }],
+    en: [{ title: "Illustrative exchange example", subtitle: "Sudanese pound ⇄ Ethiopian birr", rows: ["Sample amount: 100,000 SDG", "Fictional demo rate: 1 SDG = 0.09 ETB", "Calculated example: 9,000 ETB before fees"], badge: "Fictional rate — not market data" }],
+    am: [{ title: "የምሳሌ ልውውጥ", subtitle: "የሱዳን ፓውንድ ⇄ የኢትዮጵያ ብር", rows: ["የምሳሌ መጠን፦ 100,000 SDG", "ለሙከራ ብቻ፦ 1 SDG = 0.09 ETB", "የሂሳብ ውጤት፦ 9,000 ETB ከክፍያ በፊት"], badge: "የሐሰት ዋጋ — የገበያ ዋጋ አይደለም" }]
+  },
+  travel: {
+    ar: [{ title: "رحلة تجريبية", subtitle: "أديس أبابا → دبي · ذهاب وعودة", rows: ["التاريخ الافتراضي: 15–22 مارس", "المسافرون: شخص بالغ واحد", "السعر التوضيحي: 420 USD · غير قابل للحجز"], badge: "رحلة وسعر افتراضيان" }],
+    en: [{ title: "Sample itinerary", subtitle: "Addis Ababa → Dubai · return", rows: ["Fictional dates: 15–22 March", "Travellers: 1 adult", "Illustrative fare: USD 420 · not bookable"], badge: "Fictional route and fare" }],
+    am: [{ title: "የሙከራ ጉዞ", subtitle: "አዲስ አበባ → ዱባይ · መመለሻ", rows: ["የምሳሌ ቀን፦ ማርች 15–22", "ተጓዥ፦ 1 አዋቂ", "የምሳሌ ዋጋ፦ 420 USD · ማስያዝ አይቻልም"], badge: "የምሳሌ መንገድና ዋጋ" }]
+  },
+  shipping: {
+    ar: [{ title: "شحنة تجريبية", subtitle: "أديس أبابا → بورتسودان", rows: ["رقم تتبع تجريبي: SK-DEMO-2048", "الحالة الافتراضية: تم استلام الشحنة", "الوزن الافتراضي: 5 كجم · السعر يحدد بعد المعاينة"], badge: "تتبع وهمي — لا توجد شحنة فعلية" }],
+    en: [{ title: "Sample shipment", subtitle: "Addis Ababa → Port Sudan", rows: ["Demo tracking ID: SK-DEMO-2048", "Fictional status: Shipment received", "Sample weight: 5 kg · quote after inspection"], badge: "Mock tracking — no real shipment" }],
+    am: [{ title: "የሙከራ ጭነት", subtitle: "አዲስ አበባ → ፖርት ሱዳን", rows: ["የሙከራ መከታተያ፦ SK-DEMO-2048", "የምሳሌ ሁኔታ፦ ጭነቱ ተቀብሏል", "የምሳሌ ክብደት፦ 5 ኪ.ግ · ዋጋው ከምርመራ በኋላ"], badge: "የሐሰት መከታተያ — እውነተኛ ጭነት የለም" }]
+  },
+  universities: {
+    ar: [{ title: "ملف طالب تجريبي", subtitle: "إثيوبيا · بكالوريوس إدارة أعمال", rows: ["الوثائق: شهادة ثانوية وكشف درجات وجواز سفر", "حالة الطلب الافتراضية: مراجعة أولية", "موعد التقديم والرسوم: يحددهما البرنامج والجامعة"], badge: "جامعة وبرنامج افتراضيان" }],
+    en: [{ title: "Sample student profile", subtitle: "Ethiopia · BBA programme", rows: ["Documents: secondary certificate, transcript and passport", "Fictional application status: Initial review", "Deadlines and fees: set by each institution"], badge: "Fictional institution and programme" }],
+    am: [{ title: "የምሳሌ ተማሪ ፋይል", subtitle: "ኢትዮጵያ · የቢዝነስ አስተዳደር ባችለር", rows: ["ሰነዶች፦ የሁለተኛ ደረጃ ማስረጃ፣ ውጤትና ፓስፖርት", "የምሳሌ ሁኔታ፦ የመጀመሪያ ግምገማ", "የማመልከቻ ቀንና ክፍያ በተቋሙ ይወሰናሉ"], badge: "የምሳሌ ተቋምና ፕሮግራም" }]
+  },
+  visas: {
+    ar: [{ title: "قائمة تأشيرة تجريبية", subtitle: "زيارة قصيرة · جواز سوداني (مثال افتراضي)", rows: ["جواز سفر ساري وصورة شخصية", "حجز سفر وإقامة أو خطة زيارة", "التأمين والنماذج والرسوم: حسب الجهة الرسمية"], badge: "قائمة توضيحية — ليست متطلبات رسمية" }],
+    en: [{ title: "Sample visa checklist", subtitle: "Short visit · Sudanese passport (fictional scenario)", rows: ["Valid passport and photograph", "Travel booking and accommodation or visit plan", "Insurance, forms and fees depend on the authority"], badge: "Illustrative only — not official requirements" }],
+    am: [{ title: "የምሳሌ ቪዛ ዝርዝር", subtitle: "አጭር ጉብኝት · የሱዳን ፓስፖርት (ምናባዊ ሁኔታ)", rows: ["ትክክለኛ ፓስፖርትና ፎቶ", "የጉዞ ቦታ ማስያዣና የመኖሪያ ዕቅድ", "ኢንሹራንስ፣ ቅጾችና ክፍያ በባለሥልጣኑ ይወሰናሉ"], badge: "ለማብራሪያ ብቻ — ይፋዊ መስፈርት አይደለም" }]
+  },
+  visitUmrah: {
+    ar: [{ title: "برنامج عمرة تجريبي", subtitle: "مكة والمدينة · 7 ليالٍ", rows: ["الإقامة الافتراضية: 5 ليالٍ بمكة و2 بالمدينة", "الخدمات المقترحة: نقل وإقامة ومساندة", "السعر والتأشيرة والتصاريح: تؤكد من الجهات والموردين"], badge: "برنامج وسعر غير حقيقيين" }],
+    en: [{ title: "Sample Umrah itinerary", subtitle: "Makkah and Madinah · 7 nights", rows: ["Fictional stay: 5 nights in Makkah, 2 in Madinah", "Example services: transfers, accommodation and assistance", "Price, visa and permits must be confirmed with providers and authorities"], badge: "Fictional package — not for sale" }],
+    am: [{ title: "የምሳሌ ዑምራ ፕሮግራም", subtitle: "መካና መዲና · 7 ሌሊት", rows: ["የምሳሌ ቆይታ፦ 5 ሌሊት መካ፣ 2 መዲና", "አገልግሎቶች፦ መጓጓዣ፣ ማረፊያና እገዛ", "ዋጋ፣ ቪዛና ፈቃዶች ከአቅራቢዎችና ባለሥልጣናት መረጋገጥ አለባቸው"], badge: "ምናባዊ ፓኬጅ — ለሽያጭ አይደለም" }]
+  }
+};
+
 export default async function ServicePage({ params }: { params: Promise<{ locale: string; service: string }> }) {
   const { locale, service } = await params;
   if (!isLocale(locale) || !(service in services)) notFound();
@@ -90,6 +123,20 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
             <Link href={`/${locale}/requests/new?service=${key}`} className="mt-6 inline-flex rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202725] hover:bg-[#dfc27f]">{ui.request}</Link>
           </div>
         </aside>
+      </section>
+      <section className="mx-auto max-w-6xl px-5 pb-14 sm:px-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-xs font-bold tracking-widest text-[#9b7938]">{locale === "ar" ? "أمثلة توضيحية" : locale === "en" ? "SAMPLE SCENARIOS" : "የምሳሌ ሁኔታዎች"}</p><h2 className="mt-2 text-2xl font-bold text-[#202725]">{locale === "ar" ? "شاهد كيف تبدو الخدمة" : locale === "en" ? "See how the service works" : "አገልግሎቱ እንዴት እንደሚሰራ ይመልከቱ"}</h2></div>
+          <span className="rounded-full border border-[#c6a45b]/50 bg-[#fbf6e9] px-3 py-2 text-xs font-bold text-[#80652f]">{locale === "ar" ? "بيانات وهمية للتجربة" : locale === "en" ? "FICTIONAL DEMO DATA" : "የሙከራ ምናባዊ መረጃ"}</span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {demoExamples[key][locale].map((example) => <article key={example.title} className="rounded-[26px] border border-[#e7e1d6] bg-white p-6 shadow-[0_12px_35px_-28px_rgba(32,39,37,0.35)] sm:p-7">
+            <span className="inline-flex rounded-full bg-[#f7f1e3] px-3 py-1.5 text-xs font-bold text-[#846a37]">{example.badge}</span>
+            <h3 className="mt-5 text-xl font-bold text-[#202725]">{example.title}</h3><p className="mt-1 text-sm text-[#7a817c]">{example.subtitle}</p>
+            <ul className="mt-5 grid gap-3">{example.rows.map(row => <li key={row} className="flex gap-3 text-sm leading-7 text-[#505a54]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c6a45b]" />{row}</li>)}</ul>
+          </article>)}
+        </div>
+        <p className="mt-4 text-xs leading-6 text-[#777e78]">{locale === "ar" ? "كل الأسماء والتواريخ والأسعار والأرقام والحالات في هذه الأمثلة افتراضية بالكامل. لا تمثل عروضاً أو أسعاراً أو حجوزات أو معاملات فعلية." : locale === "en" ? "All names, dates, prices, numbers and statuses in these examples are entirely fictional. They do not represent live offers, rates, bookings or transactions." : "በእነዚህ ምሳሌዎች ያሉ ስሞች፣ ቀኖች፣ ዋጋዎች፣ ቁጥሮችና ሁኔታዎች ሁሉ ምናባዊ ናቸው።"}</p>
       </section>
       <footer className="border-t border-[#e5dfd4] px-5 py-7 text-center text-xs text-[#777d78]">{ui.back} · Sakani</footer>
     </main>
