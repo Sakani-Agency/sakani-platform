@@ -22,7 +22,8 @@ const copy = {
     forgot: "نسيت كلمة المرور؟",
     enter: "دخول",
     home: "العودة للرئيسية",
-    error: "تعذر إكمال العملية. تحقق من البيانات وحاول مجدداً."
+    error: "تعذر إكمال العملية. تحقق من البيانات وحاول مجدداً.",
+    passwordMismatch: "كلمتا المرور غير متطابقتين. يرجى التأكد من كلمة المرور وتأكيدها."
   },
   en: {
     title: "Sakani account",
@@ -41,7 +42,8 @@ const copy = {
     forgot: "Forgot your password?",
     enter: "Sign in",
     home: "Back to home",
-    error: "We could not complete the request. Check your details and try again."
+    error: "We could not complete the request. Check your details and try again.",
+    passwordMismatch: "The passwords do not match. Please check both password fields."
   },
   am: {
     title: "የሳካኒ መለያ",
@@ -60,7 +62,8 @@ const copy = {
     forgot: "የይለፍ ቃልዎን ረሱ?",
     enter: "ግባ",
     home: "ወደ መነሻ ተመለስ",
-    error: "ሂደቱ አልተሳካም። መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።"
+    error: "ሂደቱ አልተሳካም። መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።",
+    passwordMismatch: "የይለፍ ቃሎቹ አይዛመዱም። እባክዎ ሁለቱንም ያረጋግጡ።"
   }
 } as const;
 
@@ -83,7 +86,7 @@ export default async function AuthPage({
         <Link href={`/${locale}`} className="text-sm text-sakani underline">{t.home}</Link>
         <h1 className="mt-6 text-2xl font-bold text-sakani">{t.title}</h1>
         <p className="mt-2 text-slate-600">{t.intro}</p>
-        {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{t.error}</p> : null}
+        {error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error === "password_mismatch" ? t.passwordMismatch : t.error}</p> : null}
         <h2 className="mt-8 text-lg font-semibold">{t.register}</h2>
         <form action={signUp} className="mt-4 grid gap-3">
           <input type="hidden" name="locale" value={locale} />
