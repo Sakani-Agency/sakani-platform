@@ -96,10 +96,10 @@ export default async function NewRequestPage({
   const locale = rawLocale;
   const t = copy[locale];
   const { submitted, error, service, sample } = await searchParams;
+  const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const selectedSample = sample && sample in demoProperties ? sample as keyof typeof demoProperties : null;
   const selectedSampleTitle = selectedSample ? demoProperties[selectedSample][locale] : null;
   const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
-  const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
