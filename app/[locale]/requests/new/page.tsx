@@ -98,6 +98,7 @@ export default async function NewRequestPage({
   const { submitted, error, service, sample } = await searchParams;
   const selectedSample = sample && sample in demoProperties ? sample as keyof typeof demoProperties : null;
   const selectedSampleTitle = selectedSample ? demoProperties[selectedSample][locale] : null;
+  const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
   const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -118,7 +119,7 @@ export default async function NewRequestPage({
       {!user || !user.email_confirmed_at ? (
         <section className="mt-6 rounded-[24px] border border-[#e7e1d6] bg-white p-6 shadow-sm">
           <p>{t.login}</p>
-          <Link href={`/${locale}/auth`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
+          <Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
       ) : (
       <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
