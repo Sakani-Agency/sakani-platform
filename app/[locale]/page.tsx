@@ -21,9 +21,9 @@ const copy = {
     languages: "اللغة",
     services: [
       ["realEstate", "الشقق والفلل", "خيارات سكن يومية وشهرية تساعدك على إيجاد المكان المناسب.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
-      ["currency", "صرف العملات", "خدمات تحويل ومتابعة أسعار الجنيه السوداني والبير الإثيوبي.", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "صرف العملات", "خدمات تحويل ومتابعة أسعار الجنيه السوداني والبير الإثيوبي.", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
       ["travel", "تذاكر السفر", "مساعدة في ترتيبات السفر وحجز التذاكر.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
-      ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
       ["visas", "التأشيرات والمساعدة الإجرائية", "إرشاد ومساعدة في إجراءات التأشيرات والخدمات ذات الصلة.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
@@ -46,9 +46,9 @@ const copy = {
     languages: "Language",
     services: [
       ["realEstate", "Apartments and villas", "Daily and monthly accommodation options to help you find the right place.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
-      ["currency", "Currency exchange", "Support with Sudanese pound and Ethiopian birr exchange.", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "Currency exchange", "Support with Sudanese pound and Ethiopian birr exchange.", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
       ["travel", "Travel tickets", "Assistance with travel arrangements and flight tickets.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
-      ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "University applications", "Guidance with university applications and study procedures.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
       ["visas", "Visas and procedural assistance", "Guidance with visa processes and related services.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
@@ -71,9 +71,9 @@ const copy = {
     languages: "ቋንቋ",
     services: [
       ["realEstate", "አፓርታማዎች እና ቪላዎች", "ዕለታዊና ወርሃዊ የመኖሪያ አማራጮች።", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
-      ["currency", "የገንዘብ ልውውጥ", "የሱዳን ፓውንድና የኢትዮጵያ ብር ልውውጥ እገዛ።", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "የገንዘብ ልውውጥ", "የሱዳን ፓውንድና የኢትዮጵያ ብር ልውውጥ እገዛ።", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
       ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
-      ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
       ["visas", "ቪዛዎች እና የሂደት እገዛ", "በቪዛ ሂደቶችና ተያያዥ አገልግሎቶች መመሪያ።", "◎", "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85"],
       ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
