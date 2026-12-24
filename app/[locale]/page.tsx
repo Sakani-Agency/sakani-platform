@@ -101,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {locale === "ar" ? "حسابي" : locale === "en" ? "My account" : "መለያዬ"}
           </Link>
   
-          <Link href={`/${locale}/admin`} className="hidden rounded-full bg-[#202725] px-4 py-2 text-white transition hover:bg-[#3d5147] sm:inline-flex">
+          <Link href={`/${locale}/admin`} className="inline-flex rounded-full bg-[#202725] px-3 py-2 text-[11px] text-white transition hover:bg-[#3d5147] sm:px-4 sm:text-sm">
             {locale === "ar" ? "الإدارة" : locale === "en" ? "Admin" : "አስተዳደር"}
           </Link>      </nav>
       </header>
