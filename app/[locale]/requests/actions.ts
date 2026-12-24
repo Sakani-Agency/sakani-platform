@@ -20,6 +20,8 @@ export async function submitBookingRequest(formData: FormData) {
   const phoneNumber = String(formData.get("phone_number") ?? "").replace(/[\s()-]/g, "");
   const whatsappAvailable = formData.get("whatsapp_available") === "on";
   const details = String(formData.get("details") ?? "").trim();
+  const propertySampleId = String(formData.get("property_sample_id") ?? "").trim();
+  const allowedPropertySamples = ["demo-01", "demo-02", "demo-03"];
 
   if (!serviceKeys.includes(serviceKey) || contactName.length < 2 || contactName.length > 120 ||
       !/^\+[1-9][0-9]{0,3}$/.test(countryCode) || !/^[0-9]{6,15}$/.test(phoneNumber) ||
@@ -38,9 +40,9 @@ export async function submitBookingRequest(formData: FormData) {
     phone_country_code: countryCode,
     phone_number: phoneNumber,
     whatsapp_available: whatsappAvailable,
-    request_details: { details }
+    request_details: { details, ...(allowedPropertySamples.includes(propertySampleId) ? { property_sample_id: propertySampleId } : {}) }
   });
 
   if (error) redirect(`/${locale}/requests/new?error=submit`);
-  redirect(`/${locale}/requests/new?submitted=1`);
+  redirect(`/${locale}/account?submitted=1`);
 }
