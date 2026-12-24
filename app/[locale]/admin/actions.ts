@@ -45,7 +45,7 @@ export async function addTeamMember(formData: FormData) {
   const targetUserId = String(formData.get("user_id") ?? "").trim();
   const requestedRole = String(formData.get("role") ?? "");
   const allowed = ["owner", "admin", "booking_employee", "customer_service", "marketing_employee", "services_employee"];
-  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(targetUserId) || !allowed.includes(requestedRole)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId) || !allowed.includes(requestedRole)) {
     redirect(`/${locale}/admin?error=invalid_member`);
   }
 
