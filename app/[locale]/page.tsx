@@ -86,7 +86,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = copy[locale];
 
   return (
-    <main dir={dirOf(locale)} className="min-h-screen bg-[#f7f5ef] text-[#252923]">
+    <main dir={dirOf(locale)} className="min-h-screen bg-[#f5f0e6] text-[#30352b]">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
         <Link href={`/${locale}`} className="text-xl font-extrabold tracking-wide text-[#173d38]">{t.brand}</Link>
         <nav aria-label={t.languages} className="flex items-center gap-3 text-xs font-semibold text-[#59615a] sm:gap-5 sm:text-sm">
@@ -101,7 +101,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </nav>
       </header>
 
-      <section className="relative overflow-hidden bg-[#202925] text-white">
+      <section className="relative overflow-hidden bg-[#293629] text-white">
         <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full border border-[#c6a45b]/20" />
         <div className="pointer-events-none absolute -left-10 -top-16 h-52 w-52 rounded-full border border-[#c6a45b]/20" />
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 md:grid-cols-[1.2fr_0.8fr] md:py-28">
@@ -110,11 +110,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h1 className="max-w-3xl text-4xl font-bold leading-[1.5] sm:text-5xl md:text-6xl">{t.tagline}</h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-[#d9ded8] sm:text-lg">{t.intro}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#services" className="rounded-full bg-[#c6a45b] px-7 py-3 font-bold text-[#202925] transition hover:bg-[#dfc27f]">{t.explore}</a>
+              <a href="#services" className="rounded-full bg-[#c6a45b] px-7 py-3 font-bold text-[#293629] transition hover:bg-[#dfc27f]">{t.explore}</a>
               <Link href={`/${locale}/requests/new`} className="rounded-full border border-white/40 px-7 py-3 font-semibold text-white transition hover:border-[#d6b66f] hover:text-[#e4c77f]">{t.contact}</Link>
             </div>
           </div>
-          <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-full border border-[#c6a45b]/50 bg-gradient-to-br from-[#34453d] to-[#18221e] p-8 shadow-2xl shadow-black/30">
+          <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-full border border-[#c6a45b]/50 bg-gradient-to-br from-[#526044] to-[#293629] p-8 shadow-2xl shadow-black/30">
             <div className="absolute inset-5 rounded-full border border-[#c6a45b]/25" />
             <div className="text-center">
               <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#d6b66f]/60 text-5xl text-[#d6b66f]">⌂</div>
@@ -150,16 +150,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h2 className="mt-3 text-3xl font-bold leading-relaxed text-[#173d38]">{t.aboutTitle}</h2>
             <p className="mt-4 leading-8 text-[#5e675f]">{t.aboutText}</p>
           </div>
-          <div className="rounded-3xl bg-[#20332d] p-8 text-white shadow-xl">
+          <div className="rounded-3xl bg-[#354431] p-8 text-white shadow-xl">
             <div className="mb-5 text-3xl text-[#d6b66f]">✧</div>
             <h3 className="text-2xl font-bold text-[#e4c77f]">{t.whyTitle}</h3>
             <p className="mt-4 leading-8 text-[#e0e5df]">{t.whyText}</p>
-            <Link href={`/${locale}/requests/new`} className="mt-7 inline-flex rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202925] hover:bg-[#dfc27f]">{t.contact}</Link>
+            <Link href={`/${locale}/requests/new`} className="mt-7 inline-flex rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#293629] hover:bg-[#dfc27f]">{t.contact}</Link>
           </div>
         </div>
       </section>
 
-      <footer className="bg-[#202925] text-white">
+      <footer className="bg-[#293629] text-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-9 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xl font-bold text-[#e4c77f]">{t.brand}</p>
