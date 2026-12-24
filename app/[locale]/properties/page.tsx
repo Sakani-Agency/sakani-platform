@@ -3,221 +3,45 @@ import { notFound } from "next/navigation";
 import { dirOf, isLocale } from "@/i18n/config";
 import SakaniLogo from "@/components/SakaniLogo";
 
+type Locale = "ar" | "en" | "am";
+type Property = { id:string; type:"apartment"|"villa"; stay:"daily"|"monthly"; title:Record<Locale,string>; area:Record<Locale,string>; rooms:number; baths:number; size:number; price:number; usd:number; image:string; tag:Record<Locale,string>; features:Record<Locale,string[]> };
+
+const properties: Property[] = [
+ { id:"demo-01", type:"apartment", stay:"monthly", title:{ar:"شقة عصرية بإضاءة طبيعية",en:"Bright modern apartment",am:"ዘመናዊ ብሩህ አፓርታማ"}, area:{ar:"بوليه",en:"Bole",am:"ቦሌ"}, rooms:2,baths:2,size:110,price:75000,usd:520,image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85",tag:{ar:"تصميم عصري",en:"Modern design",am:"ዘመናዊ ዲዛይን"},features:{ar:["مطبخ مجهز","موقف سيارة","مصعد"],en:["Equipped kitchen","Parking","Elevator"],am:["የተሟላ ወጥ ቤት","ማቆሚያ","ሊፍት"]}},
+ { id:"demo-02", type:"villa", stay:"monthly", title:{ar:"فيلا عائلية بحديقة خاصة",en:"Family villa with private garden",am:"የቤተሰብ ቪላ ከግል አትክልት ጋር"}, area:{ar:"قرجي",en:"Qurji",am:"ቁርጂ"}, rooms:4,baths:3,size:260,price:180000,usd:1250,image:"https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85",tag:{ar:"مناسب للعائلات",en:"Family friendly",am:"ለቤተሰብ ተስማሚ"},features:{ar:["حديقة","مطبخ واسع","غرفة معيشة"],en:["Garden","Large kitchen","Living room"],am:["አትክልት","ሰፊ ወጥ ቤት","ሳሎን"]}},
+ { id:"demo-03", type:"apartment", stay:"daily", title:{ar:"شقة مريحة للإقامة القصيرة",en:"Comfortable short-stay apartment",am:"ለአጭር ቆይታ ምቹ አፓርታማ"}, area:{ar:"هيا أرات",en:"Haya Arat",am:"ሃያ አራት"}, rooms:2,baths:1,size:85,price:3500,usd:25,image:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",tag:{ar:"إقامة قصيرة",en:"Short stay",am:"አጭር ቆይታ"},features:{ar:["واي فاي","مطبخ","مفروش"],en:["Wi-Fi","Kitchen","Furnished"],am:["ዋይፋይ","ወጥ ቤት","የተሟላ ዕቃ"]}}
+];
+
 const copy = {
-  ar: {
-    brand: "سكني",
-    back: "الرئيسية",
-    eyebrow: "دليلك إلى السكن في أديس أبابا",
-    title: "اعثر على مكانك المناسب",
-    intro: "شقق وفلل للإقامة اليومية أو الشهرية، مع مساعدة سكني في اختيار المكان المناسب.",
-    apartments: "الشقق",
-    villas: "الفلل",
-    daily: "إقامة يومية",
-    monthly: "إقامة شهرية",
-    filters: "ابحث عن سكنك",
-    area: "المنطقة",
-    allAreas: "كل المناطق",
-    rooms: "عدد الغرف",
-    anyRooms: "أي عدد",
-    min: "أقل سعر (بير)",
-    max: "أعلى سعر (بير)",
-    search: "تطبيق البحث",
-    propertyType: "نوع السكن",
-    stayType: "مدة الإقامة",
-    days: "عدد الأيام",
-    allTypes: "الكل",
-    minUsd: "أقل سعر (دولار)",
-    maxUsd: "أعلى سعر (دولار)",
-    emptyTitle: "نعمل على إضافة العقارات",
-    emptyText: "ستظهر هنا الشقق والفلل المتاحة مع الصور والأسعار والتفاصيل. تفضل بزيارتنا قريباً.",
-    helpTitle: "تحتاج مساعدة في اختيار السكن؟",
-    helpText: "أرسل طلبك إلى فريق سكني وسنساعدك في العثور على الخيار المناسب.",
-    request: "اطلب المساعدة من سكني",
-    note: "الأسعار والتوفر يتم تأكيدهما من فريق سكني قبل الحجز.",
-    areas: ["قرجي", "هيا أرات", "هيا هولت", "بوليه", "بياسا", "ميكسيكو", "ساريس", "كازانشيس"]
-  },
-  en: {
-    brand: "Sakani",
-    back: "Home",
-    eyebrow: "Your guide to accommodation in Addis Ababa",
-    title: "Find a place that feels right",
-    intro: "Apartments and villas for daily or monthly stays, with Sakani helping you choose.",
-    apartments: "Apartments",
-    villas: "Villas",
-    daily: "Daily stay",
-    monthly: "Monthly stay",
-    filters: "Find your accommodation",
-    area: "Area",
-    allAreas: "All areas",
-    rooms: "Bedrooms",
-    anyRooms: "Any",
-    min: "Minimum price (ETB)",
-    max: "Maximum price (ETB)",
-    search: "Apply filters",
-    propertyType: "Property type",
-    stayType: "Stay length",
-    days: "Number of days",
-    allTypes: "All types",
-    minUsd: "Minimum price (USD)",
-    maxUsd: "Maximum price (USD)",
-    emptyTitle: "Property listings are coming soon",
-    emptyText: "Available apartments and villas will appear here with photos, prices and details. Please check back soon.",
-    helpTitle: "Need help finding a place?",
-    helpText: "Send a request to the Sakani team and we will help you find a suitable option.",
-    request: "Ask Sakani for help",
-    note: "Prices and availability are confirmed by the Sakani team before booking.",
-    areas: ["Qurji", "Haya Arat", "Haya Hulet", "Bole", "Piassa", "Mexico", "Sarbet", "Kazanchis"]
-  },
-  am: {
-    brand: "ሳካኒ",
-    back: "መነሻ",
-    eyebrow: "በአዲስ አበባ የመኖሪያ መመሪያዎ",
-    title: "ተስማሚ መኖሪያዎን ያግኙ",
-    intro: "ለዕለታዊ ወይም ለወርሃዊ ቆይታ አፓርታማዎችና ቪላዎች።",
-    apartments: "አፓርታማዎች",
-    villas: "ቪላዎች",
-    daily: "ዕለታዊ ቆይታ",
-    monthly: "ወርሃዊ ቆይታ",
-    filters: "መኖሪያ ይፈልጉ",
-    area: "አካባቢ",
-    allAreas: "ሁሉም አካባቢዎች",
-    rooms: "የመኝታ ክፍሎች",
-    anyRooms: "ማንኛውም",
-    min: "ዝቅተኛ ዋጋ (ብር)",
-    max: "ከፍተኛ ዋጋ (ብር)",
-    search: "ፍለጋን ተግብር",
-    propertyType: "የመኖሪያ አይነት",
-    stayType: "የቆይታ ጊዜ",
-    days: "የቀናት ብዛት",
-    allTypes: "ሁሉም",
-    minUsd: "ዝቅተኛ ዋጋ (ዶላር)",
-    maxUsd: "ከፍተኛ ዋጋ (ዶላር)",
-    emptyTitle: "የመኖሪያ ዝርዝሮች በቅርቡ ይታያሉ",
-    emptyText: "ያሉ አፓርታማዎችና ቪላዎች ከፎቶ፣ ዋጋና ዝርዝር መረጃ ጋር እዚህ ይታያሉ።",
-    helpTitle: "መኖሪያ ለማግኘት እገዛ ይፈልጋሉ?",
-    helpText: "ለሳካኒ ቡድን ጥያቄ ይላኩ።",
-    request: "ከሳካኒ እገዛ ይጠይቁ",
-    note: "ዋጋና መኖሩ ከቡድኑ ጋር ይረጋገጣል።",
-    areas: ["Qurji", "Haya Arat", "Haya Hulet", "Bole", "Piassa", "Mexico", "Sarbet", "Kazanchis"]
-  }
+ ar:{back:"الرئيسية",eyebrow:"سكنك في أديس يبدأ من هنا",title:"اعثر على مساحة تشبهك",intro:"استكشف الشقق والفلل في أحياء أديس أبابا، وحدد نوع الإقامة والميزانية المناسبة لك.",search:"ابحث عن سكن",type:"نوع العقار",all:"الكل",apartment:"شقق",villa:"فلل",stay:"مدة الإقامة",daily:"يومي",monthly:"شهري",area:"المنطقة",allAreas:"كل المناطق",rooms:"غرف النوم",any:"أي عدد",min:"أقل سعر (بير)",max:"أعلى سعر (بير)",days:"عدد الأيام",apply:"عرض النتائج",results:"عقارات مقترحة",sample:"عرض تجريبي",demo:"بيانات توضيحية فقط — غير متاحة للحجز",bed:"غرف نوم",bath:"حمامات",size:"م²",perDay:"لليلة",perMonth:"للشهر",details:"استفسر عن العقار",why:"اختيار السكن أسهل مع سكني",whyText:"نساعدك في فهم المناطق ومقارنة الخيارات والتواصل بشأن التفاصيل قبل اتخاذ قرارك.",support:"مساعدة من فريق سكني",note:"الأسعار والصور والمواصفات في هذه الصفحة أمثلة تجريبية وليست عروضاً حقيقية.",noResults:"لا توجد أمثلة تطابق هذه الفلاتر. جرّب تغيير خيارات البحث.",features:"مميزات العقار"},
+ en:{back:"Home",eyebrow:"Your home in Addis starts here",title:"Find a space that feels like you",intro:"Explore apartments and villas across Addis Ababa and choose the stay and budget that work for you.",search:"Search homes",type:"Property type",all:"All",apartment:"Apartments",villa:"Villas",stay:"Stay length",daily:"Daily",monthly:"Monthly",area:"Area",allAreas:"All areas",rooms:"Bedrooms",any:"Any",min:"Minimum price (ETB)",max:"Maximum price (ETB)",days:"Number of days",apply:"Show homes",results:"Suggested homes",sample:"Sample listing",demo:"DEMO DATA — NOT BOOKABLE",bed:"bedrooms",bath:"baths",size:"m²",perDay:"night",perMonth:"month",details:"Enquire about home",why:"Finding a home, made easier",whyText:"We help you understand neighbourhoods, compare options and ask the right questions before deciding.",support:"Talk to Sakani",note:"Prices, photos and details on this page are illustrative samples, not real offers.",noResults:"No sample listings match these filters. Try changing your search.",features:"Property features"},
+ am:{back:"መነሻ",eyebrow:"በአዲስ የሚኖሩበት ቦታ እዚህ ይጀምራል",title:"የሚስማማዎትን ቦታ ያግኙ",intro:"በአዲስ አበባ ያሉ አፓርታማዎችንና ቪላዎችን ይመልከቱ።",search:"መኖሪያ ይፈልጉ",type:"የቤት አይነት",all:"ሁሉም",apartment:"አፓርታማዎች",villa:"ቪላዎች",stay:"የቆይታ ጊዜ",daily:"በቀን",monthly:"በወር",area:"አካባቢ",allAreas:"ሁሉም አካባቢዎች",rooms:"የመኝታ ክፍሎች",any:"ማንኛውም",min:"ዝቅተኛ ዋጋ (ብር)",max:"ከፍተኛ ዋጋ (ብር)",days:"የቀናት ብዛት",apply:"ውጤቶችን አሳይ",results:"የተመረጡ መኖሪያዎች",sample:"የሙከራ ማሳያ",demo:"የሙከራ መረጃ — ለቦታ ማስያዝ አይደለም",bed:"መኝታ",bath:"መታጠቢያ",size:"ሜ²",perDay:"በቀን",perMonth:"በወር",details:"ስለ ቤቱ ይጠይቁ",why:"መኖሪያ መፈለግ ቀላል ከሳካኒ ጋር",whyText:"አካባቢዎችን እንዲያውቁና አማራጮችን እንዲያወዳድሩ እንረዳዎታለን።",support:"ከሳካኒ ቡድን ጋር ይነጋገሩ",note:"ዋጋዎችና ፎቶዎች ለሙከራ ብቻ ናቸው።",noResults:"ከእነዚህ ማጣሪያዎች ጋር የሚስማማ ማሳያ የለም።",features:"የቤቱ ባህሪያት"}
 } as const;
 
-export default async function PropertiesPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
-  const t = copy[locale];
-
-  return (
-    <main dir={dirOf(locale)} className="min-h-screen bg-[#f5f2eb] text-[#252a28]">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link href={`/${locale}`} aria-label={t.back} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
-        <Link href={`/${locale}`} className="rounded-full border border-[#c6a45b]/60 px-4 py-2 text-sm font-semibold text-[#202725] hover:bg-white">{t.back}</Link>
-      </header>
-
-      <section className="relative overflow-hidden bg-[#202725] text-white"><div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full border border-[#c6a45b]/20" /><div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 h-56 w-56 rounded-full border border-[#c6a45b]/20" />
-        <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#c6a45b]/35 bg-white/5 px-4 py-2 text-xs font-bold tracking-wide text-[#e2c77f]"><span className="h-1.5 w-1.5 rounded-full bg-[#d6b66f]" />{t.eyebrow}</p>
-          <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-[1.25] tracking-tight sm:text-6xl">{t.title}</h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#d7ddda] sm:text-lg">{t.intro}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <span className="rounded-full bg-[#c6a45b] px-5 py-2.5 text-sm font-bold text-[#202725]">{t.apartments}</span>
-            <span className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold">{t.villas}</span>
-            <span className="rounded-full border border-white/30 px-5 py-2.5 text-sm">{t.daily}</span>
-            <span className="rounded-full border border-white/30 px-5 py-2.5 text-sm">{t.monthly}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="rounded-[28px] border border-[#e7e1d6] bg-white p-5 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
-          <div className="mb-6 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f3efe5] text-lg text-[#9b7938]">⌕</span><div><h2 className="text-xl font-bold text-[#202725]">{t.filters}</h2><p className="mt-1 text-xs text-[#858a85]">{t.note}</p></div></div>
-          <form method="get" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="grid gap-2 text-sm font-semibold">{t.propertyType}
-              <select name="type" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal">
-                <option value="">{t.allTypes}</option><option value="apartment">{t.apartments}</option><option value="villa">{t.villas}</option>
-              </select>
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.stayType}
-              <select name="stay" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal">
-                <option value="daily">{t.daily}</option><option value="monthly">{t.monthly}</option>
-              </select>
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.area}
-              <select name="area" className="min-w-0 rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20">
-                <option value="">{t.allAreas}</option>
-                {t.areas.map((area) => <option key={area}>{area}</option>)}
-              </select>
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.rooms}
-              <select name="rooms" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20">
-                <option value="">{t.anyRooms}</option>
-                {[2,3,4,5,6,7].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.min}
-              <input name="min" type="number" min="0" inputMode="numeric" placeholder="70,000" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.max}
-              <input name="max" type="number" min="0" inputMode="numeric" placeholder="80,000" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.minUsd}
-              <input name="minUsd" type="number" min="0" inputMode="decimal" placeholder="250" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.maxUsd}
-              <input name="maxUsd" type="number" min="0" inputMode="decimal" placeholder="500" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
-            </label>
-            <label className="grid gap-2 text-sm font-semibold">{t.days}
-              <input name="days" type="number" min="1" inputMode="numeric" placeholder="7" className="min-w-0 rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 font-normal" />
-            </label>
-            <button type="submit" className="self-end rounded-xl bg-[#c6a45b] px-5 py-3.5 font-bold text-[#202725] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#dfc27f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a47f37]">{t.search}</button>
-          </form>
-          
-        </div>
-
-        <section className="my-10">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold tracking-widest text-[#9b7938]">{locale === "ar" ? "نماذج للعرض فقط" : locale === "en" ? "SAMPLE LISTINGS" : "የማሳያ ዝርዝሮች"}</p>
-              <h2 className="mt-2 text-2xl font-bold text-[#202725]">{locale === "ar" ? "تعرّف على شكل عروض السكن" : locale === "en" ? "Explore sample accommodation cards" : "የማሳያ መኖሪያዎችን ይመልከቱ"}</h2>
-            </div>
-            <span className="rounded-full border border-[#c6a45b]/50 bg-[#fbf6e9] px-3 py-2 text-xs font-bold text-[#80652f]">{locale === "ar" ? "بيانات وهمية — ليست متاحة للحجز" : locale === "en" ? "DEMO DATA — NOT BOOKABLE" : "የሙከራ መረጃ — ለቦታ ማስያዝ አይደለም"}</span>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              { id: "demo-01", title: locale === "ar" ? "شقة عصرية بإضاءة واسعة" : locale === "en" ? "Bright modern apartment" : "ዘመናዊ ብሩህ አፓርታማ", area: locale === "ar" ? "بوليه" : "Bole", rooms: 2, price: "75,000", usd: "520", stay: locale === "ar" ? "شهرياً" : locale === "en" ? "per month" : "በወር", style: "from-[#c8b99a] via-[#e8dfcd] to-[#a5b0a2]" },
-              { id: "demo-02", title: locale === "ar" ? "فيلا عائلية بحديقة" : locale === "en" ? "Family villa with garden" : "የቤተሰብ ቪላ ከአትክልት ጋር", area: locale === "ar" ? "قرجي" : "Qurji", rooms: 4, price: "180,000", usd: "1,250", stay: locale === "ar" ? "شهرياً" : locale === "en" ? "per month" : "በወር", style: "from-[#a8b5a5] via-[#e6dfca] to-[#b9a27b]" },
-              { id: "demo-03", title: locale === "ar" ? "شقة مريحة للإقامة القصيرة" : locale === "en" ? "Comfortable short-stay apartment" : "ለአጭር ቆይታ ምቹ አፓርታማ", area: locale === "ar" ? "هيا أرات" : "Haya Arat", rooms: 2, price: "3,500", usd: "25", stay: locale === "ar" ? "يومياً" : locale === "en" ? "per day" : "በቀን", style: "from-[#b8aa91] via-[#e9e2d4] to-[#8d9c91]" }
-            ].map((property) => (
-              <article key={property.id} className="overflow-hidden rounded-[24px] border border-[#e7e1d6] bg-white shadow-[0_12px_35px_-25px_rgba(32,39,37,0.35)]">
-                <div className={`relative flex h-48 items-end overflow-hidden bg-gradient-to-br ${property.style} p-5`}>
-                  <div aria-hidden="true" className="absolute inset-x-7 bottom-0 h-32 rounded-t-[70px] border-x-8 border-t-8 border-white/50 bg-[#f7f1e5]/50" />
-                  <div aria-hidden="true" className="absolute bottom-0 left-1/2 h-24 w-20 -translate-x-1/2 rounded-t-xl border-x-4 border-t-4 border-white/60 bg-[#647568]/40" />
-                  <span className="relative rounded-full bg-[#202725]/85 px-3 py-1.5 text-xs font-bold text-white">{locale === "ar" ? "عرض تجريبي" : locale === "en" ? "Demo listing" : "የሙከራ ማሳያ"}</span>
-                </div>
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div><h3 className="font-bold text-[#202725]">{property.title}</h3><p className="mt-1 text-sm text-[#737b75]">{property.area} · {property.rooms} {locale === "ar" ? "غرف" : locale === "en" ? "bedrooms" : "መኝታ ክፍሎች"}</p></div>
-                    <span className="shrink-0 rounded-full bg-[#f4f0e7] px-2.5 py-1 text-xs font-semibold text-[#796237]">{property.stay}</span>
-                  </div>
-                  <div className="mt-5 flex items-end justify-between border-t border-[#eee9df] pt-4">
-                    <div><p className="text-xs text-[#858a85]">{locale === "ar" ? "سعر توضيحي" : locale === "en" ? "Illustrative price" : "የምሳሌ ዋጋ"}</p><p className="mt-1 text-lg font-bold text-[#202725]">{property.price} <span className="text-xs font-medium">ETB</span></p><p className="text-xs text-[#858a85]">≈ {property.usd} USD</p></div>
-                    <Link href={`/${locale}/requests/new?service=realEstate&sample=${property.id}`} className="rounded-full bg-[#202725] px-4 py-2.5 text-xs font-bold text-[#e8d8b1] hover:bg-[#3d5147]">{locale === "ar" ? "استفسر" : locale === "en" ? "Enquire" : "ይጠይቁ"}</Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="mt-4 text-xs leading-6 text-[#777e78]">{locale === "ar" ? "هذه الأسماء والمناطق والأسعار والصور التوضيحية مولّدة لأغراض تجربة التصميم فقط، ولا تمثل عقارات حقيقية أو أسعار سوق أو توفراً فعلياً." : locale === "en" ? "Names, areas, prices and illustrative visuals are fictional and provided only to preview the design. They do not represent real properties, market prices or actual availability." : "ስሞች፣ አካባቢዎች፣ ዋጋዎችና ምስሎች የዲዛይን ሙከራ ብቻ ናቸው። እውነተኛ ንብረትን ወይም ዋጋን አይወክሉም።"}</p>
-        </section>
-
-        <div className="relative overflow-hidden rounded-[28px] bg-[#303a36] p-7 text-white shadow-[0_20px_55px_-35px_rgba(32,39,37,0.65)] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-10"><div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border border-[#c6a45b]/20" />
-          <div>
-            <h2 className="text-2xl font-bold text-[#e4c77f]">{t.helpTitle}</h2>
-            <p className="mt-3 leading-7 text-[#e3e6e4]">{t.helpText}</p>
-          </div>
-          <Link href={`/${locale}/requests/new?service=realEstate`} className="relative mt-6 inline-flex shrink-0 rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202725] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#dfc27f] sm:mt-0">{t.request}</Link>
-        </div>
-      </section>
-    </main>
-  );
+export default async function PropertiesPage({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+ const {locale}=await params;
+ if(!isLocale(locale)) notFound();
+ const lang=locale as Locale, t=copy[lang], query=await searchParams;
+ const val=(key:string)=>typeof query[key]==="string"?query[key] as string:"";
+ const type=val("type"), stay=val("stay")||"all", area=val("area"), rooms=Number(val("rooms"))||0, min=Number(val("min"))||0, max=Number(val("max"))||0;
+ const filtered=properties.filter(p=>(!type||p.type===type)&&(stay==="all"||p.stay===stay)&&(!area||p.area[lang]===area)&&(!rooms||p.rooms===rooms)&&(!min||p.price>=min)&&(!max||p.price<=max));
+ const areas=[["بوليه","Bole"],["قرجي","Qurji"],["هيا أرات","Haya Arat"],["هيا هولت","Haya Hulet"],["بياسا","Piassa"],["ميكسيكو","Mexico"],["ساريس","Sarbet"],["كازانشيس","Kazanchis"]] as const;
+ return <main dir={dirOf(locale)} className="min-h-screen bg-[#f7f5ef] text-[#252b27]">
+  <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8"><Link href={`/${locale}`} aria-label={t.back}><SakaniLogo locale={locale} light /></Link><Link href={`/${locale}`} className="rounded-full border border-[#d9d2c4] px-4 py-2 text-sm font-semibold hover:bg-white">{t.back}</Link></header>
+  <section className="relative overflow-hidden bg-[#202925] text-white"><div className="absolute -left-24 -top-32 h-96 w-96 rounded-full border border-[#c6a45b]/20"/><div className="absolute -right-20 bottom-[-210px] h-96 w-96 rounded-full border border-[#c6a45b]/20"/><div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20"><p className="text-sm font-bold tracking-wide text-[#dfc47f]">{t.eyebrow}</p><h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">{t.title}</h1><p className="mt-5 max-w-2xl text-base leading-8 text-[#d7ded9] sm:text-lg">{t.intro}</p><div className="mt-8 flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-white/10 px-4 py-2">{t.apartment}</span><span className="rounded-full bg-white/10 px-4 py-2">{t.villa}</span><span className="rounded-full bg-[#c6a45b] px-4 py-2 font-bold text-[#202925]">{t.daily} / {t.monthly}</span></div></div></section>
+  <section className="mx-auto -mt-7 max-w-7xl px-5 sm:px-8"><div className="relative rounded-[26px] border border-[#e8e2d7] bg-white p-5 shadow-[0_20px_60px_-35px_rgba(24,34,29,.38)] sm:p-7"><div className="mb-5 flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a17e3b]">{t.search}</p><h2 className="mt-1 text-xl font-bold">{t.search}</h2></div><span className="rounded-full bg-[#f4f0e6] px-3 py-1.5 text-xs font-semibold text-[#796237]">ETB · USD</span></div><form method="get" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <label className="grid gap-2 text-sm font-semibold">{t.type}<select name="type" defaultValue={type} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"><option value="">{t.all}</option><option value="apartment">{t.apartment}</option><option value="villa">{t.villa}</option></select></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.stay}<select name="stay" defaultValue={stay} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"><option value="all">{t.all}</option><option value="daily">{t.daily}</option><option value="monthly">{t.monthly}</option></select></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.area}<select name="area" defaultValue={area} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"><option value="">{t.allAreas}</option>{areas.map(([ar,en])=><option key={en} value={lang==="ar"?ar:en}>{lang==="ar"?ar:en}</option>)}</select></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.rooms}<select name="rooms" defaultValue={val("rooms")} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"><option value="">{t.any}</option>{[2,3,4,5,6,7].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.min}<input name="min" type="number" min="0" defaultValue={val("min")} placeholder="70,000" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"/></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.max}<input name="max" type="number" min="0" defaultValue={val("max")} placeholder="180,000" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"/></label>
+  <label className="grid gap-2 text-sm font-semibold">{t.days}<input name="days" type="number" min="1" defaultValue={val("days")} placeholder="7" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 font-normal"/></label>
+  <button className="self-end rounded-xl bg-[#c6a45b] px-5 py-3.5 font-bold text-[#202925] transition hover:bg-[#dfc27f]">{t.apply}</button>
+ </form></div></section>
+ <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16"><div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold tracking-[.2em] text-[#a17e3b]">{t.results}</p><h2 className="mt-2 text-2xl font-bold sm:text-3xl">{t.results}</h2></div><span className="rounded-full border border-[#d8d0c1] bg-white px-3 py-2 text-xs font-bold text-[#71664f]">{t.demo}</span></div>
+ {filtered.length?<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filtered.map(p=><article key={p.id} className="group overflow-hidden rounded-[25px] border border-[#e8e2d7] bg-white shadow-[0_14px_40px_-30px_rgba(32,41,37,.45)] transition hover:-translate-y-1 hover:shadow-[0_22px_48px_-28px_rgba(32,41,37,.38)]"><div role="img" aria-label={p.title[lang]} className="relative h-60 overflow-hidden bg-cover bg-center transition duration-500 group-hover:scale-[1.01]" style={{backgroundImage:`linear-gradient(180deg,transparent 50%,rgba(20,29,24,.5)),url('${p.image}')'}}><span className="absolute start-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#4d574f]">{t.sample}</span><span className="absolute bottom-4 start-4 rounded-full bg-[#202925]/85 px-3 py-1.5 text-xs font-bold text-white">{p.tag[lang]}</span></div><div className="p-5"><div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-bold text-[#202925]">{p.title[lang]}</h3><p className="mt-1 text-sm text-[#737b75]">{p.area[lang]} · {p.type==="villa"?t.villa:t.apartment}</p></div><span className="shrink-0 rounded-full bg-[#f4f0e7] px-3 py-1.5 text-xs font-bold text-[#786239]">{p.stay==="daily"?t.daily:t.monthly}</span></div><div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-b border-[#eee9df] pb-4 text-xs text-[#68716a]"><span>♧ {p.rooms} {t.bed}</span><span>▢ {p.baths} {t.bath}</span><span>⌂ {p.size} {t.size}</span></div><p className="mt-4 text-xs font-medium text-[#92968f]">{t.features}</p><div className="mt-2 flex flex-wrap gap-2">{p.features[lang].map(f=><span key={f} className="rounded-full bg-[#f7f5ef] px-3 py-1.5 text-xs text-[#5f685f]">{f}</span>)}</div><div className="mt-5 flex items-end justify-between gap-3 border-t border-[#eee9df] pt-4"><div><p className="text-xs text-[#858a85]">{t.sample}</p><p className="mt-1 text-xl font-bold text-[#202925]">{p.price.toLocaleString("en-US")} <span className="text-xs font-semibold">ETB</span></p><p className="text-xs text-[#858a85]">≈ {p.usd.toLocaleString("en-US")} USD / {p.stay==="daily"?t.perDay:t.perMonth}</p></div><Link href={`/${locale}/requests/new?service=realEstate&sample=${p.id}`} className="rounded-full bg-[#202925] px-4 py-3 text-xs font-bold text-[#f1dfb5] transition hover:bg-[#43564b]">{t.details}</Link></div></div></article>)}</div>:<div className="rounded-3xl border border-dashed border-[#d9d1c3] bg-white p-10 text-center text-sm text-[#747b73]">{t.noResults}</div>}
+ <p className="mt-6 text-xs leading-6 text-[#777e78]">{t.note}</p></section>
+ <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8"><div className="relative overflow-hidden rounded-[28px] bg-[#303a36] p-8 text-white sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-10"><div><p className="text-xs font-bold tracking-widest text-[#dfc47f]">SAKANI SUPPORT</p><h2 className="mt-3 text-2xl font-bold text-[#e4c77f]">{t.why}</h2><p className="mt-3 max-w-2xl leading-7 text-[#e3e6e4]">{t.whyText}</p></div><Link href={`/${locale}/requests/new?service=realEstate`} className="mt-6 inline-flex shrink-0 rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202925] transition hover:bg-[#dfc27f] sm:mt-0">{t.support}</Link></div></section>
+ </main>;
 }
