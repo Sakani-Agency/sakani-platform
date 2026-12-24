@@ -81,25 +81,39 @@ const demoExamples: Record<ServiceKey, Record<"ar" | "en" | "am", { title: strin
   }
 };
 
+const serviceHeroImages: Record<ServiceKey, string> = {
+  currency: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1800&q=88",
+  travel: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=88",
+  shipping: "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1800&q=88",
+  universities: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=88",
+  visas: "https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1800&q=88",
+  visitUmrah: "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1800&q=88"
+};
+
 export default async function ServicePage({ params }: { params: Promise<{ locale: string; service: string }> }) {
   const { locale, service } = await params;
   if (!isLocale(locale) || !(service in services)) notFound();
   const key = service as ServiceKey;
   const t = services[key][locale];
   const ui = labels[locale];
+  const heroImage = serviceHeroImages[key];
   return (
     <main dir={dirOf(locale)} className="min-h-screen bg-[#f5f2eb] text-[#252a28]">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link href={`/${locale}`} aria-label={ui.home}><SakaniLogo locale={locale} light /></Link>
-        <Link href={`/${locale}`} className="rounded-full border border-[#c6a45b]/60 px-4 py-2 text-sm font-semibold text-[#202725] hover:bg-white">{ui.home}</Link>
+      <header className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-4 sm:px-8">
+        <div aria-hidden="true" />
+        <Link href={`/${locale}`} aria-label={ui.home} className="justify-self-center"><SakaniLogo locale={locale} light /></Link>
+        <Link href={`/${locale}`} className="justify-self-end rounded-full border border-[#c6a45b]/60 px-4 py-2 text-xs font-semibold text-[#202725] hover:bg-white sm:text-sm">{ui.home}</Link>
       </header>
-      <section className="relative overflow-hidden bg-[#202725] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-[#c6a45b]/20" />
-        <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <p className="inline-flex rounded-full border border-[#c6a45b]/40 bg-white/5 px-4 py-2 text-xs font-bold text-[#e4c77f]">{t.eyebrow}</p>
-          <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">{t.name}</h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#d7ddda] sm:text-lg">{t.intro}</p>
-          <Link href={`/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#c6a45b] px-7 py-3.5 font-bold text-[#202725] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#dfc27f]">{ui.request}</Link>
+      <section className="relative isolate overflow-hidden bg-[#202725] text-white">
+        <div aria-hidden="true" className="absolute inset-0 -z-20 bg-cover bg-center" style={{backgroundImage:`url('${heroImage}')`}} />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17221c]/95 via-[#1d2923]/80 to-[#1d2923]/45" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#17221c]/70 via-transparent to-[#17221c]/15" />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 py-16 text-center sm:px-8 sm:py-24">
+          <div className="mb-7 rounded-2xl border border-white/25 bg-[#202925]/55 px-6 py-3 backdrop-blur-md"><SakaniLogo locale={locale} compact /></div>
+          <p className="inline-flex rounded-full border border-[#e4c77f]/50 bg-[#202925]/45 px-4 py-2 text-xs font-bold text-[#f0d99c] backdrop-blur-sm">{t.eyebrow}</p>
+          <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight drop-shadow sm:text-6xl">{t.name}</h1>
+          <p className="mt-6 max-w-2xl text-base leading-8 text-white/90 drop-shadow sm:text-lg">{t.intro}</p>
+          <Link href={`/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{ui.request}</Link>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
