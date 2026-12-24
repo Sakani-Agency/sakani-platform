@@ -75,6 +75,56 @@ export async function signIn(formData: FormData) {
   }
 }
 
+export async function requestPasswordReset(formData: FormData) {
+  const locale = safeLocale(formData.get("locale"));
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!email) redirect(`/${locale}/auth/forgot-password?error=invalid`);
+
+  try {
+    const headerStore = await headers();
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || headerStore.get("origin") || "";
+    if (!origin) redirect(`/${locale}/auth/forgot-password?error=configuration`);
+    const redirectTo = new URL(
+      `/${locale}/auth/callback?next=${encodeURIComponent(`/${locale}/auth/update-password`)}`,
+      origin
+    ).toString();
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) {
+      console.error("[sakani-auth] password reset request failed", { code: error.code, message: error.message, status: error.status });
+      redirect(`/${locale}/auth/forgot-password?error=reset`);
+    }
+    redirect(`/${locale}/auth/check-reset-email`);
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    console.error("[sakani-auth] password reset exception", error instanceof Error ? error.message : "unknown error");
+    redirect(`/${locale}/auth/forgot-password?error=server`);
+  }
+}
+
+export async function updatePassword(formData: FormData) {
+  const locale = safeLocale(formData.get("locale"));
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm_password") ?? "");
+  if (password.length < 8 || password !== confirm) {
+    redirect(`/${locale}/auth/update-password?error=invalid`);
+  }
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      console.error("[sakani-auth] password update failed", { code: error.code, message: error.message, status: error.status });
+      redirect(`/${locale}/auth/update-password?error=update`);
+    }
+    redirect(`/${locale}/account`);
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    console.error("[sakani-auth] password update exception", error instanceof Error ? error.message : "unknown error");
+    redirect(`/${locale}/auth/update-password?error=server`);
+  }
+}
+
 export async function signOut(formData: FormData) {
   const locale = safeLocale(formData.get("locale"));
   const supabase = await createClient();
