@@ -125,22 +125,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <span className="text-xs font-semibold tracking-[0.18em] text-[#d6b66f]">ADDIS ABABA · ETHIOPIA</span>
                 <span className="rounded-full border border-[#d6b66f]/30 px-3 py-1 text-[10px] text-[#e8d8b1]">SAKANI</span>
               </div>
-              <svg viewBox="0 0 520 340" role="img" aria-label={t.brand} className="relative mt-5 w-full">
-                <defs>
-                  <linearGradient id="sakaniSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#66766b"/><stop offset="100%" stopColor="#28352f"/></linearGradient>
-                  <linearGradient id="sakaniBuilding" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d9c18b"/><stop offset="100%" stopColor="#9c8558"/></linearGradient>
-                </defs>
-                <rect x="1" y="1" width="518" height="338" rx="25" fill="url(#sakaniSky)" stroke="#d6b66f" strokeOpacity=".25"/>
-                <circle cx="410" cy="78" r="36" fill="#e6c982" fillOpacity=".75"/>
-                <path d="M0 246 Q90 210 170 245 T340 236 T520 226 V340 H0Z" fill="#1c2924"/>
-                <path d="M34 256V145l56-39 56 39v111Z" fill="url(#sakaniBuilding)" opacity=".92"/>
-                <path d="M156 257V112h94v145Z" fill="#d7c59d"/>
-                <path d="M178 112V82h50v30M198 82V60h10v22" fill="none" stroke="#d7c59d" strokeWidth="7"/>
-                <path d="M272 257V158l62-44 62 44v99Z" fill="#b7a078"/>
-                <path d="M396 257V184l48-32 48 32v73Z" fill="#e0cfaa"/>
-                <g fill="#35443b"><path d="M51 169h18v24H51zM91 169h18v24H91zM51 207h18v24H51zM91 207h18v24H91zM177 137h17v24h-17zM211 137h17v24h-17zM177 179h17v24h-17zM211 179h17v24h-17zM292 177h18v24h-18zM338 177h18v24h-18zM292 215h18v24h-18zM338 215h18v24h-18zM414 194h15v20h-15zM450 194h15v20h-15z"/></g>
-                <path d="M0 275 Q130 254 260 278 T520 267" fill="none" stroke="#d6b66f" strokeOpacity=".55" strokeWidth="2"/>
-              </svg>
+              <div className="relative mt-5 flex min-h-[260px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#d6b66f]/25 bg-gradient-to-br from-[#66766b] via-[#39483f] to-[#1c2924] sm:min-h-[340px]">
+                <div className="absolute h-56 w-56 rounded-full border border-[#d6b66f]/20 sm:h-72 sm:w-72" />
+                <div className="absolute h-44 w-44 rounded-full border border-[#d6b66f]/15 sm:h-60 sm:w-60" />
+                <div className="relative scale-[1.8] sm:scale-[2.2]"><SakaniLogo locale={locale} /></div>
+              </div>
               <div className="relative mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-4">
                 <div><p className="text-sm font-bold text-white">{locale === "ar" ? "مرحباً بك في أديس أبابا" : locale === "en" ? "Welcome to Addis Ababa" : "ወደ አዲስ አበባ እንኳን በደህና መጡ"}</p><p className="mt-1 text-xs text-[#c5cec8]">{locale === "ar" ? "نرافقك لتجد ما تحتاجه" : locale === "en" ? "Here to help you feel at home" : "እንደ ቤትዎ እንዲሰማዎ እንረዳዎታለን"}</p></div>
                 <div className="shrink-0"><SakaniLogo locale={locale} compact /></div>
