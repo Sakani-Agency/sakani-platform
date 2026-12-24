@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale, locales } from "@/i18n/config";
+import SakaniLogo from "@/components/SakaniLogo";
 
 const copy = {
   ar: {
@@ -88,7 +89,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <main dir={dirOf(locale)} className="min-h-screen bg-[#f3f0e9] text-[#252a28]">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
-        <Link href={`/${locale}`} className="text-xl font-extrabold tracking-wide text-[#202725]">{t.brand}</Link>
+        <Link href={`/${locale}`} aria-label={t.brand} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
         <nav aria-label={t.languages} className="flex items-center gap-3 text-xs font-semibold text-[#626965] sm:gap-5 sm:text-sm">
           {locales.map((l) => (
             <Link key={l} href={`/${l}`} lang={l} className={l === locale ? "text-[#a47f37] underline underline-offset-4" : "hover:text-[#a47f37]"}>
@@ -117,9 +118,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-full border border-[#c6a45b]/50 bg-gradient-to-br from-[#39413d] to-[#202725] p-8 shadow-2xl shadow-black/30">
             <div className="absolute inset-5 rounded-full border border-[#c6a45b]/25" />
             <div className="text-center">
-              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#d6b66f]/60 text-5xl text-[#d6b66f]">⌂</div>
-              <p className="text-3xl font-bold text-[#e4c77f]">{locale === "ar" ? "سكني" : "SAKANI"}</p>
-              <p className="mt-2 text-sm tracking-widest text-[#e0e3e1]">YOUR HOME & GUIDE</p>
+              <div className="mx-auto mb-5"><SakaniLogo locale={locale} /></div>
             </div>
           </div>
         </div>
