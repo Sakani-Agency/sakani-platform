@@ -133,7 +133,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {t.services.map(([key, title, description, icon]) => (
-            <Link key={key} href={`/${locale}/requests/new?service=${encodeURIComponent(key)}`} className="group rounded-2xl border border-[#e2e2de] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#c6a45b] hover:shadow-lg">
+            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/requests/new?service=${encodeURIComponent(key)}`} className="group rounded-2xl border border-[#e2e2de] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#c6a45b] hover:shadow-lg">
               <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eeece6] text-2xl text-[#9a7839]">{icon}</div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
