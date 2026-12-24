@@ -16,8 +16,9 @@ export async function signUp(formData: FormData) {
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirm_password") ?? "");
 
-  if (!fullName || !email || password.length < 8) {
+  if (!fullName || !email || password.length < 8 || password !== confirmPassword) {
     redirect(`/${locale}/auth?error=invalid`);
   }
 
