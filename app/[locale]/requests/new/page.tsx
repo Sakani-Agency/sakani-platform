@@ -102,7 +102,7 @@ export default async function NewRequestPage({
           <p>{t.login}</p>
           <Link href={`/${locale}/auth`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
-      ) : null}
+      ) : (
       <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-2 text-sm font-medium">{t.services}
@@ -128,6 +128,7 @@ export default async function NewRequestPage({
           </label>
           <button type="submit" className="rounded-xl bg-[#202725] px-5 py-3.5 font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#39413d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a45b]">{t.submit}</button>
       </form>
+      )}
       </div>
     </main>
   );
