@@ -20,13 +20,13 @@ const copy = {
     social: "تابع سكني",
     languages: "اللغة",
     services: [
-      ["realEstate", "الشقق والفلل", "خيارات سكن يومية وشهرية تساعدك على إيجاد المكان المناسب.", "⌂"],
-      ["currency", "صرف العملات", "خدمات تحويل ومتابعة أسعار الجنيه السوداني والبير الإثيوبي.", "⇄"],
-      ["travel", "تذاكر السفر", "مساعدة في ترتيبات السفر وحجز التذاكر.", "✈"],
-      ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣"],
-      ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤"],
-      ["visas", "التأشيرات والمساعدة الإجرائية", "إرشاد ومساعدة في إجراءات التأشيرات والخدمات ذات الصلة.", "◎"],
-      ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧"]
+      ["realEstate", "الشقق والفلل", "خيارات سكن يومية وشهرية تساعدك على إيجاد المكان المناسب.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "صرف العملات", "خدمات تحويل ومتابعة أسعار الجنيه السوداني والبير الإثيوبي.", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "تذاكر السفر", "مساعدة في ترتيبات السفر وحجز التذاكر.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "التأشيرات والمساعدة الإجرائية", "إرشاد ومساعدة في إجراءات التأشيرات والخدمات ذات الصلة.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
   en: {
@@ -45,13 +45,13 @@ const copy = {
     social: "Follow Sakani",
     languages: "Language",
     services: [
-      ["realEstate", "Apartments and villas", "Daily and monthly accommodation options to help you find the right place.", "⌂"],
-      ["currency", "Currency exchange", "Support with Sudanese pound and Ethiopian birr exchange.", "⇄"],
-      ["travel", "Travel tickets", "Assistance with travel arrangements and flight tickets.", "✈"],
-      ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣"],
-      ["universities", "University applications", "Guidance with university applications and study procedures.", "▤"],
-      ["visas", "Visas and procedural assistance", "Guidance with visa processes and related services.", "◎"],
-      ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧"]
+      ["realEstate", "Apartments and villas", "Daily and monthly accommodation options to help you find the right place.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "Currency exchange", "Support with Sudanese pound and Ethiopian birr exchange.", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "Travel tickets", "Assistance with travel arrangements and flight tickets.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "University applications", "Guidance with university applications and study procedures.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "Visas and procedural assistance", "Guidance with visa processes and related services.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
   am: {
@@ -70,13 +70,13 @@ const copy = {
     social: "ሳካኒን ይከተሉ",
     languages: "ቋንቋ",
     services: [
-      ["realEstate", "አፓርታማዎች እና ቪላዎች", "ዕለታዊና ወርሃዊ የመኖሪያ አማራጮች።", "⌂"],
-      ["currency", "የገንዘብ ልውውጥ", "የሱዳን ፓውንድና የኢትዮጵያ ብር ልውውጥ እገዛ።", "⇄"],
-      ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈"],
-      ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣"],
-      ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤"],
-      ["visas", "ቪዛዎች እና የሂደት እገዛ", "በቪዛ ሂደቶችና ተያያዥ አገልግሎቶች መመሪያ።", "◎"],
-      ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧"]
+      ["realEstate", "አፓርታማዎች እና ቪላዎች", "ዕለታዊና ወርሃዊ የመኖሪያ አማራጮች።", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "የገንዘብ ልውውጥ", "የሱዳን ፓውንድና የኢትዮጵያ ብር ልውውጥ እገዛ።", "⇄", "https://images.unsplash.com/photo-1554672408-730436b60dde?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "ቪዛዎች እና የሂደት እገዛ", "በቪዛ ሂደቶችና ተያያዥ አገልግሎቶች መመሪያ።", "◎", "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85"],
+      ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   }
 } as const;
@@ -156,9 +156,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p className="mt-3 leading-7 text-[#68716e]">{t.servicesIntro}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {t.services.map(([key, title, description, icon]) => (
+          {t.services.map(([key, title, description, icon, image]) => (
             <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-3xl border border-[#e2ded5] bg-white p-7 shadow-[0_8px_30px_rgba(32,39,37,0.04)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_18px_45px_rgba(32,39,37,0.10)]">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#e8dfca] bg-gradient-to-br from-[#f5f0e6] to-[#ebe4d5] text-3xl text-[#9a7839] shadow-sm transition group-hover:scale-105 group-hover:bg-[#202725] group-hover:text-[#e4c77f]">{icon}</div>
+              <div className="relative -mx-7 -mt-7 mb-6 h-44 overflow-hidden bg-[#e8e3d8]"><img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#202725]/55 via-transparent to-transparent" /><div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div></div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
               <span className="mt-5 inline-flex text-sm font-bold text-[#9a7839]">{locale === "ar" ? "اطلب الخدمة ←" : locale === "en" ? "Request service →" : "አገልግሎት ይጠይቁ →"}</span>
