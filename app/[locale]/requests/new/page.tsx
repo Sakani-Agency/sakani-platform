@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { submitBookingRequest } from "../actions";
+import SakaniLogo from "@/components/SakaniLogo";
 
 const copy = {
   ar: {
@@ -85,25 +86,27 @@ export default async function NewRequestPage({
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto max-w-2xl px-5 py-10">
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-sakani">{t.title}</h1>
-        <Link href={`/${locale}`} className="text-sm underline">{t.home}</Link>
+    <main dir={locale === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-[#f3f0e9] px-5 py-8 text-[#252a28] sm:py-12">
+      <div className="mx-auto max-w-2xl">
+      <header className="mb-8 flex items-center justify-between gap-4 rounded-2xl border border-[#e2ded5] bg-white px-5 py-4 shadow-sm">
+        <Link href={`/${locale}`} aria-label={t.home} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
+        <Link href={`/${locale}`} className="rounded-full border border-[#c6a45b]/60 px-4 py-2 text-sm font-semibold text-[#202725] transition hover:bg-[#f3f0e9]">{t.home}</Link>
       </header>
-      <p className="mt-3 leading-7 text-slate-600">{t.intro}</p>
+      <h1 className="text-2xl font-bold text-[#202725] sm:text-3xl">{t.title}</h1>
+      <p className="mt-3 leading-7 text-[#626965]">{t.intro}</p>
       {submitted ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success}</p> : null}
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
       {!user || !user.email_confirmed_at ? (
-        <section className="mt-6 rounded-xl border border-slate-200 p-4">
+        <section className="mt-6 rounded-2xl border border-[#e2ded5] bg-white p-5 shadow-sm">
           <p>{t.login}</p>
           <Link href={`/${locale}/auth`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
       ) : null}
-      <form action={submitBookingRequest} className="mt-6 grid gap-4 rounded-2xl bg-white p-6 shadow-sm">
+      <form action={submitBookingRequest} className="mt-6 grid gap-4 rounded-2xl border border-[#e2ded5] bg-white p-6 shadow-sm sm:p-7">
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-2 text-sm font-medium">{t.services}
-            <select name="service_key" required defaultValue={selectedService} className="rounded-xl border p-3">
+            <select name="service_key" required defaultValue={selectedService} className="rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20">
               {services.map(([key, ar, en, am]) => <option key={key} value={key}>{locale === "ar" ? ar : locale === "en" ? en : am}</option>)}
             </select>
           </label>
@@ -117,14 +120,15 @@ export default async function NewRequestPage({
             <input name="phone_number" required type="tel" inputMode="numeric" autoComplete="tel-national" minLength={6} maxLength={15} pattern="[0-9]{6,15}" className="rounded-xl border p-3" />
           </label>
           <label className="flex items-center gap-3 text-sm">
-            <input name="whatsapp_available" type="checkbox" className="h-4 w-4" />
+            <input name="whatsapp_available" type="checkbox" className="h-4 w-4 accent-[#a47f37]" />
             {t.whatsapp}
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.details}
             <textarea name="details" rows={5} maxLength={5000} className="rounded-xl border p-3" />
           </label>
-          <button type="submit" className="rounded-xl bg-sakani px-5 py-3 font-semibold text-white">{t.submit}</button>
+          <button type="submit" className="rounded-xl bg-[#202725] px-5 py-3 font-bold text-white transition hover:bg-[#39413d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a45b]">{t.submit}</button>
       </form>
+      </div>
     </main>
   );
 }
