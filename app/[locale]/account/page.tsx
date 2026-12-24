@@ -9,27 +9,28 @@ const copy = {
     title: "حسابي في سكني", welcome: "مرحباً", email: "البريد الإلكتروني", phone: "الهاتف",
     requests: "طلباتي", empty: "لم ترسل أي طلب بعد.", request: "طلب", status: { pending: "قيد المراجعة", reviewing: "جارٍ العمل عليه", confirmed: "مؤكد", rejected: "مرفوض", cancelled: "ملغي" },
     services: { realEstate: "الشقق والفلل", currency: "صرف العملات", travel: "تذاكر السفر", shipping: "الشحن", universities: "التقديم الجامعي", visas: "التأشيرات", visitUmrah: "الزيارة والعمرة" },
-    logout: "تسجيل الخروج", home: "الرئيسية", open: "طلب خدمة"
+    logout: "تسجيل الخروج", home: "الرئيسية", open: "طلب خدمة", success: "تم إرسال طلبك بنجاح، ويمكنك متابعة حالته من هذه الصفحة."
   },
   en: {
     title: "My Sakani account", welcome: "Welcome", email: "Email", phone: "Phone",
     requests: "My requests", empty: "You have not sent a request yet.", request: "Request", status: { pending: "Pending", reviewing: "In review", confirmed: "Confirmed", rejected: "Rejected", cancelled: "Cancelled" },
     services: { realEstate: "Apartments and villas", currency: "Currency exchange", travel: "Travel tickets", shipping: "Shipping", universities: "University applications", visas: "Visas", visitUmrah: "Visits and Umrah" },
-    logout: "Sign out", home: "Home", open: "Request a service"
+    logout: "Sign out", home: "Home", open: "Request a service", success: "Your request was submitted. You can track its status on this page."
   },
   am: {
     title: "የሳካኒ መለያዬ", welcome: "እንኳን ደህና መጡ", email: "ኢሜይል", phone: "ስልክ",
     requests: "ጥያቄዎቼ", empty: "እስካሁን ጥያቄ አልላኩም።", request: "ጥያቄ", status: { pending: "በመጠባበቅ ላይ", reviewing: "በግምገማ ላይ", confirmed: "ተረጋግጧል", rejected: "ተከልክሏል", cancelled: "ተሰርዟል" },
     services: { realEstate: "አፓርታማዎችና ቪላዎች", currency: "የገንዘብ ልውውጥ", travel: "የጉዞ ትኬቶች", shipping: "ጭነት", universities: "የዩኒቨርሲቲ ማመልከቻ", visas: "ቪዛዎች", visitUmrah: "ጉብኝትና ዑምራ" },
-    logout: "ውጣ", home: "መነሻ", open: "አገልግሎት ይጠይቁ"
+    logout: "ውጣ", home: "መነሻ", open: "አገልግሎት ይጠይቁ", success: "ጥያቄዎ ተልኳል። ሁኔታውን ከዚህ ገጽ መከታተል ይችላሉ።"
   }
 } as const;
 
-export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function AccountPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ submitted?: string }> }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const t = copy[locale];
+  const { submitted } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${locale}/auth`);
@@ -46,6 +47,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           <h1 className="text-2xl font-bold text-[#202725]">{t.title}</h1>
           <Link href={`/${locale}`} className="text-sm font-semibold underline">{t.home}</Link>
         </header>
+        {submitted === "1" ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success}</p> : null}
         <section className="mt-7 rounded-3xl border border-[#e7e1d6] bg-white p-6 shadow-sm">
           <h2 className="text-xl font-semibold">{t.welcome} {profile?.full_name || user.email}</h2>
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
