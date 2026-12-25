@@ -151,7 +151,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {t.services.map(([key, title, description, icon, image]) => (
             <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-[28px] border border-[#e2ded5] bg-white p-6 shadow-[0_12px_35px_-25px_rgba(32,39,37,.32)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_24px_55px_-28px_rgba(32,39,37,.35)]">
-              <div className="relative -mx-6 -mt-6 mb-6 h-52 overflow-hidden bg-[#e8e3d8]"><><img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-[#202725]/65 via-[#202725]/10 to-transparent" />{key === "travel" && <div className="absolute top-4 end-4 rounded-full border border-white/40 bg-[#202725]/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-white shadow-lg backdrop-blur-sm">{locale === "ar" ? "FLIGHT BOOKING" : locale === "en" ? "FLIGHT BOOKING" : "የበረራ ትኬት"}</div>}<div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div></>}</div>
+              <div className="relative -mx-6 -mt-6 mb-6 h-52 overflow-hidden bg-[#e8e3d8]">
+                <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#202725]/65 via-[#202725]/10 to-transparent" />
+                {key === "travel" && <div className="absolute top-4 end-4 rounded-full border border-white/40 bg-[#202725]/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-white shadow-lg backdrop-blur-sm">{locale === "ar" ? "FLIGHT BOOKING" : locale === "en" ? "FLIGHT BOOKING" : "የበረራ ትኬት"}</div>}
+                <div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div>
+              </div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
               <span className="mt-5 inline-flex text-sm font-bold text-[#9a7839]">{locale === "ar" ? "اطلب الخدمة ←" : locale === "en" ? "Request service →" : "አገልግሎት ይጠይቁ →"}</span>
