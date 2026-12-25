@@ -10,7 +10,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const recoveryPath = `/${locale}/auth/update-password`;
   const requestPrefix = `/${locale}/requests/new`;
   const safeRequestPath = requestedNext && requestedNext.startsWith(requestPrefix) && !requestedNext.startsWith("//") ? requestedNext : null;
-  const next = requestedNext === recoveryPath ? recoveryPath : safeRequestPath ?? `/${locale}/account`;
+  const safeAdminPath = requestedNext && (requestedNext === `/${locale}/admin` || requestedNext.startsWith(`/${locale}/admin/`)) && !requestedNext.startsWith("//") ? requestedNext : null;
+  const next = requestedNext === recoveryPath ? recoveryPath : safeAdminPath ?? safeRequestPath ?? `/${locale}/account`;
 
   if (!code) {
     return NextResponse.redirect(new URL(`/${locale}/auth?error=verification`, request.url));
