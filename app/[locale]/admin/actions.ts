@@ -91,3 +91,55 @@ export async function addTeamMember(formData: FormData) {
 
   redirect(error ? `/${locale}/admin?error=member` : `/${locale}/admin?member_added=1`);
 }
+
+
+export async function updateTeamMember(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const membershipId = String(formData.get("membership_id") ?? "").trim();
+  const requestedRole = String(formData.get("role") ?? "");
+  const isActive = formData.get("is_active") === "on";
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(membershipId) ||
+      !allowedRoles.includes(requestedRole as (typeof allowedRoles)[number])) {
+    redirect(`/${locale}/admin?error=invalid_member`);
+  }
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/${locale}/auth`);
+
+  const access = await getSakaniMembership(user.id);
+  if (!access.organization || !access.membership ||
+      !["owner", "admin"].includes(access.membership.role)) {
+    redirect(`/${locale}`);
+  }
+
+  const { data: target } = await supabase.from("organization_memberships")
+    .select("id,user_id,role,is_active")
+    .eq("id", membershipId)
+    .eq("organization_id", access.organization.id)
+    .maybeSingle();
+
+  if (!target || target.user_id === user.id) redirect(`/${locale}/admin?error=member_target`);
+  if (access.membership.role === "admin" &&
+      (["owner", "admin"].includes(target.role) || ["owner", "admin"].includes(requestedRole))) {
+    redirect(`/${locale}/admin?error=role`);
+  }
+
+  if (target.role === "owner" && (requestedRole !== "owner" || !isActive)) {
+    const { count, error: countError } = await supabase.from("organization_memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", access.organization.id)
+      .eq("role", "owner")
+      .eq("is_active", true);
+    if (countError || (count ?? 0) <= 1) redirect(`/${locale}/admin?error=last_owner`);
+  }
+
+  const { error } = await supabase.from("organization_memberships")
+    .update({ role: requestedRole, is_active: isActive })
+    .eq("id", membershipId)
+    .eq("organization_id", access.organization.id);
+
+  redirect(error ? `/${locale}/admin?error=member_update` : `/${locale}/admin?member_updated=1`);
+}
