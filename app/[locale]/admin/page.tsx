@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { addTeamMember, updateRequestStatus } from "./actions";
+import { addTeamMember, updateRequestStatus, updateTeamMember } from "./actions";
 
 const roles = ["owner", "admin", "booking_employee", "customer_service", "marketing_employee", "services_employee"] as const;
 const statusValues = ["pending", "reviewing", "confirmed", "rejected", "cancelled"] as const;
@@ -50,7 +50,7 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -91,6 +91,11 @@ export default async function AdminPage({ params, searchParams }: {
   const rejected = rejectedCount.count ?? 0;
   const requests = recentResult.data ?? [];
   const team = teamResult.data ?? [];
+  const teamUserIds = team.map((member) => member.user_id);
+  const { data: teamProfiles } = canManageTeam && teamUserIds.length
+    ? await supabase.from("profiles").select("id,full_name,phone").in("id", teamUserIds)
+    : { data: [] };
+  const profileById = new Map((teamProfiles ?? []).map((profile) => [profile.id, profile]));
   const requestError = [allCount.error, pendingCount.error, reviewingCount.error, confirmedCount.error, rejectedCount.error, recentResult.error].some(Boolean);
 
   return <main dir={locale === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-[#f4f2ec] text-[#222b26]">
@@ -117,8 +122,8 @@ export default async function AdminPage({ params, searchParams }: {
         </header>
 
         <div className="mx-auto max-w-[1500px] space-y-9 px-4 py-6 sm:px-8 sm:py-8">
-          {(query.updated || query.member_added || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
+          {(query.updated || query.member_added || query.member_updated || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
           <section id="overview" className="scroll-mt-24">
@@ -159,7 +164,7 @@ export default async function AdminPage({ params, searchParams }: {
           {canManageTeam && <section id="team" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">PEOPLE & ACCESS</p><h2 className="mt-1 text-xl font-bold">الموظفون والصلاحيات</h2><p className="mt-1 text-sm text-[#778079]">إدارة عضويات الفريق والأدوار الممنوحة داخل الوكالة.</p></div>
             <form action={addTeamMember} className="mb-4 grid gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:p-5"><input type="hidden" name="locale" value={locale} /><input name="user_id" required placeholder="معرّف حساب الموظف UUID من Supabase" className="min-w-0 rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm" /><select name="role" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm">{(membership.role === "owner" ? roles : roles.filter((r) => !["owner", "admin"].includes(r))).map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}</select><button className="rounded-xl bg-[#29372f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d5147]">إضافة عضو</button></form>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{team.map((member) => <article key={member.id} className="rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-start justify-between gap-2"><span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs font-semibold text-[#3d5949]">{roleLabels[member.role] ?? member.role}</span><span className={`text-xs font-semibold ${member.is_active ? "text-emerald-700" : "text-rose-700"}`}>{member.is_active ? "● نشط" : "● موقوف"}</span></div><p className="mt-3 break-all text-xs text-[#737c75]">{member.user_id}</p><p className="mt-2 text-[11px] text-[#9aa099]">تاريخ الإضافة: {new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(member.created_at))}</p></article>)}</div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{team.map((member) => { const profile = profileById.get(member.user_id); return <article key={member.id} className="rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-start justify-between gap-2"><span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs font-semibold text-[#3d5949]">{roleLabels[member.role] ?? member.role}</span><span className={`text-xs font-semibold ${member.is_active ? "text-emerald-700" : "text-rose-700"}`}>{member.is_active ? "● نشط" : "● موقوف"}</span></div><p className="mt-3 font-bold text-[#26332b]">{profile?.full_name || "موظف سكني"}</p>{profile?.phone && <p className="mt-1 text-xs text-[#737c75]">{profile.phone}</p>}<p className="mt-2 break-all text-[11px] text-[#929991]">معرّف الحساب: {member.user_id}</p><p className="mt-1 text-[11px] text-[#9aa099]">تاريخ الإضافة: {new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(member.created_at))}</p><form action={updateTeamMember} className="mt-4 grid gap-2 border-t border-[#eeeae2] pt-4"><input type="hidden" name="locale" value={locale}/><input type="hidden" name="membership_id" value={member.id}/><select name="role" defaultValue={member.role} aria-label="دور الموظف" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-2 text-sm">{(membership.role === "owner" ? roles : roles.filter((role) => !["owner","admin"].includes(role))).map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}</select><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={member.is_active} className="h-4 w-4 accent-[#3d5949]"/> حساب الموظف نشط</label><button className="rounded-xl border border-[#d8d1c4] px-3 py-2 text-sm font-semibold hover:bg-[#f7f5ef]">حفظ التعديلات</button></form></article>; })}</div>
             {team.length === 0 && <p className="rounded-xl bg-white p-5 text-sm text-[#737c75]">لا توجد عضويات فريق مسجلة.</p>}
           </section>}
 
