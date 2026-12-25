@@ -81,6 +81,9 @@ export default async function AdminPage({ params, searchParams }: {
     supabase.from("booking_requests").select("id,user_id,service_key,contact_name,phone_country_code,phone_number,status,created_at").order("created_at", { ascending: false }).limit(8),
     canManageTeam
       ? supabase.from("organization_memberships").select("id,user_id,role,is_active,created_at").eq("organization_id", organization.id).order("created_at", { ascending: false }).limit(50)
+      : Promise.resolve({ data: null, error: null }),
+    canManageTeam
+      ? supabase.from("audit_log").select("id,actor,table_name,record_id,old_data,new_data,created_at").order("created_at", { ascending: false }).limit(30)
       : Promise.resolve({ data: null, error: null })
   ]);
 
@@ -91,6 +94,7 @@ export default async function AdminPage({ params, searchParams }: {
   const rejected = rejectedCount.count ?? 0;
   const requests = recentResult.data ?? [];
   const team = teamResult.data ?? [];
+  const auditEntries = auditResult.data ?? [];
   const teamUserIds = team.map((member) => member.user_id);
   const { data: teamProfiles } = canManageTeam && teamUserIds.length
     ? await supabase.from("profiles").select("id,full_name,phone").in("id", teamUserIds)
@@ -179,9 +183,9 @@ export default async function AdminPage({ params, searchParams }: {
           </section>}
 
           {canManageTeam && <section id="activity" className="scroll-mt-24">
-            <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">AUDIT & SECURITY</p><h2 className="mt-1 text-xl font-bold">سجل العمليات</h2></div>
-            <div className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">◷</span><div><h3 className="font-bold">سجل تدقيق مركزي</h3><p className="mt-1 text-sm leading-7 text-[#737c75]">سجل محاولات الدخول وتغييرات الصلاحيات وتحديثات الطلبات يحتاج جدول تدقيق وسياسات كتابة آمنة. هذه الصفحة لا تدّعي وجود سجل لم يتم تخزينه.</p></div></div></div>
-          </section>}
+            <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">AUDIT & SECURITY</p><h2 className="mt-1 text-xl font-bold">سجل العمليات</h2><p className="mt-1 text-sm text-[#778079]">آخر تغييرات الطلبات والموظفين المسجلة آلياً.</p></div>
+            {auditResult.error ? <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">تعذر تحميل سجل العمليات.</p> : auditEntries.length === 0 ? <p className="rounded-xl border border-dashed border-[#d8d1c4] bg-white p-5 text-sm text-[#737c75]">سيظهر هنا سجل تغييرات الطلبات والموظفين الجديدة.</p> : <div className="overflow-hidden rounded-2xl border border-[#e8e3d9] bg-white"><div className="divide-y divide-[#eeeae2]">{auditEntries.map((entry) => <article key={entry.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{entry.table_name === "booking_requests" ? "تغيير في طلب عميل" : "تغيير في عضوية موظف"}</p><p className="mt-1 text-xs text-[#737c75]">رقم السجل: {entry.record_id.slice(0, 8).toUpperCase()} · المنفذ: {entry.actor ? entry.actor.slice(0, 8).toUpperCase() : "النظام"}</p><p className="mt-1 text-xs text-[#8b928c]">{JSON.stringify(entry.old_data ?? {})} → {JSON.stringify(entry.new_data ?? {})}</p></div><time className="shrink-0 text-xs text-[#8b928c]">{new Intl.DateTimeFormat(locale === "ar" ? "ar" : locale === "am" ? "am" : "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.created_at))}</time></article>)}</div></div>}
+          </section>}}
 
           <footer className="border-t border-[#e5e0d6] py-5 text-center text-xs text-[#929991]">وكالة سكني · لوحة الإدارة · صلاحياتك: {roleLabels[membership.role] ?? membership.role}</footer>
         </div>
