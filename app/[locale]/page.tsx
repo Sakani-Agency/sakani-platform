@@ -101,9 +101,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {locale === "ar" ? "حسابي" : locale === "en" ? "My account" : "መለያዬ"}
           </Link>
   
-          <Link href={`/${locale}/admin`} className="inline-flex rounded-full bg-[#202725] px-3 py-2 text-[11px] text-white transition hover:bg-[#3d5147] sm:px-4 sm:text-sm">
+          <a href={`/${locale}/admin`} aria-label={locale === "ar" ? "فتح لوحة الإدارة" : locale === "en" ? "Open admin dashboard" : "የአስተዳደር ፓነልን ክፈት"} className="relative z-20 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-[#202725] px-4 py-2 text-xs font-bold text-white pointer-events-auto touch-manipulation transition hover:bg-[#3d5147] sm:px-5 sm:text-sm">
             {locale === "ar" ? "الإدارة" : locale === "en" ? "Admin" : "አስተዳደር"}
-          </Link>      </nav>
+          </a>      </nav>
       </header>
 
       <section className="relative overflow-hidden bg-[#202725] text-white">
