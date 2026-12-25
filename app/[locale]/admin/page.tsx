@@ -72,7 +72,7 @@ export default async function AdminPage({ params, searchParams }: {
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
 
-  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult] = await Promise.all([
+  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult] = await Promise.all([
     supabase.from("booking_requests").select("id", { count: "exact", head: true }),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "reviewing"),
