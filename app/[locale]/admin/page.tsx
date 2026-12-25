@@ -57,7 +57,7 @@ export default async function AdminPage({ params, searchParams }: {
   const query = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/${locale}/auth`);
+  if (!user) redirect(`/${locale}/auth?next=${encodeURIComponent(`/${locale}/admin`)}`);
 
   const { data: organization } = await supabase.from("organizations")
     .select("id,name").eq("slug", "sakani-agency").maybeSingle();
