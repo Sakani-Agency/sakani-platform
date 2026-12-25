@@ -129,7 +129,7 @@ export default async function AdminPage({ params, searchParams }: {
           <section id="overview" className="scroll-mt-24">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-[#a47f37]">OVERVIEW</p><h2 className="mt-1 text-2xl font-bold">نظرة عامة</h2><p className="mt-1 text-sm text-[#778079]">ملخص مباشر للبيانات المسجلة في منصة سكني.</p></div><p className="text-xs text-[#8b928c]">الأرقام من قاعدة البيانات · لا تشمل مبالغ مالية</p></div>
             {requestError && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">تعذر قراءة بعض إحصاءات الطلبات. قد تكون هناك حاجة لمراجعة صلاحيات قاعدة البيانات.</div>}
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {canSeeRequests ? <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Metric label="إجمالي الطلبات" value={total} note="كل طلبات العملاء المسجلة" icon="▤" />
               <Metric label="طلبات قيد المراجعة" value={pending} note="تحتاج إلى متابعة أولية" icon="◷" tone="gold" />
               <Metric label="طلبات قيد التنفيذ" value={reviewing} note="بدأ فريق العمل بمعالجتها" icon="↗" tone="blue" />
@@ -138,7 +138,7 @@ export default async function AdminPage({ params, searchParams }: {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Metric label="طلبات مرفوضة" value={rejected} note="تحتاج مراجعة عند اللزوم" icon="!" tone="rose" />
               <article className="flex items-center justify-between gap-4 rounded-2xl border border-[#e8e3d9] bg-white p-5"><div><p className="text-sm font-medium text-[#737c75]">الأقسام الإدارية</p><p className="mt-2 text-lg font-bold">مركز تحكم موحد</p><p className="mt-1 text-xs text-[#8b928c]">الطلبات · الخدمات · الفريق · التقارير</p></div><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">✧</span></article>
-            </div>
+            </div></> : <p className="rounded-2xl border border-[#e8e3d9] bg-white p-5 text-sm text-[#737c75]">لوحة متابعة الموظف: لا تعرض هذه الصفحة إحصاءات الوكالة العامة لهذا الدور.</p>}
           </section>
 
           <section id="requests" className="scroll-mt-24">
@@ -168,20 +168,20 @@ export default async function AdminPage({ params, searchParams }: {
             {team.length === 0 && <p className="rounded-xl bg-white p-5 text-sm text-[#737c75]">لا توجد عضويات فريق مسجلة.</p>}
           </section>}
 
-          <section id="reports" className="scroll-mt-24">
+          {canManageTeam && <section id="reports" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FINANCE & PERFORMANCE</p><h2 className="mt-1 text-xl font-bold">التقارير المالية والأداء</h2></div>
             <div className="grid gap-3 md:grid-cols-2"><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">▥</span><div><h3 className="font-bold">الإيرادات والمصروفات والأرباح</h3><p className="mt-1 text-xs text-[#8b928c]">لوحة مالية خاصة بالإدارة</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">غير مفعّلة بعد: لا توجد حالياً جداول مالية موثقة أو مدفوعات مرتبطة بالطلبات. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</p></article><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1f6] text-xl text-[#42627a]">◷</span><div><h3 className="font-bold">أداء الموظفين</h3><p className="mt-1 text-xs text-[#8b928c]">الإنتاجية والجودة والسرعة والالتزام</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">يحتاج إلى سجل مهام وتحديثات وحضور وتقييمات قبل احتساب نتائج عادلة.</p></article></div>
-          </section>
+          </section>}
 
-          <section id="communications" className="scroll-mt-24">
+          {canManageTeam && <section id="communications" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">COMMUNICATIONS</p><h2 className="mt-1 text-xl font-bold">الإعلانات والتنبيهات</h2></div>
             <div className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf2ed] text-xl text-[#3d5949]">◉</span><div><h3 className="font-bold">مركز تواصل العملاء والفريق</h3><p className="mt-1 text-sm leading-7 text-[#737c75]">سيتم ربط إرسال الإعلانات العامة والتنبيهات داخل المنصة والبريد وواتساب بعد تجهيز سجل الإشعارات وقنوات الإرسال. لا يوجد إرسال تجريبي للعملاء من هذه الصفحة حالياً.</p></div></div></div>
-          </section>
+          </section>}
 
-          <section id="activity" className="scroll-mt-24">
+          {canManageTeam && <section id="activity" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">AUDIT & SECURITY</p><h2 className="mt-1 text-xl font-bold">سجل العمليات</h2></div>
             <div className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">◷</span><div><h3 className="font-bold">سجل تدقيق مركزي</h3><p className="mt-1 text-sm leading-7 text-[#737c75]">سجل محاولات الدخول وتغييرات الصلاحيات وتحديثات الطلبات يحتاج جدول تدقيق وسياسات كتابة آمنة. هذه الصفحة لا تدّعي وجود سجل لم يتم تخزينه.</p></div></div></div>
-          </section>
+          </section>}
 
           <footer className="border-t border-[#e5e0d6] py-5 text-center text-xs text-[#929991]">وكالة سكني · لوحة الإدارة · صلاحياتك: {roleLabels[membership.role] ?? membership.role}</footer>
         </div>
