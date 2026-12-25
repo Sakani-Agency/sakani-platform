@@ -25,7 +25,7 @@ const copy = {
       ["travel", "تذاكر الطيران", "حجز تذاكر الطيران ومساعدتك في اختيار الرحلة والوجهة المناسبة.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "التأشيرات والمساعدة الإجرائية", "إرشاد ومساعدة في إجراءات التأشيرات والخدمات ذات الصلة.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "التأشيرات والمساعدة الإجرائية", "مساعدتك في تجهيز طلب التأشيرة ومراجعة المستندات ومتابعة خطوات التقديم.", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
       ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
@@ -50,7 +50,7 @@ const copy = {
       ["travel", "Flight tickets", "Flight booking support to help you choose the right route and destination.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "University applications", "Guidance with university applications and study procedures.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "Visas and procedural assistance", "Guidance with visa processes and related services.", "◎", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "Visa applications", "Help preparing visa applications, checking documents and understanding the application steps.", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
       ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
@@ -75,7 +75,7 @@ const copy = {
       ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "ቪዛዎች እና የሂደት እገዛ", "በቪዛ ሂደቶችና ተያያዥ አገልግሎቶች መመሪያ።", "◎", "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "ቪዛዎች እና የሂደት እገዛ", "የቪዛ ማመልከቻ ሰነዶችን ማዘጋጀትና የማመልከቻ ደረጃዎችን መከታተል እገዛ።", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
       ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   }
@@ -154,7 +154,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className="relative -mx-6 -mt-6 mb-6 h-52 overflow-hidden bg-[#e8e3d8]">
                 <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#202725]/65 via-[#202725]/10 to-transparent" />
-                {key === "travel" && <div className="absolute top-4 end-4 rounded-full border border-white/40 bg-[#202725]/75 px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-white shadow-lg backdrop-blur-sm">{locale === "ar" ? "FLIGHT BOOKING" : locale === "en" ? "FLIGHT BOOKING" : "የበረራ ትኬት"}</div>}
+                {(key === "travel" || key === "visas") && <div className="absolute top-4 end-4 rounded-full border border-white/40 bg-[#202725]/80 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-white shadow-lg backdrop-blur-sm">{key === "travel" ? (locale === "ar" ? "FLIGHT BOOKING" : locale === "en" ? "FLIGHT BOOKING" : "የበረራ ትኬት") : (locale === "ar" ? "VISA SERVICES" : locale === "en" ? "VISA SERVICES" : "የቪዛ አገልግሎት")}</div>}
                 <div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div>
               </div>
               <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
