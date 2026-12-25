@@ -25,7 +25,7 @@ const copy = {
       ["travel", "تذاكر الطيران", "حجز تذاكر الطيران ومساعدتك في اختيار الرحلة والوجهة المناسبة.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "التأشيرات والمساعدة الإجرائية", "مساعدتك في تجهيز طلب التأشيرة ومراجعة المستندات ومتابعة خطوات التقديم.", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
+      ["visas", "التأشيرات والمساعدة الإجرائية", "مساعدتك في تجهيز طلب التأشيرة ومراجعة المستندات ومتابعة خطوات التقديم.", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
       ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
@@ -50,7 +50,7 @@ const copy = {
       ["travel", "Flight tickets", "Flight booking support to help you choose the right route and destination.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "University applications", "Guidance with university applications and study procedures.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "Visa applications", "Help preparing visa applications, checking documents and understanding the application steps.", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
+      ["visas", "Visa applications", "Help preparing visa applications, checking documents and understanding the application steps.", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
       ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   },
@@ -75,7 +75,7 @@ const copy = {
       ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
       ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
       ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
-      ["visas", "ቪዛዎች እና የሂደት እገዛ", "የቪዛ ማመልከቻ ሰነዶችን ማዘጋጀትና የማመልከቻ ደረጃዎችን መከታተል እገዛ።", "🛂", "https://images.squarespace-cdn.com/content/5d0fbc9034a45d000110f1ad/1574311083845-P5O0SWD2VKC0RV5L1RAM/IMG_20191121_112446.jpg?content-type=image%2Fjpeg&format=1500w"],
+      ["visas", "ቪዛዎች እና የሂደት እገዛ", "የቪዛ ማመልከቻ ሰነዶችን ማዘጋጀትና የማመልከቻ ደረጃዎችን መከታተል እገዛ።", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
       ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
     ]
   }
