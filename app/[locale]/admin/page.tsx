@@ -50,11 +50,13 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; section?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const query = await searchParams;
+  const sectionIds = ["overview", "requests", "services", "team", "reports", "communications", "activity"] as const;
+  const requestedSection = sectionIds.includes(query.section as (typeof sectionIds)[number]) ? query.section! : "overview";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${locale}/auth?next=${encodeURIComponent(`/${locale}/admin`)}`);
@@ -69,6 +71,8 @@ export default async function AdminPage({ params, searchParams }: {
   if (!membership || !roles.includes(membership.role as (typeof roles)[number])) redirect(`/${locale}`);
 
   const canManageTeam = ["owner", "admin"].includes(membership.role);
+  const activeSection = ["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam ? "overview" : requestedSection;
+  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", requests: "الطلبات والحجوزات", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
 
@@ -114,14 +118,14 @@ export default async function AdminPage({ params, searchParams }: {
         </div>
         <div className="hidden px-6 pb-5 lg:block"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-[#bdc8bf]">مساحة العمل</p><p className="mt-1 font-semibold">إدارة الوكالة</p><p className="mt-2 text-[11px] text-[#c6a45b]">{roleLabels[membership.role] ?? membership.role}</p></div></div>
         <nav aria-label="أقسام لوحة الإدارة" className="flex gap-2 overflow-x-auto px-4 pb-4 lg:block lg:space-y-1 lg:px-3">
-          {navItems.filter(([id]) => canManageTeam || !["team", "reports", "communications", "activity"].includes(id)).map(([id, label, icon], index) => <a key={id} href={`#${id}`} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${index === 0 ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
+          {navItems.filter(([id]) => canManageTeam || !["team", "reports", "communications", "activity"].includes(id)).map(([id, label, icon], index) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
         </nav>
         <div className="hidden border-t border-white/10 px-6 py-5 text-xs text-[#aebbb1] lg:block"><p>الحساب الحالي</p><p className="mt-2 break-all text-white">{user.email ?? "مستخدم مسجل"}</p><Link href={`/${locale}`} className="mt-5 inline-flex text-[#dfc47f] hover:underline">العودة إلى الموقع ←</Link></div>
       </aside>
 
       <div className="min-w-0">
         <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e0d6] bg-[#f8f7f3]/95 px-5 py-4 backdrop-blur sm:px-8">
-          <div><p className="text-xs font-medium text-[#9a7839]">SAKANI AGENCY / CONTROL CENTER</p><h1 className="mt-1 text-xl font-bold sm:text-2xl">لوحة إدارة سكني</h1></div>
+          <div><p className="text-xs font-medium text-[#9a7839]">SAKANI AGENCY / CONTROL CENTER</p><h1 className="mt-1 text-xl font-bold sm:text-2xl">{sectionTitles[activeSection]}</h1></div>
           <div className="flex items-center gap-2"><span className="hidden rounded-full bg-[#e9efe9] px-3 py-2 text-xs font-semibold text-[#3e6049] sm:inline-flex">● جلسة إدارية نشطة</span><Link href={`/${locale}`} className="rounded-full border border-[#dcd6ca] bg-white px-4 py-2 text-xs font-semibold hover:border-[#c6a45b]">عرض الموقع ↗</Link></div>
         </header>
 
@@ -130,7 +134,7 @@ export default async function AdminPage({ params, searchParams }: {
             {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
-          <section id="overview" className="scroll-mt-24">
+          {activeSection === "overview" && <section id="overview" className="scroll-mt-24">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-[#a47f37]">OVERVIEW</p><h2 className="mt-1 text-2xl font-bold">نظرة عامة</h2><p className="mt-1 text-sm text-[#778079]">ملخص مباشر للبيانات المسجلة في منصة سكني.</p></div><p className="text-xs text-[#8b928c]">الأرقام من قاعدة البيانات · لا تشمل مبالغ مالية</p></div>
             {requestError && <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">تعذر قراءة بعض إحصاءات الطلبات. قد تكون هناك حاجة لمراجعة صلاحيات قاعدة البيانات.</div>}
             {canSeeRequests ? <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -143,9 +147,9 @@ export default async function AdminPage({ params, searchParams }: {
               <Metric label="طلبات مرفوضة" value={rejected} note="تحتاج مراجعة عند اللزوم" icon="!" tone="rose" />
               <article className="flex items-center justify-between gap-4 rounded-2xl border border-[#e8e3d9] bg-white p-5"><div><p className="text-sm font-medium text-[#737c75]">الأقسام الإدارية</p><p className="mt-2 text-lg font-bold">مركز تحكم موحد</p><p className="mt-1 text-xs text-[#8b928c]">الطلبات · الخدمات · الفريق · التقارير</p></div><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">✧</span></article>
             </div></> : <p className="rounded-2xl border border-[#e8e3d9] bg-white p-5 text-sm text-[#737c75]">لوحة متابعة الموظف: لا تعرض هذه الصفحة إحصاءات الوكالة العامة لهذا الدور.</p>}
-          </section>
+          </section>}
 
-          <section id="requests" className="scroll-mt-24">
+          {activeSection === "requests" && <section id="requests" className="scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-[#a47f37]">OPERATIONS</p><h2 className="mt-1 text-xl font-bold">الطلبات والحجوزات</h2><p className="mt-1 text-sm text-[#778079]">آخر الطلبات المسجلة، مع تحديث الحالة حسب صلاحية الموظف.</p></div><span className="rounded-full bg-white px-3 py-2 text-xs text-[#69736c] ring-1 ring-[#e7e1d6]">آخر 8 طلبات</span></div>
             {!canSeeRequests ? <p className="rounded-xl bg-white p-5 text-sm text-[#737c75]">ليس ضمن صلاحيات دورك عرض الطلبات.</p> : requests.length === 0 ? <p className="rounded-2xl border border-dashed border-[#d8d1c4] bg-white p-8 text-center text-sm text-[#68716e]">لا توجد طلبات عملاء حتى الآن.</p> :
               <div className="overflow-hidden rounded-2xl border border-[#e7e1d6] bg-white">
@@ -156,36 +160,36 @@ export default async function AdminPage({ params, searchParams }: {
                   </article>)}
                 </div>
               </div>}
-          </section>
+          </section>}
 
-          <section id="services" className="scroll-mt-24">
+          {activeSection === "services" && <section id="services" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">BUSINESS SERVICES</p><h2 className="mt-1 text-xl font-bold">إدارة الخدمات</h2><p className="mt-1 text-sm text-[#778079]">الوصول السريع إلى واجهات الخدمات الحالية. إعدادات التفعيل والتسعير تحتاج ربطاً ببيانات كل خدمة.</p></div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Object.entries(serviceLabels).map(([key, label], i) => <article key={key} className="flex items-center justify-between gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf2ed] text-lg text-[#3d5949]">{["⌂","⇄","✈","▣","▤","◎","✧"][i]}</span><div><p className="font-semibold">{label}</p><p className="mt-1 text-[11px] text-[#8b928c]">واجهة الخدمة</p></div></div><Link href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="text-xs font-bold text-[#94743a] hover:underline">فتح ↗</Link></article>)}
             </div>
-          </section>
+          </section>}
 
-          {canManageTeam && <section id="team" className="scroll-mt-24">
+          {canManageTeam && {activeSection === "team" && <section id="team" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">PEOPLE & ACCESS</p><h2 className="mt-1 text-xl font-bold">الموظفون والصلاحيات</h2><p className="mt-1 text-sm text-[#778079]">إدارة عضويات الفريق والأدوار الممنوحة داخل الوكالة.</p></div>
             <form action={addTeamMember} className="mb-4 grid gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:p-5"><input type="hidden" name="locale" value={locale} /><input name="user_id" required placeholder="معرّف حساب الموظف UUID من Supabase" className="min-w-0 rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm" /><select name="role" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm">{(membership.role === "owner" ? roles : roles.filter((r) => !["owner", "admin"].includes(r))).map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}</select><button className="rounded-xl bg-[#29372f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d5147]">إضافة عضو</button></form>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{team.map((member) => { const profile = profileById.get(member.user_id); return <article key={member.id} className="rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-start justify-between gap-2"><span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs font-semibold text-[#3d5949]">{roleLabels[member.role] ?? member.role}</span><span className={`text-xs font-semibold ${member.is_active ? "text-emerald-700" : "text-rose-700"}`}>{member.is_active ? "● نشط" : "● موقوف"}</span></div><p className="mt-3 font-bold text-[#26332b]">{profile?.full_name || "موظف سكني"}</p>{profile?.phone && <p className="mt-1 text-xs text-[#737c75]">{profile.phone}</p>}<p className="mt-2 break-all text-[11px] text-[#929991]">معرّف الحساب: {member.user_id}</p><p className="mt-1 text-[11px] text-[#9aa099]">تاريخ الإضافة: {new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(member.created_at))}</p><form action={updateTeamMember} className="mt-4 grid gap-2 border-t border-[#eeeae2] pt-4"><input type="hidden" name="locale" value={locale}/><input type="hidden" name="membership_id" value={member.id}/><select name="role" defaultValue={member.role} aria-label="دور الموظف" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-2 text-sm">{(membership.role === "owner" ? roles : roles.filter((role) => !["owner","admin"].includes(role))).map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}</select><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" defaultChecked={member.is_active} className="h-4 w-4 accent-[#3d5949]"/> حساب الموظف نشط</label><button className="rounded-xl border border-[#d8d1c4] px-3 py-2 text-sm font-semibold hover:bg-[#f7f5ef]">حفظ التعديلات</button></form></article>; })}</div>
             {team.length === 0 && <p className="rounded-xl bg-white p-5 text-sm text-[#737c75]">لا توجد عضويات فريق مسجلة.</p>}
-          </section>}
+          </section>}}
 
-          {canManageTeam && <section id="reports" className="scroll-mt-24">
+          {canManageTeam && {activeSection === "reports" && <section id="reports" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FINANCE & PERFORMANCE</p><h2 className="mt-1 text-xl font-bold">التقارير المالية والأداء</h2></div>
             <div className="grid gap-3 md:grid-cols-2"><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">▥</span><div><h3 className="font-bold">الإيرادات والمصروفات والأرباح</h3><p className="mt-1 text-xs text-[#8b928c]">لوحة مالية خاصة بالإدارة</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">غير مفعّلة بعد: لا توجد حالياً جداول مالية موثقة أو مدفوعات مرتبطة بالطلبات. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</p></article><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1f6] text-xl text-[#42627a]">◷</span><div><h3 className="font-bold">أداء الموظفين</h3><p className="mt-1 text-xs text-[#8b928c]">الإنتاجية والجودة والسرعة والالتزام</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">يحتاج إلى سجل مهام وتحديثات وحضور وتقييمات قبل احتساب نتائج عادلة.</p></article></div>
-          </section>}
+          </section>}}
 
-          {canManageTeam && <section id="communications" className="scroll-mt-24">
+          {canManageTeam && {activeSection === "communications" && <section id="communications" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">COMMUNICATIONS</p><h2 className="mt-1 text-xl font-bold">الإعلانات والتنبيهات</h2></div>
             <div className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf2ed] text-xl text-[#3d5949]">◉</span><div><h3 className="font-bold">مركز تواصل العملاء والفريق</h3><p className="mt-1 text-sm leading-7 text-[#737c75]">سيتم ربط إرسال الإعلانات العامة والتنبيهات داخل المنصة والبريد وواتساب بعد تجهيز سجل الإشعارات وقنوات الإرسال. لا يوجد إرسال تجريبي للعملاء من هذه الصفحة حالياً.</p></div></div></div>
-          </section>}
+          </section>}}
 
-          {canManageTeam && <section id="activity" className="scroll-mt-24">
+          {canManageTeam && {activeSection === "activity" && <section id="activity" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">AUDIT & SECURITY</p><h2 className="mt-1 text-xl font-bold">سجل العمليات</h2><p className="mt-1 text-sm text-[#778079]">آخر تغييرات الطلبات والموظفين المسجلة آلياً.</p></div>
             {auditResult.error ? <p className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">تعذر تحميل سجل العمليات.</p> : auditEntries.length === 0 ? <p className="rounded-xl border border-dashed border-[#d8d1c4] bg-white p-5 text-sm text-[#737c75]">سيظهر هنا سجل تغييرات الطلبات والموظفين الجديدة.</p> : <div className="overflow-hidden rounded-2xl border border-[#e8e3d9] bg-white"><div className="divide-y divide-[#eeeae2]">{auditEntries.map((entry) => <article key={entry.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">{entry.table_name === "booking_requests" ? "تغيير في طلب عميل" : "تغيير في عضوية موظف"}</p><p className="mt-1 text-xs text-[#737c75]">رقم السجل: {entry.record_id.slice(0, 8).toUpperCase()} · المنفذ: {entry.actor ? entry.actor.slice(0, 8).toUpperCase() : "النظام"}</p><p className="mt-1 text-xs text-[#8b928c]">{JSON.stringify(entry.old_data ?? {})} → {JSON.stringify(entry.new_data ?? {})}</p></div><time className="shrink-0 text-xs text-[#8b928c]">{new Intl.DateTimeFormat(locale === "ar" ? "ar" : locale === "am" ? "am" : "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(entry.created_at))}</time></article>)}</div></div>}
-          </section>}
+          </section>}}
 
           <footer className="border-t border-[#e5e0d6] py-5 text-center text-xs text-[#929991]">وكالة سكني · لوحة الإدارة · صلاحياتك: {roleLabels[membership.role] ?? membership.role}</footer>
         </div>
