@@ -12,7 +12,8 @@ function safeLocale(value: FormDataEntryValue | null): "ar" | "en" | "am" {
 
 function safeNext(value: FormDataEntryValue | null, locale: "ar" | "en" | "am"): string {
   const next = String(value ?? "");
-  return next.startsWith(`/${locale}/requests/new`) && !next.startsWith("//") ? next : `/${locale}/account`;
+  const isSafeNext = !next.startsWith("//") && (next.startsWith(`/${locale}/requests/new`) || next === `/${locale}/admin` || next.startsWith(`/${locale}/admin/`));
+  return isSafeNext ? next : `/${locale}/account`;
 }
 
 export async function signUp(formData: FormData) {
