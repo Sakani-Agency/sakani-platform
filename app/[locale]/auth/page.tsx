@@ -79,7 +79,8 @@ export default async function AuthPage({
   const locale = rawLocale;
   const t = copy[locale];
   const { error, next } = await searchParams;
-  const safeNext = next && next.startsWith(`/${locale}/requests/new`) && !next.startsWith("//") ? next : `/${locale}/account`;
+  const isSafeNext = Boolean(next && !next.startsWith("//") && (next.startsWith(`/${locale}/requests/new`) || next === `/${locale}/admin` || next.startsWith(`/${locale}/admin/`)));
+  const safeNext = isSafeNext ? next! : `/${locale}/account`;
 
   return (
     <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto grid min-h-screen max-w-5xl gap-8 px-5 py-10 md:grid-cols-2">
