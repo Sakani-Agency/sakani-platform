@@ -155,7 +155,7 @@ async function getStaffContext(locale: string) {
   if (!user) redirect(`/${locale}/auth`);
   const access = await getSakaniMembership(user.id);
   if (!access.organization || !access.membership) redirect(`/${locale}`);
-  return { ...access, user };
+  return { ...access, organization: access.organization!, membership: access.membership!, user };
 }
 
 export async function createStaffTask(formData: FormData) {
