@@ -60,13 +60,14 @@ img, video, svg { max-width: 100%; }
 /* Keep native date/time controls isolated from the surrounding RTL text.
    This prevents browser calendar labels and date segments from inheriting
    bidirectional text ordering from Arabic form containers. */
-/* Arabic date controls must keep their text runs RTL; forcing LTR reverses
-   Arabic calendar words such as "اليوم" into visually reversed characters. */
+/* Isolate native date controls from the page's RTL paragraph direction.
+   The browser's native date UI handles its own Arabic text direction; inheriting
+   RTL here can reverse the visual order of Arabic segment labels. */
 input[type="date"],
 input[type="datetime-local"],
 input[type="month"],
 input[type="week"] {
-  direction: rtl;
-  text-align: right;
-  unicode-bidi: normal;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
 }
