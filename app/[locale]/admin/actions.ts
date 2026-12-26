@@ -167,14 +167,15 @@ export async function createStaffTask(formData: FormData) {
   const serviceKey = String(formData.get("service_key") ?? "general");
   const priority = String(formData.get("priority") ?? "normal");
   const dueRaw = String(formData.get("due_at") ?? "");
-  if (title.length < 3 || title.length > 180 || !/^[0-9a-f-]{36}$/i.test(assignedTo) || !["low","normal","high","urgent"].includes(priority)) redirect(`/${locale}/admin?section=tasks&error=task_input`);
+  const dueDate = dueRaw ? new Date(dueRaw) : null;
+  if (title.length < 3 || title.length > 180 || !/^[0-9a-f-]{36}$/i.test(assignedTo) || !["low","normal","high","urgent"].includes(priority) || (dueDate && Number.isNaN(dueDate.getTime()))) redirect(`/${locale}/admin?section=tasks&error=task_input`);
   const { supabase, organization, membership, user } = await getStaffContext(locale);
   if (!["owner","admin"].includes(membership.role)) redirect(`/${locale}`);
-  const { data: target } = await supabase.from("organization_memberships").select("user_id,role").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("is_active", true).maybeSingle();
+  const { data: target } = await supabase.from("organization_memberships").select("user_id,role").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("is_active", true).in("role", ["owner","admin","booking_employee","customer_service","marketing_employee","services_employee"]).maybeSingle();
   if (!target) redirect(`/${locale}/admin?section=tasks&error=task_assignee`);
   const { error } = await supabase.from("staff_tasks").insert({
     organization_id: organization.id, title, description, assigned_to: assignedTo, created_by: user.id,
-    service_key: serviceKey, priority, due_at: dueRaw ? new Date(dueRaw).toISOString() : null
+    service_key: serviceKey, priority, due_at: dueDate ? dueDate.toISOString() : null
   });
   redirect(`/${locale}/admin?section=tasks&task_created=${error ? "0" : "1"}`);
 }
@@ -206,6 +207,9 @@ export async function createMarketingCampaign(formData: FormData) {
   if (name.length < 3 || name.length > 160 || !campaignPlatforms.includes(platform as (typeof campaignPlatforms)[number]) || !Number.isFinite(budget) || budget < 0) redirect(`/${locale}/admin?section=marketing&error=campaign_input`);
   const { supabase, organization, membership, user } = await getStaffContext(locale);
   if (!["owner","admin"].includes(membership.role)) redirect(`/${locale}`);
+  const startsAt = String(formData.get("starts_at") ?? "");
+  const endsAt = String(formData.get("ends_at") ?? "");
+  if ((startsAt && endsAt && endsAt < startsAt) || (startsAt && Number.isNaN(Date.parse(startsAt))) || (endsAt && Number.isNaN(Date.parse(endsAt)))) redirect(`/${locale}/admin?section=marketing&error=campaign_dates`);
   if (assignedTo) {
     const { data: target } = await supabase.from("organization_memberships").select("user_id").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("role","marketing_employee").eq("is_active",true).maybeSingle();
     if (!target) redirect(`/${locale}/admin?section=marketing&error=campaign_assignee`);
@@ -213,8 +217,8 @@ export async function createMarketingCampaign(formData: FormData) {
   const { error } = await supabase.from("marketing_campaigns").insert({
     organization_id: organization.id, name, platform, objective: String(formData.get("objective") ?? "").trim(),
     budget, assigned_to: assignedTo || null, created_by: user.id,
-    starts_at: String(formData.get("starts_at") ?? "") || null,
-    ends_at: String(formData.get("ends_at") ?? "") || null
+    starts_at: startsAt || null,
+    ends_at: endsAt || null
   });
   redirect(`/${locale}/admin?section=marketing&campaign_created=${error ? "0" : "1"}`);
 }
@@ -227,11 +231,15 @@ export async function createMarketingLead(formData: FormData) {
   const source = String(formData.get("source") ?? "other");
   const campaignId = String(formData.get("campaign_id") ?? "").trim();
   const assignedTo = String(formData.get("assigned_to") ?? "").trim();
-  if (fullName.length < 2 || fullName.length > 160 || phone.length < 5) redirect(`/${locale}/admin?section=marketing&error=lead_input`);
+  if (fullName.length < 2 || fullName.length > 160 || phone.length < 5 || !["facebook","instagram","tiktok","whatsapp","referral","other"].includes(source) || (campaignId && !/^[0-9a-f-]{36}$/i.test(campaignId))) redirect(`/${locale}/admin?section=marketing&error=lead_input`);
   const { supabase, organization, membership, user } = await getStaffContext(locale);
   const manager = ["owner","admin"].includes(membership.role);
   if (!manager && membership.role !== "marketing_employee") redirect(`/${locale}`);
   if (!manager && assignedTo && assignedTo !== user.id) redirect(`/${locale}`);
+  if (manager && assignedTo) {
+    const { data: target } = await supabase.from("organization_memberships").select("user_id").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("role","marketing_employee").eq("is_active",true).maybeSingle();
+    if (!target) redirect(`/${locale}/admin?section=marketing&error=lead_assignee`);
+  }
   const { error } = await supabase.from("marketing_leads").insert({
     organization_id: organization.id, full_name: fullName, phone, source,
     campaign_id: campaignId || null, assigned_to: manager ? (assignedTo || null) : user.id,
