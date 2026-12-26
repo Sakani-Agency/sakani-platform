@@ -50,7 +50,7 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; section?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; section?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
