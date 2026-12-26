@@ -37,7 +37,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
 
   const [{ data: profile }, { data: requests }] = await Promise.all([
     supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle(),
-    supabase.from("booking_requests").select("id, service_key, status, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
+    supabase.from("booking_requests").select("id, service_key, status, request_details, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
   ]);
 
   return (
@@ -74,6 +74,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                     <span className="rounded-full bg-[#f4f0e6] px-3 py-1.5 text-xs font-bold text-[#80632e]">{t.status[request.status as keyof typeof t.status] ?? request.status}</span>
                   </div>
                   <p className="mt-3 text-xs text-[#777f79]">{new Intl.DateTimeFormat(locale === "ar" ? "ar" : locale === "am" ? "am" : "en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(request.created_at))}</p>
+                  {typeof request.request_details?.details === "string" && request.request_details.details.trim() ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#f7f5ef] p-3 text-sm leading-7 text-[#59635c]">{request.request_details.details}</p> : null}
                 </article>
               ))}
             </div>
