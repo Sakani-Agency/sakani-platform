@@ -95,10 +95,23 @@ export default async function NewRequestPage({
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const t = copy[locale];
-  const { submitted, error, service, sample } = await searchParams;
+  const query = await searchParams;
+  const { submitted, error, service, sample } = query;
+  const origin = (query.origin ?? "").trim().slice(0, 120);
+  const destination = (query.destination ?? "").trim().slice(0, 120);
+  const depart = (query.depart ?? "").trim().slice(0, 10);
+  const returnDate = (query.return ?? "").trim().slice(0, 10);
+  const passengers = (query.passengers ?? "").trim().slice(0, 10);
   const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
   const selectedSample = sample && sample in demoProperties ? sample as keyof typeof demoProperties : null;
   const selectedSampleTitle = selectedSample ? demoProperties[selectedSample][locale] : null;
+  const travelDetails = [
+    origin ? `${locale === "ar" ? "مدينة المغادرة" : locale === "en" ? "Departure city" : "የመነሻ ከተማ"}: ${origin}` : "",
+    destination ? `${locale === "ar" ? "مدينة الوصول" : locale === "en" ? "Destination city" : "መድረሻ ከተማ"}: ${destination}` : "",
+    depart ? `${locale === "ar" ? "تاريخ الذهاب" : locale === "en" ? "Departure date" : "የመነሻ ቀን"}: ${depart}` : "",
+    returnDate ? `${locale === "ar" ? "تاريخ العودة" : locale === "en" ? "Return date" : "የመመለሻ ቀን"}: ${returnDate}` : "",
+    passengers ? `${locale === "ar" ? "عدد المسافرين" : locale === "en" ? "Passengers" : "ተጓዦች"}: ${passengers}` : ""
+  ].filter(Boolean).join("\n").slice(0, 5000);
   const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -144,7 +157,7 @@ export default async function NewRequestPage({
             {t.whatsapp}
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.details}
-            <textarea name="details" rows={5} maxLength={5000} className="rounded-xl border p-3" />
+            <textarea name="details" rows={5} maxLength={5000} defaultValue={travelDetails} className="rounded-xl border p-3" />
           </label>
           <button type="submit" className="rounded-xl bg-[#202725] px-5 py-3.5 font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#39413d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a45b]">{t.submit}</button>
       </form>
