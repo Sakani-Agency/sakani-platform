@@ -71,7 +71,8 @@ export default async function AdminPage({ params, searchParams }: {
   if (!membership || !roles.includes(membership.role as (typeof roles)[number])) redirect(`/${locale}`);
 
   const canManageTeam = ["owner", "admin"].includes(membership.role);
-  const canUseMarketing = canManageTeam || membership.role === "marketing_employee";\n  const activeSection = (["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
+  const canUseMarketing = canManageTeam || membership.role === "marketing_employee";
+  const activeSection = (["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
   const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
