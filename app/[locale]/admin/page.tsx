@@ -26,8 +26,8 @@ const statusStyles: Record<string, string> = {
   cancelled: "bg-stone-100 text-stone-600 ring-stone-200"
 };
 const navItems = [
-  ["overview", "نظرة عامة", "◫"], ["requests", "الطلبات والحجوزات", "▤"],
-  ["services", "الخدمات", "◇"], ["team", "الموظفون والصلاحيات", "♙"],
+  ["overview", "نظرة عامة", "◫"], ["tasks", "المهام وتوزيع العمل", "▣"], ["requests", "الطلبات والحجوزات", "▤"],
+  ["marketing", "مركز التسويق", "◉"], ["services", "الخدمات", "◇"], ["team", "الموظفون والصلاحيات", "♙"],
   ["reports", "التقارير المالية", "▥"], ["communications", "الإعلانات والتنبيهات", "◉"],
   ["activity", "سجل العمليات", "◷"]
 ] as const;
