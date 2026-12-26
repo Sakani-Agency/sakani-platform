@@ -143,3 +143,113 @@ export async function updateTeamMember(formData: FormData) {
 
   redirect(error ? `/${locale}/admin?error=member_update` : `/${locale}/admin?member_updated=1`);
 }
+
+
+const taskStatuses = ["todo", "in_progress", "waiting", "done", "cancelled"] as const;
+const leadStatuses = ["new", "contacted", "qualified", "converted", "not_interested"] as const;
+const campaignPlatforms = ["facebook", "instagram", "tiktok", "whatsapp", "telegram", "other"] as const;
+
+async function getStaffContext(locale: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/${locale}/auth`);
+  const access = await getSakaniMembership(user.id);
+  if (!access.organization || !access.membership) redirect(`/${locale}`);
+  return { ...access, user };
+}
+
+export async function createStaffTask(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const assignedTo = String(formData.get("assigned_to") ?? "").trim();
+  const serviceKey = String(formData.get("service_key") ?? "general");
+  const priority = String(formData.get("priority") ?? "normal");
+  const dueRaw = String(formData.get("due_at") ?? "");
+  if (title.length < 3 || title.length > 180 || !/^[0-9a-f-]{36}$/i.test(assignedTo) || !["low","normal","high","urgent"].includes(priority)) redirect(`/${locale}/admin?section=tasks&error=task_input`);
+  const { supabase, organization, membership, user } = await getStaffContext(locale);
+  if (!["owner","admin"].includes(membership.role)) redirect(`/${locale}`);
+  const { data: target } = await supabase.from("organization_memberships").select("user_id,role").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("is_active", true).maybeSingle();
+  if (!target) redirect(`/${locale}/admin?section=tasks&error=task_assignee`);
+  const { error } = await supabase.from("staff_tasks").insert({
+    organization_id: organization.id, title, description, assigned_to: assignedTo, created_by: user.id,
+    service_key: serviceKey, priority, due_at: dueRaw ? new Date(dueRaw).toISOString() : null
+  });
+  redirect(`/${locale}/admin?section=tasks&task_created=${error ? "0" : "1"}`);
+}
+
+export async function updateStaffTask(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const taskId = String(formData.get("task_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const note = String(formData.get("employee_note") ?? "").trim().slice(0, 2000);
+  if (!/^[0-9a-f-]{36}$/i.test(taskId) || !taskStatuses.includes(status as (typeof taskStatuses)[number])) redirect(`/${locale}/admin?section=tasks&error=task_input`);
+  const { supabase, membership, user } = await getStaffContext(locale);
+  const manager = ["owner","admin"].includes(membership.role);
+  const update: Record<string, unknown> = { status, employee_note: note };
+  if (status === "done") update.completed_at = new Date().toISOString();
+  else update.completed_at = null;
+  const { error } = await supabase.from("staff_tasks").update(update).eq("id", taskId).eq(manager ? "id" : "assigned_to", manager ? taskId : user.id);
+  redirect(`/${locale}/admin?section=tasks&task_updated=${error ? "0" : "1"}`);
+}
+
+export async function createMarketingCampaign(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const name = String(formData.get("name") ?? "").trim();
+  const platform = String(formData.get("platform") ?? "");
+  const assignedTo = String(formData.get("assigned_to") ?? "").trim();
+  const budgetRaw = String(formData.get("budget") ?? "0");
+  const budget = Number(budgetRaw);
+  if (name.length < 3 || name.length > 160 || !campaignPlatforms.includes(platform as (typeof campaignPlatforms)[number]) || !Number.isFinite(budget) || budget < 0) redirect(`/${locale}/admin?section=marketing&error=campaign_input`);
+  const { supabase, organization, membership, user } = await getStaffContext(locale);
+  if (!["owner","admin"].includes(membership.role)) redirect(`/${locale}`);
+  if (assignedTo) {
+    const { data: target } = await supabase.from("organization_memberships").select("user_id").eq("organization_id", organization.id).eq("user_id", assignedTo).eq("role","marketing_employee").eq("is_active",true).maybeSingle();
+    if (!target) redirect(`/${locale}/admin?section=marketing&error=campaign_assignee`);
+  }
+  const { error } = await supabase.from("marketing_campaigns").insert({
+    organization_id: organization.id, name, platform, objective: String(formData.get("objective") ?? "").trim(),
+    budget, assigned_to: assignedTo || null, created_by: user.id,
+    starts_at: String(formData.get("starts_at") ?? "") || null,
+    ends_at: String(formData.get("ends_at") ?? "") || null
+  });
+  redirect(`/${locale}/admin?section=marketing&campaign_created=${error ? "0" : "1"}`);
+}
+
+export async function createMarketingLead(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const source = String(formData.get("source") ?? "other");
+  const campaignId = String(formData.get("campaign_id") ?? "").trim();
+  const assignedTo = String(formData.get("assigned_to") ?? "").trim();
+  if (fullName.length < 2 || fullName.length > 160 || phone.length < 5) redirect(`/${locale}/admin?section=marketing&error=lead_input`);
+  const { supabase, organization, membership, user } = await getStaffContext(locale);
+  const manager = ["owner","admin"].includes(membership.role);
+  if (!manager && membership.role !== "marketing_employee") redirect(`/${locale}`);
+  if (!manager && assignedTo && assignedTo !== user.id) redirect(`/${locale}`);
+  const { error } = await supabase.from("marketing_leads").insert({
+    organization_id: organization.id, full_name: fullName, phone, source,
+    campaign_id: campaignId || null, assigned_to: manager ? (assignedTo || null) : user.id,
+    created_by: user.id, notes: String(formData.get("notes") ?? "").trim()
+  });
+  redirect(`/${locale}/admin?section=marketing&lead_created=${error ? "0" : "1"}`);
+}
+
+export async function updateMarketingLead(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const leadId = String(formData.get("lead_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 2000);
+  if (!/^[0-9a-f-]{36}$/i.test(leadId) || !leadStatuses.includes(status as (typeof leadStatuses)[number])) redirect(`/${locale}/admin?section=marketing&error=lead_input`);
+  const { supabase, membership, user } = await getStaffContext(locale);
+  if (!["owner","admin","marketing_employee"].includes(membership.role)) redirect(`/${locale}`);
+  const manager = ["owner","admin"].includes(membership.role);
+  const { error } = await supabase.from("marketing_leads").update({ status, notes }).eq("id", leadId).eq(manager ? "id" : "assigned_to", manager ? leadId : user.id);
+  redirect(`/${locale}/admin?section=marketing&lead_updated=${error ? "0" : "1"}`);
+}
