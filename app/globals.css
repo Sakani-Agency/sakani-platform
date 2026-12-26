@@ -68,5 +68,5 @@ input[type="month"],
 input[type="week"] {
   direction: rtl;
   text-align: right;
-  unicode-bidi: plaintext;
+  unicode-bidi: normal;
 }
