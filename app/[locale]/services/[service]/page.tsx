@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale } from "@/i18n/config";
 import SakaniLogo from "@/components/SakaniLogo";
+import DatePartsInput from "@/components/DatePartsInput";
 
 type ServiceKey = "currency" | "travel" | "shipping" | "universities" | "visas" | "visitUmrah";
 
@@ -162,8 +163,8 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               <input type="hidden" name="service" value="travel" />
               <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "من" : "FROM"}<input name="origin" placeholder="Addis Ababa (ADD)" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
               <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "إلى" : "TO"}<input name="destination" placeholder="Dubai (DXB)" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "المغادرة" : "DEPART"}<input name="depart" type="date" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "العودة" : "RETURN"}<input name="return" type="date" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
+              <DatePartsInput name="depart" label={locale === "ar" ? "المغادرة" : "DEPART"} locale={locale}/>
+              <DatePartsInput name="return" label={locale === "ar" ? "العودة" : "RETURN"} locale={locale}/>
               <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "المسافرون" : "TRAVELLERS"}<select name="passengers" className="rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
               <button className="rounded-full bg-[#c6a45b] px-5 py-3.5 font-bold text-[#202725] sm:col-span-2 lg:col-span-5">{locale === "ar" ? "اعرض خيارات الرحلة عبر سكني" : locale === "en" ? "Find flights with Sakani" : "በሳካኒ የበረራ አማራጮችን ይፈልጉ"}</button>
             </form>
