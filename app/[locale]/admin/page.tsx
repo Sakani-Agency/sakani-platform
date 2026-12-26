@@ -89,7 +89,10 @@ export default async function AdminPage({ params, searchParams }: {
       : Promise.resolve({ data: null, error: null }),
     canManageTeam
       ? supabase.from("audit_log").select("id,actor,table_name,record_id,old_data,new_data,created_at").order("created_at", { ascending: false }).limit(30)
-      : Promise.resolve({ data: null, error: null })
+      : Promise.resolve({ data: null, error: null }),
+    supabase.from("staff_tasks").select("id,title,description,service_key,priority,status,assigned_to,due_at,employee_note,created_at").order("created_at", { ascending: false }).limit(100),
+    canUseMarketing ? supabase.from("marketing_campaigns").select("id,name,platform,objective,status,budget,assigned_to,starts_at,ends_at,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null }),
+    canUseMarketing ? supabase.from("marketing_leads").select("id,full_name,phone,source,status,notes,assigned_to,campaign_id,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null })
   ]);
 
   const total = allCount.count ?? 0;
