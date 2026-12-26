@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dirOf, isLocale } from "@/i18n/config";
 import SakaniLogo from "@/components/SakaniLogo";
+import FlightSearchForm from "@/components/FlightSearchForm";
 
 type ServiceKey = "currency" | "travel" | "shipping" | "universities" | "visas" | "visitUmrah";
 
@@ -157,19 +158,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               {[[locale === "ar" ? "سعر واضح" : "Clear rate",locale === "ar" ? "نوضح سعر التحويل قبل موافقتك." : "Know the rate before approval."],[locale === "ar" ? "رسوم معلنة" : "Transparent fees",locale === "ar" ? "نعرض الرسوم ضمن تفاصيل العرض." : "Fees are included in your quote."],[locale === "ar" ? "استلام منسق" : "Coordinated payout",locale === "ar" ? "نتفق على طريقة ومكان الاستلام." : "Agree on collection method and place."]].map((x,i)=><div key={x[0]} className="rounded-2xl bg-[#f7f5ef] p-4"><span className="text-xs font-extrabold text-[#a47f37]">0{i+1}</span><h4 className="mt-2 font-bold text-[#27342d]">{x[0]}</h4><p className="mt-1 text-xs leading-6 text-[#6c756e]">{x[1]}</p></div>)}
             </div>
           </div>}
-          {key === "travel" && <div className="p-6 sm:p-8">
-            <form action={`/${locale}/requests/new`} method="get" className="grid gap-4 rounded-3xl bg-[#f7f8f6] p-5 sm:grid-cols-2 lg:grid-cols-5 sm:p-7">
-              <input type="hidden" name="service" value="travel" />
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "من" : "FROM"}<input name="origin" placeholder="Addis Ababa (ADD)" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "إلى" : "TO"}<input name="destination" placeholder="Dubai (DXB)" className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "المغادرة" : "DEPART"}<input name="depart" type="date" lang={locale === "ar" ? "ar" : locale} dir={locale === "ar" ? "rtl" : "ltr"} className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "العودة" : "RETURN"}<input name="return" type="date" lang={locale === "ar" ? "ar" : locale} dir={locale === "ar" ? "rtl" : "ltr"} className="min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#58625c]">{locale === "ar" ? "المسافرون" : "TRAVELLERS"}<select name="passengers" className="rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
-              <button className="rounded-full bg-[#c6a45b] px-5 py-3.5 font-bold text-[#202725] sm:col-span-2 lg:col-span-5">{locale === "ar" ? "اعرض خيارات الرحلة عبر سكني" : locale === "en" ? "Find flights with Sakani" : "በሳካኒ የበረራ አማራጮችን ይፈልጉ"}</button>
-            </form>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">{[locale === "ar" ? "قارن السعر الإجمالي" : "Compare total fare",locale === "ar" ? "مدة الرحلة والتوقفات" : "Duration & stops",locale === "ar" ? "الأمتعة وشروط التذكرة" : "Baggage & fare rules"].map((x,i)=><div key={x} className="rounded-2xl border border-[#eee9df] p-4"><span className="text-xs font-bold text-[#a47f37]">0{i+1}</span><p className="mt-2 text-sm font-semibold">{x}</p></div>)}</div>
-            <p className="mt-4 text-xs text-[#7a817c]">{locale === "ar" ? "لا توجد نتائج رحلات مباشرة حالياً؛ هذا النموذج يرسل تفاصيل بحثك لفريق سكني." : "Live flight inventory is not connected yet; this form sends your search details to Sakani."}</p>
-          </div>}
+          {key === "travel" && <div className="p-6 sm:p-8"><FlightSearchForm locale={locale} /></div>}
           {key === "shipping" && <div className="overflow-hidden bg-[#f3f5f2]">
             <div className="relative overflow-hidden bg-[#172820] p-6 text-white sm:p-9">
               <div aria-hidden="true" className="absolute -left-16 -top-20 h-80 w-80 rounded-full border border-[#d6c18d]/20"/>
