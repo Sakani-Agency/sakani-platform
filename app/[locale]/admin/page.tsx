@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { addTeamMember, updateRequestStatus, updateTeamMember } from "./actions";
+import { addTeamMember, updateRequestStatus, updateTeamMember, createStaffTask, updateStaffTask, createMarketingCampaign, createMarketingLead, updateMarketingLead } from "./actions";
 
 const roles = ["owner", "admin", "booking_employee", "customer_service", "marketing_employee", "services_employee"] as const;
 const statusValues = ["pending", "reviewing", "confirmed", "rejected", "cancelled"] as const;
@@ -55,7 +55,7 @@ export default async function AdminPage({ params, searchParams }: {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const query = await searchParams;
-  const sectionIds = ["overview", "requests", "services", "team", "reports", "communications", "activity"] as const;
+  const sectionIds = ["overview", "tasks", "requests", "marketing", "services", "team", "reports", "communications", "activity"] as const;
   const requestedSection = sectionIds.includes(query.section as (typeof sectionIds)[number]) ? query.section! : "overview";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -71,12 +71,12 @@ export default async function AdminPage({ params, searchParams }: {
   if (!membership || !roles.includes(membership.role as (typeof roles)[number])) redirect(`/${locale}`);
 
   const canManageTeam = ["owner", "admin"].includes(membership.role);
-  const activeSection = ["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam ? "overview" : requestedSection;
-  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", requests: "الطلبات والحجوزات", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
+  const canUseMarketing = canManageTeam || membership.role === "marketing_employee";\n  const activeSection = (["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
+  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
 
-  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult] = await Promise.all([
+  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult, tasksResult, campaignsResult, leadsResult] = await Promise.all([
     supabase.from("booking_requests").select("id", { count: "exact", head: true }),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "reviewing"),
@@ -98,8 +98,8 @@ export default async function AdminPage({ params, searchParams }: {
   const rejected = rejectedCount.count ?? 0;
   const requests = recentResult.data ?? [];
   const team = teamResult.data ?? [];
-  const auditEntries = auditResult.data ?? [];
-  const teamUserIds = team.map((member) => member.user_id);
+  const auditEntries = auditResult.data ?? [];\n  const tasks = tasksResult.data ?? [];\n  const campaigns = campaignsResult.data ?? [];\n  const leads = leadsResult.data ?? [];
+  const teamUserIds = [...new Set([...team.map((member) => member.user_id), ...tasks.map((task) => task.assigned_to), ...campaigns.map((campaign) => campaign.assigned_to).filter(Boolean), ...leads.map((lead) => lead.assigned_to).filter(Boolean)])];
   const { data: teamProfiles } = canManageTeam && teamUserIds.length
     ? await supabase.from("profiles").select("id,full_name,phone").in("id", teamUserIds)
     : { data: [] };
@@ -118,7 +118,7 @@ export default async function AdminPage({ params, searchParams }: {
         </div>
         <div className="hidden px-6 pb-5 lg:block"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-[#bdc8bf]">مساحة العمل</p><p className="mt-1 font-semibold">إدارة الوكالة</p><p className="mt-2 text-[11px] text-[#c6a45b]">{roleLabels[membership.role] ?? membership.role}</p></div></div>
         <nav aria-label="أقسام لوحة الإدارة" className="flex gap-2 overflow-x-auto px-4 pb-4 lg:block lg:space-y-1 lg:px-3">
-          {navItems.filter(([id]) => canManageTeam || !["team", "reports", "communications", "activity"].includes(id)).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
+          {navItems.filter(([id]) => (canManageTeam || !["team", "reports", "communications", "activity"].includes(id)) && (canUseMarketing || id !== "marketing")).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
         </nav>
         <div className="hidden border-t border-white/10 px-6 py-5 text-xs text-[#aebbb1] lg:block"><p>الحساب الحالي</p><p className="mt-2 break-all text-white">{user.email ?? "مستخدم مسجل"}</p><Link href={`/${locale}`} className="mt-5 inline-flex text-[#dfc47f] hover:underline">العودة إلى الموقع ←</Link></div>
       </aside>
@@ -130,8 +130,8 @@ export default async function AdminPage({ params, searchParams }: {
         </header>
 
         <div className="mx-auto max-w-[1500px] space-y-9 px-4 py-6 sm:px-8 sm:py-8">
-          {(query.updated || query.member_added || query.member_updated || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
+          {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.lead_created || query.lead_updated || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
           {activeSection === "overview" && <section id="overview" className="scroll-mt-24">
@@ -149,7 +149,28 @@ export default async function AdminPage({ params, searchParams }: {
             </div></> : <p className="rounded-2xl border border-[#e8e3d9] bg-white p-5 text-sm text-[#737c75]">لوحة متابعة الموظف: لا تعرض هذه الصفحة إحصاءات الوكالة العامة لهذا الدور.</p>}
           </section>}
 
-          {activeSection === "requests" && <section id="requests" className="scroll-mt-24">
+
+          {activeSection === "tasks" && <section id="tasks" className="scroll-mt-24">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-[#a47f37]">TEAM WORKSPACE</p><h2 className="mt-1 text-2xl font-bold">المهام وتوزيع العمل</h2><p className="mt-1 text-sm text-[#778079]">كل موظف يرى المهام المسندة إليه، والإدارة تتابع تقدم الفريق.</p></div><span className="rounded-full bg-white px-3 py-2 text-xs ring-1 ring-[#e7e1d6]">مهام مسجلة: {tasks.length}</span></div>
+            {canManageTeam && <form action={createStaffTask} className="mb-5 grid gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4 sm:grid-cols-2 xl:grid-cols-4">
+              <input type="hidden" name="locale" value={locale}/>
+              <input name="title" required minLength={3} maxLength={180} placeholder="عنوان المهمة" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/>
+              <select name="assigned_to" required className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="">إسناد إلى الموظف (UUID)</option>{team.filter((m) => m.is_active).map((m) => <option key={m.user_id} value={m.user_id}>{profileById.get(m.user_id)?.full_name || m.user_id.slice(0,8)} — {roleLabels[m.role] ?? m.role}</option>)}</select>
+              <select name="service_key" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="general">مهمة عامة</option>{Object.entries(serviceLabels).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select>
+              <select name="priority" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="normal">أولوية عادية</option><option value="low">منخفضة</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select>
+              <textarea name="description" placeholder="تفاصيل المهمة والتعليمات" className="min-h-20 rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm sm:col-span-2"/>
+              <input name="due_at" type="datetime-local" aria-label="موعد التسليم" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/>
+              <button className="rounded-xl bg-[#29372f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#3d5147]">إنشاء وإسناد المهمة</button>
+            </form>}
+            <div className="grid gap-3 xl:grid-cols-2">{tasks.map((task) => <article key={task.id} className="rounded-2xl border border-[#e8e3d9] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">{task.title}</span><span className="rounded-full bg-[#f7f0df] px-3 py-1 text-xs text-[#8a6a30]">{task.priority === "urgent" ? "عاجلة" : task.priority === "high" ? "عالية" : task.priority === "low" ? "منخفضة" : "عادية"}</span></div>
+              <p className="mt-2 text-sm leading-6 text-[#69736c]">{task.description || "لا توجد تفاصيل إضافية."}</p>
+              <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#8b928c]"><span>المسؤول: {profileById.get(task.assigned_to)?.full_name || "موظف"}</span><span>القسم: {serviceLabels[task.service_key] ?? "عام"}</span>{task.due_at && <span>التسليم: {new Intl.DateTimeFormat("ar", {dateStyle:"medium",timeStyle:"short"}).format(new Date(task.due_at))}</span>}</div>
+              <form action={updateStaffTask} className="mt-4 grid gap-2 border-t border-[#eeeae2] pt-4 sm:grid-cols-[1fr_1.5fr_auto]"><input type="hidden" name="locale" value={locale}/><input type="hidden" name="task_id" value={task.id}/><select name="status" defaultValue={task.status} className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-2 text-sm"><option value="todo">جديدة</option><option value="in_progress">قيد التنفيذ</option><option value="waiting">بانتظار رد</option><option value="done">مكتملة</option><option value="cancelled">ملغاة</option></select><input name="employee_note" defaultValue={task.employee_note} placeholder="ملاحظة / تحديث الموظف" className="min-w-0 rounded-xl border border-[#ddd6ca] px-3 py-2 text-sm"/><button className="rounded-xl border border-[#d8d1c4] px-4 py-2 text-sm font-semibold">حفظ التحديث</button></form>
+            </article>)}</div>
+            {tasks.length === 0 && <p className="rounded-2xl border border-dashed border-[#d8d1c4] bg-white p-8 text-center text-sm text-[#68716e]">لا توجد مهام بعد. يمكن للمالك أو المدير إنشاء أول مهمة وإسنادها.</p>}
+          </section>}
+\n          {activeSection === "requests" && <section id="requests" className="scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-[#a47f37]">OPERATIONS</p><h2 className="mt-1 text-xl font-bold">الطلبات والحجوزات</h2><p className="mt-1 text-sm text-[#778079]">آخر الطلبات المسجلة، مع تحديث الحالة حسب صلاحية الموظف.</p></div><span className="rounded-full bg-white px-3 py-2 text-xs text-[#69736c] ring-1 ring-[#e7e1d6]">آخر 8 طلبات</span></div>
             {!canSeeRequests ? <p className="rounded-xl bg-white p-5 text-sm text-[#737c75]">ليس ضمن صلاحيات دورك عرض الطلبات.</p> : requests.length === 0 ? <p className="rounded-2xl border border-dashed border-[#d8d1c4] bg-white p-8 text-center text-sm text-[#68716e]">لا توجد طلبات عملاء حتى الآن.</p> :
               <div className="overflow-hidden rounded-2xl border border-[#e7e1d6] bg-white">
@@ -162,7 +183,17 @@ export default async function AdminPage({ params, searchParams }: {
               </div>}
           </section>}
 
-          {activeSection === "services" && <section id="services" className="scroll-mt-24">
+
+          {activeSection === "marketing" && canUseMarketing && <section id="marketing" className="scroll-mt-24">
+            <div className="mb-5"><p className="text-xs font-bold tracking-widest text-[#a47f37]">GROWTH & ACQUISITION</p><h2 className="mt-1 text-2xl font-bold">مركز التسويق</h2><p className="mt-1 text-sm text-[#778079]">إدارة الحملات ومتابعة العملاء المحتملين وقياس التحويلات الفعلية.</p></div>
+            <div className="mb-5 grid gap-3 sm:grid-cols-3"><Metric label="الحملات" value={campaigns.length} note="حملات مسجلة" icon="◉"/><Metric label="العملاء المحتملون" value={leads.length} note="جهات اتصال مسجلة" icon="♙" tone="blue"/><Metric label="تحويلات مسجلة" value={leads.filter((l) => l.status === "converted").length} note="عملاء تم تحويلهم" icon="✓" tone="olive"/></div>
+            {canManageTeam && <form action={createMarketingCampaign} className="mb-5 grid gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4 sm:grid-cols-2 xl:grid-cols-3"><input type="hidden" name="locale" value={locale}/><input name="name" required placeholder="اسم الحملة" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><select name="platform" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="facebook">فيسبوك</option><option value="instagram">إنستغرام</option><option value="tiktok">تيك توك</option><option value="whatsapp">واتساب</option><option value="telegram">تيليغرام</option><option value="other">أخرى</option></select><select name="assigned_to" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="">اختر المسوق المسؤول</option>{team.filter((m) => m.role === "marketing_employee" && m.is_active).map((m) => <option key={m.user_id} value={m.user_id}>{profileById.get(m.user_id)?.full_name || m.user_id.slice(0,8)}</option>)}</select><input name="objective" placeholder="هدف الحملة" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><input name="budget" type="number" min="0" step="0.01" placeholder="الميزانية (اختياري)" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><div className="grid grid-cols-2 gap-2"><input name="starts_at" type="date" aria-label="بداية الحملة" className="min-w-0 rounded-xl border border-[#ddd6ca] px-2 py-3 text-sm"/><input name="ends_at" type="date" aria-label="نهاية الحملة" className="min-w-0 rounded-xl border border-[#ddd6ca] px-2 py-3 text-sm"/></div><button className="rounded-xl bg-[#29372f] px-5 py-3 text-sm font-semibold text-white">إنشاء الحملة</button></form>}
+            <div className="mb-5 grid gap-3 lg:grid-cols-2">{campaigns.map((campaign) => <article key={campaign.id} className="rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-bold">{campaign.name}</h3><p className="mt-1 text-xs text-[#8b928c]">{({facebook:"فيسبوك",instagram:"إنستغرام",tiktok:"تيك توك",whatsapp:"واتساب",telegram:"تيليغرام",other:"أخرى"} as Record<string,string>)[campaign.platform] ?? campaign.platform} · {campaign.objective || "دون هدف محدد"}</p></div><span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs text-[#3d5949]">{({planned:"مخططة",active:"نشطة",paused:"متوقفة",completed:"مكتملة"} as Record<string,string>)[campaign.status] ?? campaign.status}</span></div><p className="mt-3 text-xs text-[#737c75]">المسؤول: {profileById.get(campaign.assigned_to)?.full_name || "غير معين"} · الميزانية المسجلة: {Number(campaign.budget).toLocaleString("en-US")} ETB</p></article>)}</div>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h3 className="text-lg font-bold">العملاء المحتملون والمتابعة</h3><p className="mt-1 text-sm text-[#778079]">سجل الاستفسارات القادمة من الحملات والقنوات المختلفة.</p></div></div>
+            <form action={createMarketingLead} className="mb-4 grid gap-2 rounded-2xl border border-[#e8e3d9] bg-white p-4 sm:grid-cols-2 xl:grid-cols-4"><input type="hidden" name="locale" value={locale}/><input name="full_name" required placeholder="اسم العميل" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><input name="phone" required placeholder="رقم الهاتف" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><select name="source" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="facebook">فيسبوك</option><option value="instagram">إنستغرام</option><option value="tiktok">تيك توك</option><option value="whatsapp">واتساب</option><option value="referral">ترشيح</option><option value="other">أخرى</option></select><select name="campaign_id" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="">بدون حملة محددة</option>{campaigns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{canManageTeam && <select name="assigned_to" className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="">إسناد لمسوق</option>{team.filter((m) => m.role === "marketing_employee" && m.is_active).map((m) => <option key={m.user_id} value={m.user_id}>{profileById.get(m.user_id)?.full_name || m.user_id.slice(0,8)}</option>)}</select>}<input name="notes" placeholder="ملاحظات أولية" className="rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/><button className="rounded-xl bg-[#29372f] px-5 py-3 text-sm font-semibold text-white">تسجيل العميل</button></form>
+            <div className="overflow-hidden rounded-2xl border border-[#e8e3d9] bg-white"><div className="divide-y divide-[#eeeae2]">{leads.map((lead) => <article key={lead.id} className="grid gap-3 p-4 lg:grid-cols-[1fr_auto] lg:items-center"><div><p className="font-bold">{lead.full_name}</p><p className="mt-1 text-sm text-[#69736c]">{lead.phone} · المصدر: {lead.source} · المسؤول: {profileById.get(lead.assigned_to)?.full_name || "غير معين"}</p></div><form action={updateMarketingLead} className="grid gap-2 sm:grid-cols-[160px_minmax(180px,1fr)_auto]"><input type="hidden" name="locale" value={locale}/><input type="hidden" name="lead_id" value={lead.id}/><select name="status" defaultValue={lead.status} className="rounded-xl border border-[#ddd6ca] bg-white px-3 py-2 text-sm"><option value="new">جديد</option><option value="contacted">تم التواصل</option><option value="qualified">مهتم</option><option value="converted">تحول إلى عميل</option><option value="not_interested">غير مهتم</option></select><input name="notes" defaultValue={lead.notes} placeholder="نتيجة المتابعة" className="min-w-0 rounded-xl border border-[#ddd6ca] px-3 py-2 text-sm"/><button className="rounded-xl border border-[#d8d1c4] px-4 py-2 text-sm">حفظ</button></form></article>)}</div>{leads.length === 0 && <p className="p-6 text-center text-sm text-[#737c75]">لا توجد جهات اتصال مسجلة بعد.</p>}</div>
+          </section>}
+\n          {activeSection === "services" && <section id="services" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">BUSINESS SERVICES</p><h2 className="mt-1 text-xl font-bold">إدارة الخدمات</h2><p className="mt-1 text-sm text-[#778079]">الوصول السريع إلى واجهات الخدمات الحالية. إعدادات التفعيل والتسعير تحتاج ربطاً ببيانات كل خدمة.</p></div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Object.entries(serviceLabels).map(([key, label], i) => <article key={key} className="flex items-center justify-between gap-3 rounded-2xl border border-[#e8e3d9] bg-white p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf2ed] text-lg text-[#3d5949]">{["⌂","⇄","✈","▣","▤","◎","✧"][i]}</span><div><p className="font-semibold">{label}</p><p className="mt-1 text-[11px] text-[#8b928c]">واجهة الخدمة</p></div></div><Link href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="text-xs font-bold text-[#94743a] hover:underline">فتح ↗</Link></article>)}
