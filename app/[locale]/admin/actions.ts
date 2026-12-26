@@ -62,7 +62,7 @@ export async function addTeamMember(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const requestedRole = String(formData.get("role") ?? "");
 
-  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !allowedRoles.includes(requestedRole as (typeof allowedRoles)[number])) {
     redirect(`/${locale}/admin?section=team&error=invalid_member`);
   }
