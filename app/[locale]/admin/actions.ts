@@ -59,37 +59,35 @@ export async function updateRequestStatus(formData: FormData) {
 export async function addTeamMember(formData: FormData) {
   const rawLocale = String(formData.get("locale") ?? "ar");
   const locale = isLocale(rawLocale) ? rawLocale : "ar";
-  const targetUserId = String(formData.get("user_id") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const requestedRole = String(formData.get("role") ?? "");
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId) ||
+  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
       !allowedRoles.includes(requestedRole as (typeof allowedRoles)[number])) {
-    redirect(`/${locale}/admin?error=invalid_member`);
+    redirect(`/${locale}/admin?section=team&error=invalid_member`);
   }
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${locale}/auth`);
 
-  const access = await getSakaniMembership(user.id);
-  if (!access.organization || !access.membership ||
-      !["owner", "admin"].includes(access.membership.role)) {
-    redirect(`/${locale}`);
-  }
-
-  if (targetUserId === user.id) redirect(`/${locale}/admin?error=self`);
-  if (access.membership.role === "admin" && ["owner", "admin"].includes(requestedRole)) {
-    redirect(`/${locale}/admin?error=role`);
-  }
-
-  const { error } = await supabase.from("organization_memberships").insert({
-    organization_id: access.organization.id,
-    user_id: targetUserId,
-    role: requestedRole,
-    is_active: true
+  const { data, error } = await supabase.rpc("add_sakani_team_member_by_email", {
+    p_email: email,
+    p_role: requestedRole
   });
 
-  redirect(error ? `/${locale}/admin?error=member` : `/${locale}/admin?member_added=1`);
+  if (error) {
+    const message = error.message.toLowerCase();
+    const code = message.includes("user_not_found") ? "user_not_found"
+      : message.includes("already_member") ? "already_member"
+      : message.includes("role_not_allowed") ? "role"
+      : message.includes("cannot_add_self") ? "self"
+      : message.includes("not_allowed") ? "forbidden"
+      : "member";
+    redirect(`/${locale}/admin?section=team&error=${code}`);
+  }
+
+  redirect(`/${locale}/admin?section=team&member_added=1`);
 }
 
 
