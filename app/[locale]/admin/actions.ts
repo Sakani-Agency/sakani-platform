@@ -253,3 +253,17 @@ export async function updateMarketingLead(formData: FormData) {
   const { error } = await supabase.from("marketing_leads").update({ status, notes }).eq("id", leadId).eq(manager ? "id" : "assigned_to", manager ? leadId : user.id);
   redirect(`/${locale}/admin?section=marketing&lead_updated=${error ? "0" : "1"}`);
 }
+
+
+export async function updateMarketingCampaign(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const campaignId = String(formData.get("campaign_id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(campaignId) || !["planned","active","paused","completed"].includes(status)) redirect(`/${locale}/admin?section=marketing&error=campaign_input`);
+  const { supabase, membership, user } = await getStaffContext(locale);
+  if (!["owner","admin","marketing_employee"].includes(membership.role)) redirect(`/${locale}`);
+  const manager = ["owner","admin"].includes(membership.role);
+  const { error } = await supabase.from("marketing_campaigns").update({ status }).eq("id", campaignId).eq(manager ? "id" : "assigned_to", manager ? campaignId : user.id);
+  redirect(`/${locale}/admin?section=marketing&campaign_updated=${error ? "0" : "1"}`);
+}
