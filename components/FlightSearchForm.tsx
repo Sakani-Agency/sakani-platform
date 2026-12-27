@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";\nimport { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
@@ -37,7 +38,8 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const ar = locale === "ar";
   const [tripType, setTripType] = useState<TripType>("round");
   const [origin, setOrigin] = useState(""), [destination, setDestination] = useState("");
-  const [active, setActive] = useState<"origin" | "destination" | null>(null);\n  const [remotePlaces, setRemotePlaces] = useState<Airport[]>([]);
+  const [active, setActive] = useState<"origin" | "destination" | null>(null);
+  const [remotePlaces, setRemotePlaces] = useState<Airport[]>([]);
   const [depart, setDepart] = useState(""), [returnDate, setReturnDate] = useState("");
   const [adults, setAdults] = useState(1), [children, setChildren] = useState(0), [infants, setInfants] = useState(0);
   const [childAges, setChildAges] = useState<number[]>([]), [infantAges, setInfantAges] = useState<number[]>([]);
