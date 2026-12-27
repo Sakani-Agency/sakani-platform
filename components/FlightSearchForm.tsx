@@ -52,7 +52,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const activeQuery = active === "origin" ? origin : active === "destination" ? destination : "";
   useEffect(() => {
     const query = activeQuery.trim();
-    if (!active || query.length < 2 || /\\([A-Z]{3}\\)\\s*$/.test(query)) {
+    if (!active || query.length < 2 || /\([A-Z]{3}\)\s*$/.test(query)) {
       setRemotePlaces([]);
       return;
     }
@@ -184,7 +184,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"مدينة الوصول":"TO"}<input required name={`destination_${i+2}`} value={segment.destination} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,destination:e.target.value}:s))} placeholder={ar?"مدينة الوصول":"Arrival city"} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
           <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ الرحلة":"DATE"}<input required type="date" min={today} name={`depart_${i+2}`} value={segment.date} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,date:e.target.value}:s))} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
         </div>)}
-        <button type="button" disabled={segments.length>=5} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-full border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#26372f] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
+        <button type="button" disabled={segments.length>=4} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-full border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#26372f] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
       </div>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-[#d7e0eb] bg-white p-4">
