@@ -48,7 +48,7 @@ const copy = {
   },
   am: {
     title: "ጥያቄ ወደ ሳካኒ ይላኩ",
-    intro: "አገልግሎት ይምረጡና የመገናኛ መረጃዎን ያስገቡ። የተረጋገጠ ኢሜይል ያስፈልጋል።",
+    intro: "አገልግሎት ይምረጡና የመገናኛ መረጃዎን ያስገቡ። ያለ መለያ እንደ እንግዳ መላክ ወይም ነጥቦችን ለማግኘት መግባት ይችላሉ።",
     services: "የሚፈለገው አገልግሎት",
     name: "ሙሉ ስም",
     code: "የአገር መደወያ ኮድ (ምሳሌ: +251)",
@@ -157,7 +157,13 @@ export default async function NewRequestPage({
     .filter(Boolean)
     .join("\n")
     .slice(0, 5000);
-  const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
+  const nextParams = new URLSearchParams();
+  nextParams.set("service", selectedService);
+  if (selectedSample) nextParams.set("sample", selectedSample);
+  for (const [key, value] of Object.entries(query)) {
+    if (value && !["service", "sample", "submitted", "error"].includes(key)) nextParams.set(key, value);
+  }
+  const nextPath = `/${locale}/requests/new?${nextParams.toString()}`;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
