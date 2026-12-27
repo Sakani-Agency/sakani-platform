@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
@@ -37,7 +37,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const ar = locale === "ar";
   const [tripType, setTripType] = useState<TripType>("round");
   const [origin, setOrigin] = useState(""), [destination, setDestination] = useState("");
-  const [active, setActive] = useState<"origin" | "destination" | null>(null);
+  const [active, setActive] = useState<"origin" | "destination" | null>(null);\n  const [remotePlaces, setRemotePlaces] = useState<Airport[]>([]);
   const [depart, setDepart] = useState(""), [returnDate, setReturnDate] = useState("");
   const [adults, setAdults] = useState(1), [children, setChildren] = useState(0), [infants, setInfants] = useState(0);
   const [childAges, setChildAges] = useState<number[]>([]), [infantAges, setInfantAges] = useState<number[]>([]);
@@ -45,6 +45,26 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const [cabin, setCabin] = useState("economy");
   const [segments, setSegments] = useState<Segment[]>([{origin:"",destination:"",date:""}]);
   const today = new Date().toISOString().slice(0,10);
+  const activeQuery = active === "origin" ? origin : active === "destination" ? destination : "";
+  useEffect(() => {
+    const query = activeQuery.trim();
+    if (!active || query.length < 2 || /\\([A-Z]{3}\\)\\s*$/.test(query)) {
+      setRemotePlaces([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/flights/places?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!controller.signal.aborted) setRemotePlaces(Array.isArray(payload.places) ? payload.places : []);
+      } catch {
+        if (!controller.signal.aborted) setRemotePlaces([]);
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [active, activeQuery]);
   const totalPassengers = adults + children + infants;
   const searchFlights = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -82,7 +102,9 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const matches = (query: string) => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return airports.slice(0,7);
-    return airports.filter(a => [a.city,a.cityAr,a.airport,a.airportAr,a.code,a.country,a.countryAr].some(v => v.toLocaleLowerCase().includes(q))).slice(0,7);
+    const local = airports.filter(a => [a.city,a.cityAr,a.airport,a.airportAr,a.code,a.country,a.countryAr].some(v => v.toLocaleLowerCase().includes(q)));
+    const remote = remotePlaces.filter(a => [a.city,a.airport,a.code,a.country].some(v => v.toLocaleLowerCase().includes(q)));
+    return [...new Map([...local, ...remote].map(a => [a.code, a])).values()].slice(0,12);
   };
   const originMatches = useMemo(() => matches(origin), [origin]);
   const destinationMatches = useMemo(() => matches(destination), [destination]);
