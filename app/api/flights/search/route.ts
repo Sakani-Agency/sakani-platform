@@ -1,16 +1,16 @@
-"import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type PassengerInput = { type: "adult" } | { age: number };
+type PassengerInput = { type?: string; age?: number };
 type SliceInput = { origin: string; destination: string; departure_date: string };
 
 const CABIN_CLASSES = new Set(["economy", "premium_economy", "business", "first"]);
 
 function isDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
@@ -35,11 +35,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid search request." }, { status: 400 });
   }
 
-  const input = body as {
-    slices?: unknown;
-    passengers?: unknown;
-    cabin_class?: unknown;
-  };
+  const input = body as { slices?: unknown; passengers?: unknown; cabin_class?: unknown };
   const slices = input.slices as SliceInput[] | undefined;
   const passengers = input.passengers as PassengerInput[] | undefined;
   const cabinClass = input.cabin_class;
@@ -53,7 +49,8 @@ export async function POST(request: NextRequest) {
   if (!Array.isArray(passengers) || passengers.length < 1 || passengers.length > 9 ||
       !passengers.every((passenger) => passenger && (
         passenger.type === "adult" ||
-        (Number.isInteger(passenger.age) && passenger.age >= 0 && passenger.age < 18)
+        (passenger.type === undefined && Number.isInteger(passenger.age) &&
+          (passenger.age as number) >= 0 && (passenger.age as number) < 18)
       ))) {
     return NextResponse.json({ error: "Passenger details are incomplete. Add each child's age." }, { status: 400 });
   }
@@ -73,18 +70,13 @@ export async function POST(request: NextRequest) {
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: "Bearer " + token,
           Accept: "application/json",
           "Content-Type": "application/json",
           "Duffel-Version": "v2"
         },
         body: JSON.stringify({
-          data: {
-            slices,
-            passengers,
-            cabin_class: cabinClass,
-            max_connections: 2
-          }
+          data: { slices, passengers, cabin_class: cabinClass, max_connections: 2 }
         }),
         cache: "no-store",
         signal: AbortSignal.timeout(25000)
