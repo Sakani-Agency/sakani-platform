@@ -47,7 +47,8 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const [cabin, setCabin] = useState("economy");
   const [sortBy, setSortBy] = useState<"price" | "departure">("price");
   const [segments, setSegments] = useState<Segment[]>([{origin:"",destination:"",date:""}]);
-  const today = new Date().toISOString().slice(0,10);
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
   const activeQuery = active === "origin" ? origin : active === "destination" ? destination : "";
   useEffect(() => {
     const query = activeQuery.trim();
@@ -85,14 +86,30 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       return;
     }
     const code = (value: string) => {
-      const selected = value.match(/\(([A-Z]{3})\)\s*$/)?.[1];
-      if (selected) return selected;
-      const known = airports.find(a => [a.city, a.cityAr, a.code].some(v => v.toLocaleLowerCase() === value.trim().toLocaleLowerCase()));
-      return known?.code ?? value.trim().toUpperCase();
+      const text = value.trim();
+      const selected = text.match(/\(([A-Za-z]{3})\)\s*$/)?.[1];
+      if (selected) return selected.toUpperCase();
+      const known = airports.find(a => [a.city, a.cityAr, a.code].some(v => v.toLocaleLowerCase() === text.toLocaleLowerCase()));
+      if (known) return known.code;
+      return /^[A-Za-z]{3}$/.test(text) ? text.toUpperCase() : "";
     };
+    const originCode = code(origin);
+    const destinationCode = code(destination);
+    if (!originCode || !destinationCode || originCode === destinationCode) {
+      setSearchError(ar ? "اختر مطار المغادرة والوصول من الاقتراحات، أو أدخل رمز IATA صحيحاً من 3 أحرف." : "Choose valid departure and arrival airports, or enter a valid 3-letter IATA code.");
+      return;
+    }
+    if (depart < today || (tripType === "round" && (!returnDate || returnDate < depart))) {
+      setSearchError(ar ? "تحقق من التواريخ: العودة يجب أن تكون في يوم المغادرة أو بعده، والمغادرة ليست في الماضي." : "Check your dates: return must be on or after departure, and departure cannot be in the past.");
+      return;
+    }
     const slices = tripType === "multi"
-      ? [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...segments.map(s => ({ origin: code(s.origin), destination: code(s.destination), departure_date: s.date }))]
-      : [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...(tripType === "round" ? [{ origin: code(destination), destination: code(origin), departure_date: returnDate }] : [])];
+      ? [{ origin: originCode, destination: destinationCode, departure_date: depart }, ...segments.map(s => ({ origin: code(s.origin), destination: code(s.destination), departure_date: s.date }))]
+      : [{ origin: originCode, destination: destinationCode, departure_date: depart }, ...(tripType === "round" ? [{ origin: destinationCode, destination: originCode, departure_date: returnDate }] : [])];
+    if (slices.some((slice, i) => !slice.origin || !slice.destination || slice.origin === slice.destination || !/^\\d{4}-\\d{2}-\\d{2}$/.test(slice.departure_date) || slice.departure_date < today || (i > 0 && slice.departure_date < slices[i - 1].departure_date))) {
+      setSearchError(ar ? "راجع رموز المطارات وتواريخ جميع الرحلات؛ يجب أن تكون الرموز صحيحة والتواريخ متتابعة." : "Check every airport code and travel date; airport codes must be valid and dates must be chronological.");
+      return;
+    }
     const passengers = [...Array.from({ length: adults }, () => ({ type: "adult" as const })), ...childAges.map(age => ({ age })), ...infantAges.map(age => ({ age }))];
     setSearching(true);
     try {
