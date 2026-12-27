@@ -1,0 +1,140 @@
+"import { NextRequest, NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type PassengerInput = { type: "adult" } | { age: number };
+type SliceInput = { origin: string; destination: string; departure_date: string };
+
+const CABIN_CLASSES = new Set(["economy", "premium_economy", "business", "first"]);
+
+function isDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isIata(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Z]{3}$/.test(value);
+}
+
+export async function POST(request: NextRequest) {
+  const token = process.env.DUFFEL_ACCESS_TOKEN;
+  if (!token) {
+    return NextResponse.json({ error: "Flight search is not configured yet." }, { status: 503 });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid search request." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid search request." }, { status: 400 });
+  }
+
+  const input = body as {
+    slices?: unknown;
+    passengers?: unknown;
+    cabin_class?: unknown;
+  };
+  const slices = input.slices as SliceInput[] | undefined;
+  const passengers = input.passengers as PassengerInput[] | undefined;
+  const cabinClass = input.cabin_class;
+
+  if (!Array.isArray(slices) || slices.length < 1 || slices.length > 5 ||
+      !slices.every((slice) => slice && isIata(slice.origin) && isIata(slice.destination) &&
+        slice.origin !== slice.destination && isDate(slice.departure_date))) {
+    return NextResponse.json({ error: "Check the airport codes and travel dates." }, { status: 400 });
+  }
+
+  if (!Array.isArray(passengers) || passengers.length < 1 || passengers.length > 9 ||
+      !passengers.every((passenger) => passenger && (
+        passenger.type === "adult" ||
+        (Number.isInteger(passenger.age) && passenger.age >= 0 && passenger.age < 18)
+      ))) {
+    return NextResponse.json({ error: "Passenger details are incomplete. Add each child's age." }, { status: 400 });
+  }
+
+  if (typeof cabinClass !== "string" || !CABIN_CLASSES.has(cabinClass)) {
+    return NextResponse.json({ error: "Choose a valid cabin class." }, { status: 400 });
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (slices.some((slice) => slice.departure_date < today)) {
+    return NextResponse.json({ error: "Travel dates must be today or later." }, { status: 400 });
+  }
+
+  try {
+    const response = await fetch(
+      "https://api.duffel.com/air/offer_requests?return_offers=true&supplier_timeout=15000&view=offers",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "Duffel-Version": "v2"
+        },
+        body: JSON.stringify({
+          data: {
+            slices,
+            passengers,
+            cabin_class: cabinClass,
+            max_connections: 2
+          }
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000)
+      }
+    );
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      const message = typeof payload?.errors?.[0]?.message === "string"
+        ? payload.errors[0].message
+        : "Duffel could not complete this flight search.";
+      return NextResponse.json({ error: message }, { status: response.status >= 500 ? 502 : 400 });
+    }
+
+    const data = payload?.data;
+    const offers = Array.isArray(data?.offers) ? data.offers : [];
+    const results = offers.map((offer: any) => ({
+      id: offer.id,
+      total_amount: offer.total_amount,
+      total_currency: offer.total_currency,
+      expires_at: offer.expires_at,
+      owner: { name: offer.owner?.name ?? "Airline" },
+      slices: Array.isArray(offer.slices) ? offer.slices.map((slice: any) => ({
+        origin: { iata_code: slice.origin?.iata_code, name: slice.origin?.name },
+        destination: { iata_code: slice.destination?.iata_code, name: slice.destination?.name },
+        duration: slice.duration,
+        segments: Array.isArray(slice.segments) ? slice.segments.map((segment: any) => ({
+          departing_at: segment.departing_at,
+          arriving_at: segment.arriving_at,
+          operating_carrier: { name: segment.operating_carrier?.name },
+          marketing_carrier: { name: segment.marketing_carrier?.name },
+          marketing_carrier_flight_number: segment.marketing_carrier_flight_number,
+          origin: { iata_code: segment.origin?.iata_code, name: segment.origin?.name },
+          destination: { iata_code: segment.destination?.iata_code, name: segment.destination?.name }
+        })) : []
+      })) : []
+    })).filter((offer: any) => typeof offer.id === "string" && typeof offer.total_amount === "string");
+
+    results.sort((a: any, b: any) => Number(a.total_amount) - Number(b.total_amount));
+
+    return NextResponse.json({
+      live_mode: data?.live_mode === true,
+      offer_request_id: data?.id ?? null,
+      count: results.length,
+      offers: results.slice(0, 50)
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "The flight search timed out or Duffel is temporarily unavailable. Please try again." },
+      { status: 504 }
+    );
+  }
+}
