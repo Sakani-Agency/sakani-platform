@@ -89,7 +89,7 @@ export default async function NewRequestPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string }>;
+  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string; [key: string]: string | undefined }>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
@@ -146,7 +146,7 @@ export default async function NewRequestPage({
     depart_6: ["تاريخ الرحلة السادسة", "Sixth flight date", "የስድስተኛ ጉዞ ቀን"],
     travellers: ["عدد المسافرين", "Travellers", "ተጓዦች"],
     departure: ["تاريخ المغادرة", "Departure date", "የመነሻ ቀን"],
-    nights: ["عدد ليالي الإقامة", "Number of nights", "የምሽት ብዛት"]
+    nights: ["عدد ليالي الإقامة", "Number of nights", "የምሽት ብዛት"],\n    flightOffer: ["رقم عرض الرحلة", "Flight offer reference", "የበረራ ማጣቀሻ"],\n    flightPrice: ["السعر المبدئي من سكني", "Preliminary Sakani price", "የሳካኒ ጊዜያዊ ዋጋ"],\n    airline: ["شركة الطيران", "Airline", "አየር መንገድ"],\n    flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"]
   };
   const prefilledDetails = Object.entries(query)
     .filter(([key, value]) => key in fieldLabels && value !== undefined)
