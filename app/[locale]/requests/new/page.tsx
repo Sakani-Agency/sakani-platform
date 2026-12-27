@@ -180,6 +180,7 @@ export default async function NewRequestPage({
           <Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
       ) : (
+      {!user ? <p className="mt-5 text-sm text-[#626965]"><Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-sakani underline">{t.loginLink}</Link> — {locale === "ar" ? "سجّل الدخول قبل إرسال الطلب لتحصل على نقاط سكني عند تأكيد الخدمة." : locale === "en" ? "Sign in before submitting to earn Sakani points when your service is confirmed." : "የሳካኒ ነጥቦችን ለማግኘት ከመላክዎ በፊት ይግቡ።"}</p> : null}
       <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
           <input type="hidden" name="locale" value={locale} />
           {selectedSample ? <input type="hidden" name="property_sample_id" value={selectedSample} /> : null}
