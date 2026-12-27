@@ -60,9 +60,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Choose a valid cabin class." }, { status: 400 });
   }
 
-  const today = new Date().toISOString().slice(0, 10);
-  if (slices.some((slice) => slice.departure_date < today)) {
-    return NextResponse.json({ error: "Travel dates must be today or later." }, { status: 400 });
+  if (slices.some((slice, index) =>
+    index > 0 && slice.departure_date < slices[index - 1].departure_date
+  )) {
+    return NextResponse.json(
+      { error: "Multi-city travel dates must be in chronological order." },
+      { status: 400 }
+    );
   }
 
   // This route is public for browsing, so read the manager-only pricing setting
