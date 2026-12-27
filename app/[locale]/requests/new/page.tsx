@@ -8,7 +8,7 @@ import SakaniLogo from "@/components/SakaniLogo";
 const copy = {
   ar: {
     title: "إرسال طلب إلى سكني",
-    intro: "اختر الخدمة وأدخل بيانات التواصل وتفاصيل طلبك. نحتاج إلى بريد إلكتروني مؤكّد لإرسال الطلب.",
+    intro: "اختر الخدمة وأدخل بيانات التواصل. يمكنك إرسال الطلب كضيف دون إنشاء حساب، أو تسجيل الدخول للاستفادة من نقاط سكني.",
     services: "الخدمة المطلوبة",
     name: "الاسم الكامل",
     code: "مفتاح الدولة (مثال: +251)",
@@ -28,7 +28,7 @@ const copy = {
   },
   en: {
     title: "Send a request to Sakani",
-    intro: "Choose a service and enter your contact details and request information. A confirmed email is required.",
+    intro: "Choose a service and enter your contact details. Submit as a guest or sign in to earn Sakani points.",
     services: "Requested service",
     name: "Full name",
     code: "Country calling code (example: +251)",
@@ -174,7 +174,7 @@ export default async function NewRequestPage({
       {selectedSampleTitle ? <section className="mt-6 rounded-2xl border border-[#d9c89e] bg-[#fbf7eb] p-5"><p className="text-xs font-bold text-[#80632e]">{t.selectedProperty}</p><p className="mt-2 font-semibold">{selectedSampleTitle}</p><p className="mt-2 text-sm leading-6 text-[#71664f]">{t.sampleWarning}</p></section> : null}
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
-      {!user || !user.email_confirmed_at ? (
+      {user && !user.email_confirmed_at ? (
         <section className="mt-6 rounded-[24px] border border-[#e7e1d6] bg-white p-6 shadow-sm">
           <p>{t.login}</p>
           <Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
