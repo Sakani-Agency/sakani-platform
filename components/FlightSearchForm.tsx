@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
+type TripType = "round" | "oneway" | "multi";
+type Segment = { origin: string; destination: string; date: string };
+
 const airports: Airport[] = [
   {city:"Addis Ababa",cityAr:"أديس أبابا",airport:"Bole International Airport",airportAr:"مطار بولي الدولي",code:"ADD",country:"Ethiopia",countryAr:"إثيوبيا"},
   {city:"Khartoum",cityAr:"الخرطوم",airport:"Khartoum International Airport",airportAr:"مطار الخرطوم الدولي",code:"KRT",country:"Sudan",countryAr:"السودان"},
@@ -31,15 +34,15 @@ const airports: Airport[] = [
 
 export default function FlightSearchForm({ locale }: { locale: string }) {
   const ar = locale === "ar";
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  const [tripType, setTripType] = useState<TripType>("round");
+  const [origin, setOrigin] = useState(""), [destination, setDestination] = useState("");
   const [active, setActive] = useState<"origin" | "destination" | null>(null);
-  const [tripType, setTripType] = useState("round");
-  const [passengers, setPassengers] = useState("1");
+  const [depart, setDepart] = useState(""), [returnDate, setReturnDate] = useState("");
+  const [adults, setAdults] = useState(1), [children, setChildren] = useState(0), [infants, setInfants] = useState(0);
   const [cabin, setCabin] = useState("economy");
-  const [depart, setDepart] = useState("");
-  const [returnDate, setReturnDate] = useState("");
+  const [segments, setSegments] = useState<Segment[]>([{origin:"",destination:"",date:""}]);
   const today = new Date().toISOString().slice(0,10);
+  const totalPassengers = adults + children + infants;
   const matches = (query: string) => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return airports.slice(0,7);
@@ -49,36 +52,66 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const destinationMatches = useMemo(() => matches(destination), [destination]);
   const choose = (which: "origin" | "destination", a: Airport) => {
     const value = ar ? `${a.cityAr} · ${a.airportAr} (${a.code})` : `${a.city} · ${a.airport} (${a.code})`;
-    (which === "origin" ? setOrigin : setDestination)(value);
-    setActive(null);
+    (which === "origin" ? setOrigin : setDestination)(value); setActive(null);
   };
   const field = (which: "origin" | "destination", value: string, setValue: (v:string)=>void, title: string, results: Airport[]) => (
-    <div className="relative">
-      <label className="mb-2 block text-xs font-bold text-[#58625c]">{title}</label>
-      <input name={which} required autoComplete="off" value={value} onFocus={() => setActive(which)} onChange={e => {setValue(e.target.value);setActive(which);}} placeholder={ar ? "اكتب المدينة أو اسم المطار أو الرمز" : "City, airport name or IATA code"} className="w-full min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal outline-none focus:border-[#b99a55]" />
+    <div className="relative min-w-0">
+      <label htmlFor={which} className="mb-2 block text-xs font-bold text-[#58625c]">{title}</label>
+      <input id={which} name={which} required autoComplete="off" value={value} onFocus={() => setActive(which)} onChange={e => {setValue(e.target.value);setActive(which);}} placeholder={ar ? "اكتب المدينة أو المطار أو الرمز" : "City, airport or IATA code"} className="w-full min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal outline-none focus:border-[#b99a55]" />
       {active === which && <div className="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border border-[#e5e0d6] bg-white p-2 shadow-xl">
         {results.length ? results.map(a => <button type="button" key={a.code} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(which,a)} className="flex w-full items-center gap-3 rounded-xl p-3 text-start hover:bg-[#f7f5ef]">
           <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg bg-[#26372f] text-xs font-extrabold text-[#e4c77f]">{a.code}</span>
           <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#202725]">{ar ? a.cityAr : a.city}</span><span className="block truncate text-xs text-[#737b75]">{ar ? a.airportAr : a.airport} · {ar ? a.countryAr : a.country}</span></span>
-        </button>) : <p className="p-3 text-sm text-[#737b75]">{ar ? "لا توجد نتيجة في القائمة الحالية. جرّب اسم مدينة أو رمز مطار آخر." : "No match in the current airport list. Try another city or airport code."}</p>}
+        </button>) : <p className="p-3 text-sm text-[#737b75]">{ar ? "اكتب اسم المدينة أو رمز المطار ثم اضغط بحث." : "Enter a city or airport code, then search."}</p>}
       </div>}
     </div>
   );
-  return <div className="grid gap-4 rounded-3xl bg-[#f7f8f6] p-5 sm:p-7">
-    <div className="flex flex-wrap items-center gap-3">
-      <label className="flex items-center gap-2 text-sm font-semibold text-[#354139]"><input type="radio" name="tripTypeChoice" checked={tripType==="round"} onChange={()=>setTripType("round")} />{ar?"ذهاب وعودة":"Round trip"}</label>
-      <label className="flex items-center gap-2 text-sm font-semibold text-[#354139]"><input type="radio" name="tripTypeChoice" checked={tripType==="oneway"} onChange={()=>setTripType("oneway")} />{ar?"ذهاب فقط":"One way"}</label>
+  const counter = (label: string, note: string, value: number, set: (n:number)=>void, min:number, max:number) => (
+    <div className="flex items-center justify-between gap-4 py-3">
+      <div><p className="text-sm font-bold text-[#27342d]">{label}</p><p className="mt-1 text-xs text-[#7b827d]">{note}</p></div>
+      <div className="flex items-center gap-3"><button type="button" aria-label={ar?"تقليل":"Decrease"} disabled={value<=min} onClick={()=>set(Math.max(min,value-1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">−</button><span className="w-4 text-center text-sm font-bold tabular-nums">{value}</span><button type="button" aria-label={ar?"زيادة":"Increase"} disabled={value>=max} onClick={()=>set(Math.min(max,value+1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">+</button></div>
     </div>
-    <form action={`/${locale}/requests/new`} method="get" className="grid gap-4 sm:grid-cols-2">
+  );
+  return <section className="overflow-visible rounded-[28px] border border-[#e7e1d6] bg-white shadow-[0_20px_60px_-38px_rgba(32,39,37,.35)]">
+    <div className="border-b border-[#ece8df] px-5 pt-5 sm:px-7">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label={ar?"نوع الرحلة":"Trip type"}>
+        {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-t-xl border-b-[3px] px-4 py-3 text-sm font-bold transition ${tripType===value?"border-[#b18d45] text-[#27342d]":"border-transparent text-[#778078] hover:text-[#27342d]"}`}>{label}</button>)}
+      </div>
+    </div>
+    <form action={`/${locale}/requests/new`} method="get" className="grid gap-5 p-5 sm:p-7">
       <input type="hidden" name="service" value="travel"/><input type="hidden" name="tripType" value={tripType}/>
-      {field("origin",origin,setOrigin,ar?"مدينة المغادرة أو المطار":"Departure city or airport",originMatches)}
-      {field("destination",destination,setDestination,ar?"مدينة الوصول أو المطار":"Arrival city or airport",destinationMatches)}
-      <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ المغادرة":"DEPARTURE"}<span className="relative flex min-h-[58px] w-full items-center justify-between rounded-xl border border-[#e2e4de] bg-white px-3.5"><span dir={ar?"rtl":"ltr"} style={{ direction: ar ? "rtl" : "ltr", unicodeBidi: "isolate", writingMode: "horizontal-tb" }} className="text-sm font-normal text-[#58625c]">{depart ? (ar ? depart.split("-").reverse().join(" / ") : depart) : (ar ? "يوم / شهر / سنة" : "DD / MM / YYYY")}</span><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#202725]" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input name="depart" required type="date" dir="ltr" lang="en" min={today} value={depart} onChange={e=>setDepart(e.target.value)} aria-label={ar?"تاريخ المغادرة":"Departure date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>
-      {tripType==="round" && <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ العودة":"RETURN"}<span className="relative flex min-h-[58px] w-full items-center justify-between rounded-xl border border-[#e2e4de] bg-white px-3.5"><span dir={ar?"rtl":"ltr"} style={{ direction: ar ? "rtl" : "ltr", unicodeBidi: "isolate", writingMode: "horizontal-tb" }} className="text-sm font-normal text-[#58625c]">{returnDate ? (ar ? returnDate.split("-").reverse().join(" / ") : returnDate) : (ar ? "يوم / شهر / سنة" : "DD / MM / YYYY")}</span><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#202725]" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input name="return" required type="date" dir="ltr" lang="en" min={depart || today} value={returnDate} onChange={e=>setReturnDate(e.target.value)} aria-label={ar?"تاريخ العودة":"Return date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>}
-      <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"عدد المسافرين":"PASSENGERS"}<select name="passengers" value={passengers} onChange={e=>setPassengers(e.target.value)} className="rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm">{[1,2,3,4,5,6,7,8,9].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-      <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
-      <button className="rounded-full bg-[#c6a45b] px-5 py-3.5 font-bold text-[#202725] sm:col-span-2">{ar?"ابحث عن الرحلات":"Search flights"} <span aria-hidden="true">↗</span></button>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {field("origin",origin,setOrigin,ar?"مدينة المغادرة":"From",originMatches)}
+        {field("destination",destination,setDestination,ar?"مدينة الوصول":"To",destinationMatches)}
+      </div>
+      {tripType !== "multi" ? <div className={`grid gap-4 ${tripType==="round"?"sm:grid-cols-2":"sm:grid-cols-1"}`}>
+        <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ المغادرة":"DEPARTURE"}<span className="relative flex min-h-[58px] w-full items-center justify-between rounded-xl border border-[#e2e4de] bg-white px-3.5"><span dir={ar?"rtl":"ltr"} style={{ direction: ar ? "rtl" : "ltr", unicodeBidi: "isolate", writingMode: "horizontal-tb" }} className="text-sm font-normal text-[#58625c]">{depart ? (ar ? depart.split("-").reverse().join(" / ") : depart) : (ar ? "يوم / شهر / سنة" : "DD / MM / YYYY")}</span><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#202725]" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input name="depart" required type="date" dir="ltr" lang="en" min={today} value={depart} onChange={e=>setDepart(e.target.value)} aria-label={ar?"تاريخ المغادرة":"Departure date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>
+        {tripType==="round" && <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ العودة":"RETURN"}<span className="relative flex min-h-[58px] w-full items-center justify-between rounded-xl border border-[#e2e4de] bg-white px-3.5"><span dir={ar?"rtl":"ltr"} style={{ direction: ar ? "rtl" : "ltr", unicodeBidi: "isolate", writingMode: "horizontal-tb" }} className="text-sm font-normal text-[#58625c]">{returnDate ? (ar ? returnDate.split("-").reverse().join(" / ") : returnDate) : (ar ? "يوم / شهر / سنة" : "DD / MM / YYYY")}</span><svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#202725]" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input name="return" required type="date" dir="ltr" lang="en" min={depart || today} value={returnDate} onChange={e=>setReturnDate(e.target.value)} aria-label={ar?"تاريخ العودة":"Return date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>}
+      </div> : <div className="grid gap-3">
+        {segments.map((segment,i)=><div key={i} className="grid gap-3 rounded-2xl border border-[#e8e4dc] bg-[#fbfaf7] p-4 sm:grid-cols-[1fr_1fr_180px]">
+          <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?`المغادرة — الرحلة ${i+1}`:`FROM — FLIGHT ${i+1}`}<input required name={`origin_${i+2}`} value={segment.origin} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,origin:e.target.value}:s))} placeholder={ar?"مدينة المغادرة":"Departure city"} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
+          <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"مدينة الوصول":"TO"}<input required name={`destination_${i+2}`} value={segment.destination} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,destination:e.target.value}:s))} placeholder={ar?"مدينة الوصول":"Arrival city"} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
+          <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ الرحلة":"DATE"}<input required type="date" min={today} name={`depart_${i+2}`} value={segment.date} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,date:e.target.value}:s))} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
+        </div>)}
+        <button type="button" disabled={segments.length>=5} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-full border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#4d5a50] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
+      </div>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-[#e2e4de] bg-white p-4">
+          <p className="mb-1 text-xs font-bold text-[#58625c]">{ar?"المسافرون":"TRAVELLERS"}</p>
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-bold text-[#27342d]"><span>{totalPassengers} {ar?"مسافر":"traveller(s)"}</span><span className="text-[#9a7a3d]">⌄</span></summary>
+            <div className="divide-y divide-[#eeeae2] border-t border-[#eeeae2] pt-1">
+              {counter(ar?"بالغون":"Adults",ar?"12 سنة فأكثر":"12 years and above",adults,setAdults,1,9)}
+              {counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,setChildren,0,8)}
+              {counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,setInfants,0,adults)}
+            </div>
+          </details>
+          <input type="hidden" name="passengers" value={totalPassengers}/><input type="hidden" name="adults" value={adults}/><input type="hidden" name="children" value={children}/><input type="hidden" name="infants" value={infants}/>
+        </div>
+        <label className="grid content-start gap-2 rounded-2xl border border-[#e2e4de] bg-white p-4 text-xs font-bold text-[#58625c]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal text-[#27342d]"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
+      </div>
+      <button disabled={!origin.trim()||!destination.trim()||!depart&&tripType!=="multi"||tripType==="round"&&!returnDate||totalPassengers>9} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#26372f] px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3d5147] disabled:cursor-not-allowed disabled:opacity-50">{ar?"متابعة وإرسال طلب الحجز":"Continue to booking request"} <span aria-hidden="true">↗</span></button>
+      <div className="rounded-xl bg-[#f7f5ef] px-4 py-3 text-xs leading-6 text-[#747c75]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>
     </form>
-    <p className="text-xs leading-6 text-[#7a817c]">{ar?"اختر المدينة أو المطار من الاقتراحات التي تظهر أثناء الكتابة. قائمة المطارات الحالية أولية، ونتائج الرحلات الحية والحجز الإلكتروني غير متصلين بعد.":"Choose a city or airport from the suggestions. This starter airport directory is not exhaustive; live flight results and online booking are not connected yet."}</p>
-  </div>;
+  </section>;
 }
