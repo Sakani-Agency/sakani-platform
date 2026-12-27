@@ -55,7 +55,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       setSearchError(ar ? "أدخل عمر كل طفل وكل رضيع قبل البحث." : "Enter the age of every child and infant before searching.");
       return;
     }
-    const code = (value: string) => value.match(/\\(([A-Z]{3})\\)\\s*$/)?.[1] ?? value.trim().toUpperCase();
+    const code = (value: string) => value.match(/\(([A-Z]{3})\)\s*$/)?.[1] ?? value.trim().toUpperCase();
     const slices = tripType === "multi"
       ? [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...segments.map(s => ({ origin: code(s.origin), destination: code(s.destination), departure_date: s.date }))]
       : [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...(tripType === "round" ? [{ origin: code(destination), destination: code(origin), departure_date: returnDate }] : [])];
