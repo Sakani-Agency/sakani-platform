@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { addTeamMember, updateRequestStatus, updateTeamMember, createStaffTask, updateStaffTask, createMarketingCampaign, createMarketingLead, updateMarketingLead, updateMarketingCampaign } from "./actions";
+import { addTeamMember, updateRequestStatus, updateTeamMember, createStaffTask, updateStaffTask, createMarketingCampaign, createMarketingLead, updateMarketingLead, updateMarketingCampaign, saveFlightPricing } from "./actions";
 
 const roles = ["owner", "admin", "booking_employee", "customer_service", "marketing_employee", "services_employee"] as const;
 const statusValues = ["pending", "reviewing", "confirmed", "rejected", "cancelled"] as const;
@@ -29,7 +29,7 @@ const navItems = [
   ["overview", "نظرة عامة", "◫"], ["tasks", "المهام وتوزيع العمل", "▣"], ["requests", "الطلبات والحجوزات", "▤"],
   ["marketing", "مركز التسويق", "◉"], ["services", "الخدمات", "◇"], ["team", "الموظفون والصلاحيات", "♙"],
   ["reports", "التقارير المالية", "▥"], ["communications", "الإعلانات والتنبيهات", "◉"],
-  ["activity", "سجل العمليات", "◷"]
+  ["activity", "سجل العمليات", "◷"], ["flight-pricing", "تسعير الطيران", "✈"]
 ] as const;
 
 function Metric({ label, value, note, icon, tone = "olive" }: {
@@ -55,7 +55,7 @@ export default async function AdminPage({ params, searchParams }: {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const query = await searchParams;
-  const sectionIds = ["overview", "tasks", "requests", "marketing", "services", "team", "reports", "communications", "activity"] as const;
+  const sectionIds = ["overview", "tasks", "requests", "marketing", "services", "team", "reports", "communications", "activity", "flight-pricing"] as const;
   const requestedSection = sectionIds.includes(query.section as (typeof sectionIds)[number]) ? query.section! : "overview";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -72,12 +72,12 @@ export default async function AdminPage({ params, searchParams }: {
 
   const canManageTeam = ["owner", "admin"].includes(membership.role);
   const canUseMarketing = canManageTeam || membership.role === "marketing_employee";
-  const activeSection = (["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
-  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
+  const activeSection = (["team", "reports", "communications", "activity", "flight-pricing"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
+  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات", "flight-pricing": "تسعير تذاكر الطيران" };
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
 
-  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult, tasksResult, campaignsResult, leadsResult] = await Promise.all([
+  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult, tasksResult, campaignsResult, leadsResult, flightPricingResult] = await Promise.all([
     supabase.from("booking_requests").select("id", { count: "exact", head: true }),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "reviewing"),
@@ -92,7 +92,8 @@ export default async function AdminPage({ params, searchParams }: {
       : Promise.resolve({ data: null, error: null }),
     supabase.from("staff_tasks").select("id,title,description,service_key,priority,status,assigned_to,due_at,employee_note,created_at").order("created_at", { ascending: false }).limit(100),
     canUseMarketing ? supabase.from("marketing_campaigns").select("id,name,platform,objective,status,budget,assigned_to,starts_at,ends_at,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null }),
-    canUseMarketing ? supabase.from("marketing_leads").select("id,full_name,phone,source,status,notes,assigned_to,campaign_id,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null })
+    canUseMarketing ? supabase.from("marketing_leads").select("id,full_name,phone,source,status,notes,assigned_to,campaign_id,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null }),
+    canManageTeam ? supabase.from("flight_pricing_settings").select("mode,value,currency").eq("organization_id", organization.id).maybeSingle() : Promise.resolve({ data: null, error: null })
   ]);
 
   const total = allCount.count ?? 0;
@@ -219,6 +220,25 @@ export default async function AdminPage({ params, searchParams }: {
           {canManageTeam && activeSection === "reports" && <section id="reports" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FINANCE & PERFORMANCE</p><h2 className="mt-1 text-xl font-bold">التقارير المالية والأداء</h2></div>
             <div className="grid gap-3 md:grid-cols-2"><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">▥</span><div><h3 className="font-bold">الإيرادات والمصروفات والأرباح</h3><p className="mt-1 text-xs text-[#8b928c]">لوحة مالية خاصة بالإدارة</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">غير مفعّلة بعد: لا توجد حالياً جداول مالية موثقة أو مدفوعات مرتبطة بالطلبات. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</p></article><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1f6] text-xl text-[#42627a]">◷</span><div><h3 className="font-bold">أداء الموظفين</h3><p className="mt-1 text-xs text-[#8b928c]">الإنتاجية والجودة والسرعة والالتزام</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">يحتاج إلى سجل مهام وتحديثات وحضور وتقييمات قبل احتساب نتائج عادلة.</p></article></div>
+          </section>}
+
+
+          {canManageTeam && activeSection === "flight-pricing" && <section id="flight-pricing" className="scroll-mt-24">
+            <div className="mb-5"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FLIGHT REVENUE SETTINGS</p><h2 className="mt-1 text-2xl font-bold">تسعير تذاكر الطيران</h2><p className="mt-1 text-sm text-[#778079]">تحدد الإدارة طريقة احتساب هامش سكني. لا تظهر هذه الإعدادات للعميل.</p></div>
+            <form action={saveFlightPricing} className="max-w-2xl space-y-4 rounded-2xl border border-[#e8e3d9] bg-white p-5 sm:p-7">
+              <input type="hidden" name="locale" value={locale}/>
+              <label className="block text-sm font-semibold">طريقة احتساب هامش الربح</label>
+              <select name="mode" defaultValue={flightPricingResult.data?.mode ?? "fixed"} className="w-full rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm">
+                <option value="fixed">مبلغ ثابت لكل تذكرة</option><option value="percent">نسبة مئوية من سعر المورد</option>
+              </select>
+              <label className="block text-sm font-semibold">قيمة الهامش</label>
+              <input name="value" type="number" min="0" max="100000" step="0.01" required defaultValue={flightPricingResult.data?.value ?? 20} className="w-full rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/>
+              <label className="block text-sm font-semibold">عملة الهامش الثابت</label>
+              <select name="currency" defaultValue={flightPricingResult.data?.currency ?? "USD"} className="w-full rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="USD">دولار أمريكي (USD)</option><option value="ETB">بير إثيوبي (ETB)</option></select>
+              <p className="rounded-xl bg-[#faf8f3] p-3 text-xs leading-6 text-[#737c75]">في وضع النسبة، تحسب النسبة على سعر المورد. في الوضع الثابت، يضاف المبلغ المحدد لكل مسافر/تذكرة حسب سياسة الحجز. احرص على استخدام عملة متوافقة مع عملة عرض Duffel.</p>
+              {flightPricingResult.error && <p className="text-sm text-rose-700">تعذر تحميل الإعداد الحالي. تأكد من تطبيق تحديث قاعدة البيانات.</p>}
+              <button className="rounded-xl bg-[#29372f] px-6 py-3 text-sm font-semibold text-white hover:bg-[#3d5147]">حفظ إعدادات التسعير</button>
+            </form>
           </section>}
 
           {canManageTeam && activeSection === "communications" && <section id="communications" className="scroll-mt-24">
