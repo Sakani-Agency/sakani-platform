@@ -50,7 +50,7 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; section?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; flight_pricing_saved?: string; section?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -126,7 +126,7 @@ export default async function AdminPage({ params, searchParams }: {
         </div>
         <div className="hidden px-6 pb-5 lg:block"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-[#bdc8bf]">مساحة العمل</p><p className="mt-1 font-semibold">إدارة الوكالة</p><p className="mt-2 text-[11px] text-[#c6a45b]">{roleLabels[membership.role] ?? membership.role}</p></div></div>
         <nav aria-label="أقسام لوحة الإدارة" className="flex gap-2 overflow-x-auto px-4 pb-4 lg:block lg:space-y-1 lg:px-3">
-          {navItems.filter(([id]) => (canManageTeam || !["team", "reports", "communications", "activity"].includes(id)) && (canUseMarketing || id !== "marketing")).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
+          {navItems.filter(([id]) => (canManageTeam || !["team", "reports", "communications", "activity", "flight-pricing"].includes(id)) && (canUseMarketing || id !== "marketing")).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
         </nav>
         <div className="hidden border-t border-white/10 px-6 py-5 text-xs text-[#aebbb1] lg:block"><p>الحساب الحالي</p><p className="mt-2 break-all text-white">{user.email ?? "مستخدم مسجل"}</p><Link href={`/${locale}`} className="mt-5 inline-flex text-[#dfc47f] hover:underline">العودة إلى الموقع ←</Link></div>
       </aside>
@@ -138,8 +138,8 @@ export default async function AdminPage({ params, searchParams }: {
         </header>
 
         <div className="mx-auto max-w-[1500px] space-y-9 px-4 py-6 sm:px-8 sm:py-8">
-          {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.campaign_updated || query.lead_created || query.lead_updated || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
+          {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.campaign_updated || query.lead_created || query.lead_updated || query.flight_pricing_saved || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.flight_pricing_saved ? "تم حفظ إعدادات تسعير الطيران." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
           {activeSection === "overview" && <section id="overview" className="scroll-mt-24">
