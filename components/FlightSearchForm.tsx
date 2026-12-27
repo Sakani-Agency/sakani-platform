@@ -106,7 +106,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
     const slices = tripType === "multi"
       ? [{ origin: originCode, destination: destinationCode, departure_date: depart }, ...segments.map(s => ({ origin: code(s.origin), destination: code(s.destination), departure_date: s.date }))]
       : [{ origin: originCode, destination: destinationCode, departure_date: depart }, ...(tripType === "round" ? [{ origin: destinationCode, destination: originCode, departure_date: returnDate }] : [])];
-    if (slices.some((slice, i) => !slice.origin || !slice.destination || slice.origin === slice.destination || !/^\\d{4}-\\d{2}-\\d{2}$/.test(slice.departure_date) || slice.departure_date < today || (i > 0 && slice.departure_date < slices[i - 1].departure_date))) {
+    if (slices.some((slice, i) => !slice.origin || !slice.destination || slice.origin === slice.destination || !/^\d{4}-\d{2}-\d{2}$/.test(slice.departure_date) || slice.departure_date < today || (i > 0 && slice.departure_date < slices[i - 1].departure_date))) {
       setSearchError(ar ? "راجع رموز المطارات وتواريخ جميع الرحلات؛ يجب أن تكون الرموز صحيحة والتواريخ متتابعة." : "Check every airport code and travel date; airport codes must be valid and dates must be chronological.");
       return;
     }
