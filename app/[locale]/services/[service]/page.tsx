@@ -114,7 +114,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
           <p className="inline-flex rounded-full border border-[#e4c77f]/50 bg-[#202925]/45 px-4 py-2 text-xs font-bold text-[#f0d99c] backdrop-blur-sm">{t.eyebrow}</p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight drop-shadow sm:text-6xl">{t.name}</h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-white/90 drop-shadow sm:text-lg">{t.intro}</p>
-          <Link href={`/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{ui.request}</Link>
+          <Link href={key === "travel" ? "#flight-search" : `/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{key === "travel" ? (locale === "ar" ? "ابحث عن رحلة" : locale === "en" ? "Search flights" : "በረራ ፈልግ") : ui.request}</Link>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
@@ -158,7 +158,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               {[[locale === "ar" ? "سعر واضح" : "Clear rate",locale === "ar" ? "نوضح سعر التحويل قبل موافقتك." : "Know the rate before approval."],[locale === "ar" ? "رسوم معلنة" : "Transparent fees",locale === "ar" ? "نعرض الرسوم ضمن تفاصيل العرض." : "Fees are included in your quote."],[locale === "ar" ? "استلام منسق" : "Coordinated payout",locale === "ar" ? "نتفق على طريقة ومكان الاستلام." : "Agree on collection method and place."]].map((x,i)=><div key={x[0]} className="rounded-2xl bg-[#f7f5ef] p-4"><span className="text-xs font-extrabold text-[#a47f37]">0{i+1}</span><h4 className="mt-2 font-bold text-[#27342d]">{x[0]}</h4><p className="mt-1 text-xs leading-6 text-[#6c756e]">{x[1]}</p></div>)}
             </div>
           </div>}
-          {key === "travel" && <div className="p-6 sm:p-8"><FlightSearchForm locale={locale} /></div>}
+          {key === "travel" && <div id="flight-search" className="scroll-mt-6 p-5 sm:p-8"><FlightSearchForm locale={locale} /></div>}
           {key === "shipping" && <div className="overflow-hidden bg-[#f3f5f2]">
             <div className="relative overflow-hidden bg-[#172820] p-6 text-white sm:p-9">
               <div aria-hidden="true" className="absolute -left-16 -top-20 h-80 w-80 rounded-full border border-[#d6c18d]/20"/>
