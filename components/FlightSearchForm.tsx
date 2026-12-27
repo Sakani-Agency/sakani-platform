@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";\nimport { useEffect, useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
@@ -181,6 +181,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-[#202725]">{offer.owner.name}</p><p className="mt-1 text-xs text-[#68798b]">{offer.slices.map((s,i)=>s.segments.map(seg=>seg.origin.iata_code+" → "+seg.destination.iata_code).join(" · ")).join(" / ")}</p></div><div className="text-end"><p className="text-lg font-extrabold tabular-nums text-[#1766ad]">{Number(offer.total_amount).toLocaleString(ar ? "ar-EG" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {offer.total_currency}</p><p className="mt-1 text-xs font-bold text-[#9a7839]">{ar ? "السعر النهائي المبدئي من سكني" : "Preliminary final Sakani price"}</p></div></div>
           {offer.slices.map((slice,i)=><div key={i} className="mt-3 border-t border-[#edf0f4] pt-3 text-xs text-[#52677d]">{slice.segments.map((seg,j)=><p key={j} className="py-1">{seg.operating_carrier?.name || offer.owner.name} · {seg.marketing_carrier_flight_number || ""} · {new Date(seg.departing_at).toLocaleString()} → {new Date(seg.arriving_at).toLocaleString()}</p>)}</div>)}
           <p className="mt-2 text-[11px] text-[#8a918c]">{ar ? "السعر والتوفر قابلان للتغيير قبل التأكيد النهائي." : "Fare and availability may change before final confirmation."}</p>
+          <Link href={`/${locale}/requests/new?service=travel&flightOffer=${encodeURIComponent(offer.id)}&flightPrice=${encodeURIComponent(offer.total_amount + " " + offer.total_currency)}&airline=${encodeURIComponent(offer.owner.name)}&flightRoute=${encodeURIComponent(offer.slices.map(slice => slice.segments.map(segment => (segment.origin.iata_code || "") + " → " + (segment.destination.iata_code || "")).join(" · ")).join(" / "))}&passengers=${totalPassengers}&cabin=${encodeURIComponent(cabin)}`} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#202725] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#39413d]">{ar ? "طلب حجز هذه الرحلة" : "Request this flight"}</Link>
         </article>)}
       </section>}
       <div className="rounded-xl bg-[#f2f7fc] px-4 py-3 text-xs leading-6 text-[#52677d]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>
