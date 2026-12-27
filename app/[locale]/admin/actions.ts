@@ -273,3 +273,22 @@ export async function updateMarketingCampaign(formData: FormData) {
   const { error } = await supabase.from("marketing_campaigns").update({ status }).eq("id", campaignId).eq(manager ? "id" : "assigned_to", manager ? campaignId : user.id);
   redirect(`/${locale}/admin?section=marketing&campaign_updated=${error ? "0" : "1"}`);
 }
+
+
+export async function saveFlightPricing(formData: FormData) {
+  const rawLocale = String(formData.get("locale") ?? "ar");
+  const locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const mode = String(formData.get("mode") ?? "");
+  const value = Number(formData.get("value"));
+  const currency = String(formData.get("currency") ?? "USD");
+  if (!["fixed", "percent"].includes(mode) || !Number.isFinite(value) || value < 0 || value > 100000 ||
+      !["USD", "ETB"].includes(currency) || (mode === "percent" && value > 100)) {
+    redirect(`/${locale}/admin?section=flight-pricing&error=flight_pricing_input`);
+  }
+  const { supabase, organization, membership, user } = await getStaffContext(locale);
+  if (!["owner", "admin"].includes(membership.role)) redirect(`/${locale}`);
+  const { error } = await supabase.from("flight_pricing_settings").upsert({
+    organization_id: organization.id, mode, value, currency, updated_by: user.id, updated_at: new Date().toISOString()
+  }, { onConflict: "organization_id" });
+  redirect(error ? `/${locale}/admin?section=flight-pricing&error=flight_pricing_save` : `/${locale}/admin?section=flight-pricing&flight_pricing_saved=1`);
+}

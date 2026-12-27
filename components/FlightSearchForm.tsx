@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
 type Segment = { origin: string; destination: string; date: string };
-type FlightOffer = { id: string; owner: { name: string }; slices: { segments: { departing_at: string; arriving_at: string; operating_carrier: { name?: string }; marketing_carrier_flight_number?: string; origin: { iata_code?: string }; destination: { iata_code?: string } }[] }[] };
+type FlightOffer = { id: string; total_amount: string; total_currency: string; owner: { name: string }; slices: { segments: { departing_at: string; arriving_at: string; operating_carrier: { name?: string }; marketing_carrier_flight_number?: string; origin: { iata_code?: string }; destination: { iata_code?: string } }[] }[] };
 
 const airports: Airport[] = [
   {city:"Addis Ababa",cityAr:"أديس أبابا",airport:"Bole International Airport",airportAr:"مطار بولي الدولي",code:"ADD",country:"Ethiopia",countryAr:"إثيوبيا"},
@@ -156,7 +156,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       {offers.length > 0 && <section className="grid gap-3" aria-live="polite">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-extrabold text-[#202725]">{ar ? "الرحلات المتاحة" : "Available flights"} ({offers.length})</h3>{testMode && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">{ar ? "نتائج اختبار Duffel" : "Duffel test results"}</span>}</div>
         {offers.map(offer=><article key={offer.id} className="rounded-2xl border border-[#d9e2ee] bg-white p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-[#202725]">{offer.owner.name}</p><p className="mt-1 text-xs text-[#68798b]">{offer.slices.map((s,i)=>s.segments.map(seg=>seg.origin.iata_code+" → "+seg.destination.iata_code).join(" · ")).join(" / ")}</p></div><p className="text-xs font-bold text-[#9a7839]">{ar ? "السعر النهائي يؤكده فريق سكني" : "Sakani will confirm the final price"}</p></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-[#202725]">{offer.owner.name}</p><p className="mt-1 text-xs text-[#68798b]">{offer.slices.map((s,i)=>s.segments.map(seg=>seg.origin.iata_code+" → "+seg.destination.iata_code).join(" · ")).join(" / ")}</p></div><div className="text-end"><p className="text-lg font-extrabold tabular-nums text-[#1766ad]">{Number(offer.total_amount).toLocaleString(ar ? "ar-EG" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {offer.total_currency}</p><p className="mt-1 text-xs font-bold text-[#9a7839]">{ar ? "السعر النهائي المبدئي من سكني" : "Preliminary final Sakani price"}</p></div></div>
           {offer.slices.map((slice,i)=><div key={i} className="mt-3 border-t border-[#edf0f4] pt-3 text-xs text-[#52677d]">{slice.segments.map((seg,j)=><p key={j} className="py-1">{seg.operating_carrier?.name || offer.owner.name} · {seg.marketing_carrier_flight_number || ""} · {new Date(seg.departing_at).toLocaleString()} → {new Date(seg.arriving_at).toLocaleString()}</p>)}</div>)}
           <p className="mt-2 text-[11px] text-[#8a918c]">{ar ? "السعر والتوفر قابلان للتغيير قبل التأكيد النهائي." : "Fare and availability may change before final confirmation."}</p>
         </article>)}

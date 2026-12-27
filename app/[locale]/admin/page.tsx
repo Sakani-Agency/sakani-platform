@@ -2,7 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
-import { addTeamMember, updateRequestStatus, updateTeamMember, createStaffTask, updateStaffTask, createMarketingCampaign, createMarketingLead, updateMarketingLead, updateMarketingCampaign } from "./actions";
+import { addTeamMember, updateRequestStatus, updateTeamMember, createStaffTask, updateStaffTask, createMarketingCampaign, createMarketingLead, updateMarketingLead, updateMarketingCampaign, saveFlightPricing } from "./actions";
 
 const roles = ["owner", "admin", "booking_employee", "customer_service", "marketing_employee", "services_employee"] as const;
 const statusValues = ["pending", "reviewing", "confirmed", "rejected", "cancelled"] as const;
@@ -29,7 +29,7 @@ const navItems = [
   ["overview", "نظرة عامة", "◫"], ["tasks", "المهام وتوزيع العمل", "▣"], ["requests", "الطلبات والحجوزات", "▤"],
   ["marketing", "مركز التسويق", "◉"], ["services", "الخدمات", "◇"], ["team", "الموظفون والصلاحيات", "♙"],
   ["reports", "التقارير المالية", "▥"], ["communications", "الإعلانات والتنبيهات", "◉"],
-  ["activity", "سجل العمليات", "◷"]
+  ["activity", "سجل العمليات", "◷"], ["flight-pricing", "تسعير الطيران", "✈"]
 ] as const;
 
 function Metric({ label, value, note, icon, tone = "olive" }: {
@@ -50,12 +50,12 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; section?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; flight_pricing_saved?: string; section?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const query = await searchParams;
-  const sectionIds = ["overview", "tasks", "requests", "marketing", "services", "team", "reports", "communications", "activity"] as const;
+  const sectionIds = ["overview", "tasks", "requests", "marketing", "services", "team", "reports", "communications", "activity", "flight-pricing"] as const;
   const requestedSection = sectionIds.includes(query.section as (typeof sectionIds)[number]) ? query.section! : "overview";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -72,12 +72,12 @@ export default async function AdminPage({ params, searchParams }: {
 
   const canManageTeam = ["owner", "admin"].includes(membership.role);
   const canUseMarketing = canManageTeam || membership.role === "marketing_employee";
-  const activeSection = (["team", "reports", "communications", "activity"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
-  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات" };
+  const activeSection = (["team", "reports", "communications", "activity", "flight-pricing"].includes(requestedSection) && !canManageTeam) || (requestedSection === "marketing" && !canUseMarketing) ? "overview" : requestedSection;
+  const sectionTitles: Record<string, string> = { overview: "نظرة عامة", tasks: "المهام وتوزيع العمل", requests: "الطلبات والحجوزات", marketing: "مركز التسويق", services: "إدارة الخدمات", team: "الموظفون والصلاحيات", reports: "التقارير المالية والأداء", communications: "الإعلانات والتنبيهات", activity: "سجل العمليات", "flight-pricing": "تسعير تذاكر الطيران" };
   const canSeeRequests = ["owner", "admin", "booking_employee", "customer_service", "services_employee"].includes(membership.role);
   const canUpdateRequests = ["owner", "admin", "booking_employee", "customer_service"].includes(membership.role);
 
-  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult, tasksResult, campaignsResult, leadsResult] = await Promise.all([
+  const [allCount, pendingCount, reviewingCount, confirmedCount, rejectedCount, recentResult, teamResult, auditResult, tasksResult, campaignsResult, leadsResult, flightPricingResult] = await Promise.all([
     supabase.from("booking_requests").select("id", { count: "exact", head: true }),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("booking_requests").select("id", { count: "exact", head: true }).eq("status", "reviewing"),
@@ -92,7 +92,8 @@ export default async function AdminPage({ params, searchParams }: {
       : Promise.resolve({ data: null, error: null }),
     supabase.from("staff_tasks").select("id,title,description,service_key,priority,status,assigned_to,due_at,employee_note,created_at").order("created_at", { ascending: false }).limit(100),
     canUseMarketing ? supabase.from("marketing_campaigns").select("id,name,platform,objective,status,budget,assigned_to,starts_at,ends_at,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null }),
-    canUseMarketing ? supabase.from("marketing_leads").select("id,full_name,phone,source,status,notes,assigned_to,campaign_id,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null })
+    canUseMarketing ? supabase.from("marketing_leads").select("id,full_name,phone,source,status,notes,assigned_to,campaign_id,created_at").order("created_at", { ascending: false }).limit(100) : Promise.resolve({ data: null, error: null }),
+    canManageTeam ? supabase.from("flight_pricing_settings").select("mode,value,currency").eq("organization_id", organization.id).maybeSingle() : Promise.resolve({ data: null, error: null })
   ]);
 
   const total = allCount.count ?? 0;
@@ -125,7 +126,7 @@ export default async function AdminPage({ params, searchParams }: {
         </div>
         <div className="hidden px-6 pb-5 lg:block"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><p className="text-xs text-[#bdc8bf]">مساحة العمل</p><p className="mt-1 font-semibold">إدارة الوكالة</p><p className="mt-2 text-[11px] text-[#c6a45b]">{roleLabels[membership.role] ?? membership.role}</p></div></div>
         <nav aria-label="أقسام لوحة الإدارة" className="flex gap-2 overflow-x-auto px-4 pb-4 lg:block lg:space-y-1 lg:px-3">
-          {navItems.filter(([id]) => (canManageTeam || !["team", "reports", "communications", "activity"].includes(id)) && (canUseMarketing || id !== "marketing")).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
+          {navItems.filter(([id]) => (canManageTeam || !["team", "reports", "communications", "activity", "flight-pricing"].includes(id)) && (canUseMarketing || id !== "marketing")).map(([id, label, icon]) => <a key={id} href={`?section=${id}`} aria-current={activeSection === id ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 ${activeSection === id ? "bg-white/10 text-[#e8ce8d]" : "text-[#d2d9d3]"}`}><span className="w-5 text-center text-lg">{icon}</span><span>{label}</span></a>)}
         </nav>
         <div className="hidden border-t border-white/10 px-6 py-5 text-xs text-[#aebbb1] lg:block"><p>الحساب الحالي</p><p className="mt-2 break-all text-white">{user.email ?? "مستخدم مسجل"}</p><Link href={`/${locale}`} className="mt-5 inline-flex text-[#dfc47f] hover:underline">العودة إلى الموقع ←</Link></div>
       </aside>
@@ -137,8 +138,8 @@ export default async function AdminPage({ params, searchParams }: {
         </header>
 
         <div className="mx-auto max-w-[1500px] space-y-9 px-4 py-6 sm:px-8 sm:py-8">
-          {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.campaign_updated || query.lead_created || query.lead_updated || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
+          {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.campaign_updated || query.lead_created || query.lead_updated || query.flight_pricing_saved || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.flight_pricing_saved ? "تم حفظ إعدادات تسعير الطيران." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
           {activeSection === "overview" && <section id="overview" className="scroll-mt-24">
@@ -219,6 +220,25 @@ export default async function AdminPage({ params, searchParams }: {
           {canManageTeam && activeSection === "reports" && <section id="reports" className="scroll-mt-24">
             <div className="mb-4"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FINANCE & PERFORMANCE</p><h2 className="mt-1 text-xl font-bold">التقارير المالية والأداء</h2></div>
             <div className="grid gap-3 md:grid-cols-2"><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7f0df] text-xl text-[#9a7839]">▥</span><div><h3 className="font-bold">الإيرادات والمصروفات والأرباح</h3><p className="mt-1 text-xs text-[#8b928c]">لوحة مالية خاصة بالإدارة</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">غير مفعّلة بعد: لا توجد حالياً جداول مالية موثقة أو مدفوعات مرتبطة بالطلبات. لن نعرض أرقاماً تقديرية على أنها أرباح فعلية.</p></article><article className="rounded-2xl border border-[#e8e3d9] bg-white p-5"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1f6] text-xl text-[#42627a]">◷</span><div><h3 className="font-bold">أداء الموظفين</h3><p className="mt-1 text-xs text-[#8b928c]">الإنتاجية والجودة والسرعة والالتزام</p></div></div><p className="mt-4 rounded-xl bg-[#faf8f3] p-3 text-sm leading-6 text-[#737c75]">يحتاج إلى سجل مهام وتحديثات وحضور وتقييمات قبل احتساب نتائج عادلة.</p></article></div>
+          </section>}
+
+
+          {canManageTeam && activeSection === "flight-pricing" && <section id="flight-pricing" className="scroll-mt-24">
+            <div className="mb-5"><p className="text-xs font-bold tracking-widest text-[#a47f37]">FLIGHT REVENUE SETTINGS</p><h2 className="mt-1 text-2xl font-bold">تسعير تذاكر الطيران</h2><p className="mt-1 text-sm text-[#778079]">تحدد الإدارة طريقة احتساب هامش سكني. لا تظهر هذه الإعدادات للعميل.</p></div>
+            <form action={saveFlightPricing} className="max-w-2xl space-y-4 rounded-2xl border border-[#e8e3d9] bg-white p-5 sm:p-7">
+              <input type="hidden" name="locale" value={locale}/>
+              <label className="block text-sm font-semibold">طريقة احتساب هامش الربح</label>
+              <select name="mode" defaultValue={flightPricingResult.data?.mode ?? "fixed"} className="w-full rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm">
+                <option value="fixed">مبلغ ثابت لكل تذكرة</option><option value="percent">نسبة مئوية من سعر المورد</option>
+              </select>
+              <label className="block text-sm font-semibold">قيمة الهامش</label>
+              <input name="value" type="number" min="0" max="100000" step="0.01" required defaultValue={flightPricingResult.data?.value ?? 20} className="w-full rounded-xl border border-[#ddd6ca] px-3 py-3 text-sm"/>
+              <label className="block text-sm font-semibold">عملة الهامش الثابت</label>
+              <select name="currency" defaultValue={flightPricingResult.data?.currency ?? "USD"} className="w-full rounded-xl border border-[#ddd6ca] bg-white px-3 py-3 text-sm"><option value="USD">دولار أمريكي (USD)</option><option value="ETB">بير إثيوبي (ETB)</option></select>
+              <p className="rounded-xl bg-[#faf8f3] p-3 text-xs leading-6 text-[#737c75]">في وضع النسبة، تحسب النسبة على سعر المورد. في الوضع الثابت، يضاف المبلغ المحدد لكل مسافر/تذكرة حسب سياسة الحجز. احرص على استخدام عملة متوافقة مع عملة عرض Duffel.</p>
+              {flightPricingResult.error && <p className="text-sm text-rose-700">تعذر تحميل الإعداد الحالي. تأكد من تطبيق تحديث قاعدة البيانات.</p>}
+              <button className="rounded-xl bg-[#29372f] px-6 py-3 text-sm font-semibold text-white hover:bg-[#3d5147]">حفظ إعدادات التسعير</button>
+            </form>
           </section>}
 
           {canManageTeam && activeSection === "communications" && <section id="communications" className="scroll-mt-24">
