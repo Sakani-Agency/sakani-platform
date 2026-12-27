@@ -219,6 +219,13 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
               <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"التاريخ":"DATE"}<input required type="date" min={today} name={\`depart_\${i+2}\`} value={segment.date} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,date:e.target.value}:s))} className="rounded-lg border border-[#dfe4e3] bg-white p-3 text-sm font-normal"/></label>
             </div>)}
             <button type="button" disabled={segments.length>=4} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-lg border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#26372f] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <details className="group rounded-xl border border-[#dfe4e3] bg-white p-3">
+                <summary className="cursor-pointer list-none text-xs font-bold text-[#59655e]">{ar?"المسافرون":"TRAVELLERS"} · <span className="text-sm text-[#27342d]">{totalPassengers}</span> <span className="float-end">⌄</span></summary>
+                <div className="mt-2 divide-y divide-[#edf0f1]">{counter(ar?"بالغون":"Adults",ar?"12 سنة فأكثر":"12 years and above",adults,setAdults,1,9)}{counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,(n)=>{setChildren(n);setChildAges(old=>Array.from({length:n},(_,i)=>old[i]??0));},0,8)}{counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,(n)=>{setInfants(n);setInfantAges(old=>Array.from({length:n},(_,i)=>old[i]??-1));},0,adults)}</div>
+              </details>
+              <label className="grid gap-2 rounded-xl border border-[#dfe4e3] bg-white p-3 text-xs font-bold text-[#59655e]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="rounded-lg border border-[#dfe4e3] bg-white p-2.5 text-sm font-normal"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
+            </div>
           </div>}
 
           {(children > 0 || infants > 0) && <div className="mt-4 grid gap-3 rounded-xl border border-[#e6dfd1] bg-[#faf9f5] p-4 sm:grid-cols-2">
