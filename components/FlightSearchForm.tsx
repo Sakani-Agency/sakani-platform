@@ -57,10 +57,10 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const field = (which: "origin" | "destination", value: string, setValue: (v:string)=>void, title: string, results: Airport[]) => (
     <div className="relative min-w-0">
       <label htmlFor={which} className="mb-2 block text-xs font-bold text-[#58625c]">{title}</label>
-      <input id={which} name={which} required autoComplete="off" value={value} onFocus={() => setActive(which)} onChange={e => {setValue(e.target.value);setActive(which);}} placeholder={ar ? "اكتب المدينة أو المطار أو الرمز" : "City, airport or IATA code"} className="w-full min-w-0 rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal outline-none focus:border-[#b99a55]" />
+      <input id={which} name={which} required autoComplete="off" value={value} onFocus={() => setActive(which)} onChange={e => {setValue(e.target.value);setActive(which);}} placeholder={ar ? "اكتب المدينة أو المطار أو الرمز" : "City, airport or IATA code"} className="w-full min-w-0 rounded-xl border border-[#cfd9e5] bg-white p-3.5 text-sm font-normal outline-none focus:border-[#2875c7] focus:ring-2 focus:ring-[#2875c7]/10" />
       {active === which && <div className="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border border-[#e5e0d6] bg-white p-2 shadow-xl">
-        {results.length ? results.map(a => <button type="button" key={a.code} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(which,a)} className="flex w-full items-center gap-3 rounded-xl p-3 text-start hover:bg-[#f7f5ef]">
-          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg bg-[#26372f] text-xs font-extrabold text-[#e4c77f]">{a.code}</span>
+        {results.length ? results.map(a => <button type="button" key={a.code} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(which,a)} className="flex w-full items-center gap-3 rounded-lg p-3 text-start hover:bg-[#f1f6fc]">
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg bg-[#eaf3fc] text-xs font-extrabold text-[#1766ad]">{a.code}</span>
           <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#202725]">{ar ? a.cityAr : a.city}</span><span className="block truncate text-xs text-[#737b75]">{ar ? a.airportAr : a.airport} · {ar ? a.countryAr : a.country}</span></span>
         </button>) : <p className="p-3 text-sm text-[#737b75]">{ar ? "اكتب اسم المدينة أو رمز المطار ثم اضغط بحث." : "Enter a city or airport code, then search."}</p>}
       </div>}
@@ -72,10 +72,10 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       <div className="flex items-center gap-3"><button type="button" aria-label={ar?"تقليل":"Decrease"} disabled={value<=min} onClick={()=>set(Math.max(min,value-1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">−</button><span className="w-4 text-center text-sm font-bold tabular-nums">{value}</span><button type="button" aria-label={ar?"زيادة":"Increase"} disabled={value>=max} onClick={()=>set(Math.min(max,value+1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">+</button></div>
     </div>
   );
-  return <section className="overflow-visible rounded-[28px] border border-[#e7e1d6] bg-white shadow-[0_20px_60px_-38px_rgba(32,39,37,.35)]">
-    <div className="border-b border-[#ece8df] px-5 pt-5 sm:px-7">
+  return <section className="overflow-visible rounded-[18px] border border-[#d9e2ee] bg-white shadow-[0_18px_50px_-30px_rgba(18,52,91,.28)]">
+    <div className="border-b border-[#e8edf4] bg-[#f7faff] px-5 pt-4 sm:px-7">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={ar?"نوع الرحلة":"Trip type"}>
-        {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-t-xl border-b-[3px] px-4 py-3 text-sm font-bold transition ${tripType===value?"border-[#b18d45] text-[#27342d]":"border-transparent text-[#778078] hover:text-[#27342d]"}`}>{label}</button>)}
+        {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-lg border-b-[3px] px-4 py-3 text-sm font-bold transition ${tripType===value?"border-[#2875c7] bg-white text-[#145a9e]":"border-transparent text-[#68798b] hover:text-[#145a9e]"}`}>{label}</button>)}
       </div>
     </div>
     <form action={`/${locale}/requests/new`} method="get" className="grid gap-5 p-5 sm:p-7">
@@ -94,10 +94,10 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"مدينة الوصول":"TO"}<input required name={`destination_${i+2}`} value={segment.destination} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,destination:e.target.value}:s))} placeholder={ar?"مدينة الوصول":"Arrival city"} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
           <label className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"تاريخ الرحلة":"DATE"}<input required type="date" min={today} name={`depart_${i+2}`} value={segment.date} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,date:e.target.value}:s))} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3 text-sm"/></label>
         </div>)}
-        <button type="button" disabled={segments.length>=5} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-full border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#4d5a50] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
+        <button type="button" disabled={segments.length>=5} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-full border border-[#b7cce2] px-4 py-2 text-sm font-bold text-[#1766ad] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
       </div>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#e2e4de] bg-white p-4">
+        <div className="rounded-2xl border border-[#d7e0eb] bg-white p-4">
           <p className="mb-1 text-xs font-bold text-[#58625c]">{ar?"المسافرون":"TRAVELLERS"}</p>
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-bold text-[#27342d]"><span>{totalPassengers} {ar?"مسافر":"traveller(s)"}</span><span className="text-[#9a7a3d]">⌄</span></summary>
@@ -111,8 +111,11 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
         </div>
         <label className="grid content-start gap-2 rounded-2xl border border-[#e2e4de] bg-white p-4 text-xs font-bold text-[#58625c]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal text-[#27342d]"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
       </div>
-      <button disabled={!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#26372f] px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3d5147] disabled:cursor-not-allowed disabled:opacity-50">{ar?"متابعة وإرسال طلب الحجز":"Continue to booking request"} <span aria-hidden="true">↗</span></button>
-      <div className="rounded-xl bg-[#f7f5ef] px-4 py-3 text-xs leading-6 text-[#747c75]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>
+      <button disabled={!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#2875c7] px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#1766ad] disabled:cursor-not-allowed disabled:opacity-50">{ar?"متابعة وإرسال طلب الحجز":"Continue to booking request"} <span aria-hidden="true">↗</span></button>
+      <div className="rounded-xl bg-[#f2f7fc] px-4 py-3 text-xs leading-6 text-[#52677d]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>
+      <div className="grid gap-3 border-t border-[#e8edf4] pt-5 sm:grid-cols-3">
+        {[{n:"01",a:"أرسل تفاصيل الرحلة",e:"Send your itinerary",d:"المسار والتواريخ وعدد المسافرين"},{n:"02",a:"نراجع الخيارات",e:"We review options",d:"يتحقق فريق سكني من السعر والتوفر"},{n:"03",a:"أكد وادفع لسكني",e:"Confirm with Sakani",d:"تستلم عرض السعر النهائي قبل التحويل"}].map((s,i)=><div key={s.n} className="flex gap-3 rounded-xl bg-[#f7faff] p-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e4f0fc] text-xs font-extrabold text-[#1766ad]">{s.n}</span><div><p className="text-sm font-bold text-[#25384b]">{ar?s.a:s.e}</p><p className="mt-1 text-xs leading-5 text-[#6d7d8e]">{s.d}</p></div></div>)}
+      </div>
     </form>
   </section>;
 }
