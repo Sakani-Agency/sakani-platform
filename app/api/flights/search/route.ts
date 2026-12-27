@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
           "Duffel-Version": "v2"
         },
         body: JSON.stringify({
-          data: { slices, passengers, cabin_class: cabinClass, max_connections: 2 }
+          data: { slices, passengers, cabin_class: cabinClass }
         }),
         cache: "no-store",
         signal: AbortSignal.timeout(25000)
