@@ -106,8 +106,8 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
     const remote = remotePlaces.filter(a => [a.city,a.airport,a.code,a.country].some(v => v.toLocaleLowerCase().includes(q)));
     return [...new Map([...local, ...remote].map(a => [a.code, a])).values()].slice(0,12);
   };
-  const originMatches = useMemo(() => matches(origin), [origin]);
-  const destinationMatches = useMemo(() => matches(destination), [destination]);
+  const originMatches = useMemo(() => matches(origin), [origin, remotePlaces]);
+  const destinationMatches = useMemo(() => matches(destination), [destination, remotePlaces]);
   const choose = (which: "origin" | "destination", a: Airport) => {
     const value = ar ? `${a.cityAr} · ${a.airportAr} (${a.code})` : `${a.city} · ${a.airport} (${a.code})`;
     (which === "origin" ? setOrigin : setDestination)(value); setActive(null);
