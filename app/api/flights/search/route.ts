@@ -37,14 +37,40 @@ export async function POST(request: NextRequest) {
   }
 
   const input = body as { slices?: unknown; passengers?: unknown; cabin_class?: unknown };
-  const slices = input.slices as SliceInput[] | undefined;
+  const rawSlices = input.slices;
   const passengers = input.passengers as PassengerInput[] | undefined;
   const cabinClass = input.cabin_class;
 
-  if (!Array.isArray(slices) || slices.length < 1 || slices.length > 5 ||
-      !slices.every((slice) => slice && isIata(slice.origin) && isIata(slice.destination) &&
-        slice.origin !== slice.destination && isDate(slice.departure_date))) {
-    return NextResponse.json({ error: "Check the airport codes and travel dates." }, { status: 400 });
+  // Normalize harmless input differences before validation. Airport codes are
+  // case-insensitive, and some clients may include surrounding whitespace.
+  const slices: SliceInput[] = Array.isArray(rawSlices)
+    ? rawSlices.map((slice: any) => ({
+        origin: typeof slice?.origin === "string" ? slice.origin.trim().toUpperCase() : "",
+        destination: typeof slice?.destination === "string" ? slice.destination.trim().toUpperCase() : "",
+        departure_date: typeof slice?.departure_date === "string" ? slice.departure_date.trim() : ""
+      }))
+    : [];
+
+  if (slices.length < 1 || slices.length > 5) {
+    return NextResponse.json({ error: "Add between 1 and 5 flight segments before searching." }, { status: 400 });
+  }
+
+  const invalidSegment = slices.findIndex((slice) =>
+    !isIata(slice.origin) || !isIata(slice.destination) ||
+    slice.origin === slice.destination || !isDate(slice.departure_date)
+  );
+  if (invalidSegment !== -1) {
+    const slice = slices[invalidSegment];
+    const problems = [
+      !isIata(slice.origin) ? "departure airport code" : "",
+      !isIata(slice.destination) ? "arrival airport code" : "",
+      isIata(slice.origin) && isIata(slice.destination) && slice.origin === slice.destination ? "different departure and arrival airports" : "",
+      !isDate(slice.departure_date) ? "date in YYYY-MM-DD format" : ""
+    ].filter(Boolean);
+    return NextResponse.json({
+      error: `Flight segment ${invalidSegment + 1}: check ${problems.join(", ")}.`,
+      invalid_segment: invalidSegment + 1
+    }, { status: 400 });
   }
 
   if (!Array.isArray(passengers) || passengers.length < 1 || passengers.length > 9 ||
