@@ -299,5 +299,5 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       </div>
       <p className="mt-4 text-center text-xs leading-6 text-[#7b8580]">{ar?"لا يتم إصدار التذكرة تلقائياً. يراجع فريق سكني الطلب ويؤكد السعر والتوفر، ثم يرسل تعليمات الدفع وإصدار التذكرة.":"Tickets are not issued automatically. Sakani reviews the request, confirms fare and availability, then provides payment and ticketing instructions."}</p>
     </section>
-  </main>;
+  </div>;
 }
