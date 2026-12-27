@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ type SliceInput = { origin: string; destination: string; departure_date: string 
 const CABIN_CLASSES = new Set(["economy", "premium_economy", "business", "first"]);
 
 function isDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -64,6 +65,42 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Travel dates must be today or later." }, { status: 400 });
   }
 
+  // This route is public for browsing, so read the manager-only pricing setting
+  // with a server-only Supabase secret key. Never expose this client or key.
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!supabaseUrl || !supabaseSecretKey) {
+    return NextResponse.json({ error: "Flight pricing is not configured yet." }, { status: 503 });
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, supabaseSecretKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+
+  const { data: organization, error: organizationError } = await supabaseAdmin
+    .from("organizations")
+    .select("id")
+    .eq("slug", "sakani-agency")
+    .maybeSingle();
+
+  if (organizationError || !organization) {
+    return NextResponse.json({ error: "Flight pricing is temporarily unavailable." }, { status: 503 });
+  }
+
+  const { data: pricing, error: pricingError } = await supabaseAdmin
+    .from("flight_pricing_settings")
+    .select("mode,value,currency")
+    .eq("organization_id", organization.id)
+    .maybeSingle();
+
+  if (pricingError || !pricing || !["fixed", "percent"].includes(pricing.mode) ||
+      !Number.isFinite(Number(pricing.value)) || Number(pricing.value) < 0) {
+    return NextResponse.json(
+      { error: "Flight pricing has not been saved by the Sakani team yet." },
+      { status: 503 }
+    );
+  }
+
   try {
     const response = await fetch(
       "https://api.duffel.com/air/offer_requests?return_offers=true&supplier_timeout=15000&view=offers",
@@ -93,27 +130,52 @@ export async function POST(request: NextRequest) {
 
     const data = payload?.data;
     const offers = Array.isArray(data?.offers) ? data.offers : [];
-    const results = offers.map((offer: any) => ({
-      id: offer.id,
-      total_amount: offer.total_amount,
-      total_currency: offer.total_currency,
-      expires_at: offer.expires_at,
-      owner: { name: offer.owner?.name ?? "Airline" },
-      slices: Array.isArray(offer.slices) ? offer.slices.map((slice: any) => ({
-        origin: { iata_code: slice.origin?.iata_code, name: slice.origin?.name },
-        destination: { iata_code: slice.destination?.iata_code, name: slice.destination?.name },
-        duration: slice.duration,
-        segments: Array.isArray(slice.segments) ? slice.segments.map((segment: any) => ({
-          departing_at: segment.departing_at,
-          arriving_at: segment.arriving_at,
-          operating_carrier: { name: segment.operating_carrier?.name },
-          marketing_carrier: { name: segment.marketing_carrier?.name },
-          marketing_carrier_flight_number: segment.marketing_carrier_flight_number,
-          origin: { iata_code: segment.origin?.iata_code, name: segment.origin?.name },
-          destination: { iata_code: segment.destination?.iata_code, name: segment.destination?.name }
+    const validOffers = offers.filter((offer: any) =>
+      typeof offer.id === "string" &&
+      typeof offer.total_amount === "string" &&
+      Number.isFinite(Number(offer.total_amount)) &&
+      Number(offer.total_amount) >= 0 &&
+      typeof offer.total_currency === "string"
+    );
+
+    if (pricing.mode === "fixed" &&
+        validOffers.some((offer: any) => offer.total_currency !== pricing.currency)) {
+      return NextResponse.json(
+        { error: "The saved fixed-margin currency does not match the airline fare currency. Change the margin currency or use percentage pricing." },
+        { status: 409 }
+      );
+    }
+
+    const passengerCount = passengers.length;
+    const results = validOffers.map((offer: any) => {
+      const supplierAmount = Number(offer.total_amount);
+      const margin = pricing.mode === "percent"
+        ? supplierAmount * Number(pricing.value) / 100
+        : Number(pricing.value) * passengerCount;
+      const finalAmount = (supplierAmount + margin).toFixed(2);
+
+      return {
+        id: offer.id,
+        total_amount: finalAmount,
+        total_currency: offer.total_currency,
+        expires_at: offer.expires_at,
+        owner: { name: offer.owner?.name ?? "Airline" },
+        slices: Array.isArray(offer.slices) ? offer.slices.map((slice: any) => ({
+          origin: { iata_code: slice.origin?.iata_code, name: slice.origin?.name },
+          destination: { iata_code: slice.destination?.iata_code, name: slice.destination?.name },
+          duration: slice.duration,
+          segments: Array.isArray(slice.segments) ? slice.segments.map((segment: any) => ({
+            departing_at: segment.departing_at,
+            arriving_at: segment.arriving_at,
+            operating_carrier: { name: segment.operating_carrier?.name },
+            marketing_carrier: { name: segment.marketing_carrier?.name },
+            marketing_carrier_flight_number: segment.marketing_carrier_flight_number,
+            origin: { iata_code: segment.origin?.iata_code, name: segment.origin?.name },
+            destination: { iata_code: segment.destination?.iata_code, name: segment.destination?.name }
+          })) : []
         })) : []
-      })) : []
-    })).filter((offer: any) => typeof offer.id === "string" && typeof offer.total_amount === "string");
+      };
+    });
 
     results.sort((a: any, b: any) => Number(a.total_amount) - Number(b.total_amount));
 
@@ -121,7 +183,7 @@ export async function POST(request: NextRequest) {
       live_mode: data?.live_mode === true,
       offer_request_id: data?.id ?? null,
       count: results.length,
-      offers: results.slice(0, 50).map(({ total_amount, total_currency, ...offer }: any) => offer)
+      offers: results.slice(0, 50)
     });
   } catch {
     return NextResponse.json(
