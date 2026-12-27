@@ -50,11 +50,14 @@ create policy loyalty_points_select_own
   to authenticated
   using (user_id = (select auth.uid()));
 
-create or replace function public.award_sakani_loyalty_points()
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create or replace function private.award_sakani_loyalty_points()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if new.status = 'confirmed'
@@ -68,8 +71,10 @@ begin
 end;
 $$;
 
+revoke execute on function private.award_sakani_loyalty_points() from public, anon, authenticated;
+
 drop trigger if exists booking_request_award_loyalty_points on public.booking_requests;
 create trigger booking_request_award_loyalty_points
 after update of status on public.booking_requests
 for each row
-execute function public.award_sakani_loyalty_points();
+execute function private.award_sakani_loyalty_points();
