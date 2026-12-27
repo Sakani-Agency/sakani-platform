@@ -166,7 +166,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   });
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-  return <main className="w-full bg-[#f5f6f7] pb-12 text-[#202725]">
+  return <div className="w-full bg-[#f5f6f7] pb-12 text-[#202725]">
     <section className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
