@@ -114,6 +114,13 @@ export async function POST(request: NextRequest) {
     .maybeSingle();
 
   if (organizationError || !organization) {
+    // Keep the detailed database failure in server logs only; never expose
+    // Supabase internals or credentials to public flight-search visitors.
+    console.error("Flight pricing organization lookup failed", {
+      code: organizationError?.code ?? null,
+      message: organizationError?.message ?? null,
+      hasOrganization: Boolean(organization)
+    });
     return NextResponse.json({ error: "Flight pricing is temporarily unavailable." }, { status: 503 });
   }
 
