@@ -136,7 +136,7 @@ export default async function NewRequestPage({
       return value ? `${fieldLabels[key][locale === "ar" ? 0 : locale === "en" ? 1 : 2]}: ${value}` : "";
     })
     .filter(Boolean)
-    .join("\\n")
+    .join("\n")
     .slice(0, 5000);
   const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
   const supabase = await createClient();
