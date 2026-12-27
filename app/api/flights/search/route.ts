@@ -183,7 +183,7 @@ export async function POST(request: NextRequest) {
       live_mode: data?.live_mode === true,
       offer_request_id: data?.id ?? null,
       count: results.length,
-      offers: results.slice(0, 50)
+      offers: results
     });
   } catch {
     return NextResponse.json(

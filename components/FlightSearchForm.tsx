@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
@@ -38,6 +39,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const [tripType, setTripType] = useState<TripType>("round");
   const [origin, setOrigin] = useState(""), [destination, setDestination] = useState("");
   const [active, setActive] = useState<"origin" | "destination" | null>(null);
+  const [remotePlaces, setRemotePlaces] = useState<Airport[]>([]);
   const [depart, setDepart] = useState(""), [returnDate, setReturnDate] = useState("");
   const [adults, setAdults] = useState(1), [children, setChildren] = useState(0), [infants, setInfants] = useState(0);
   const [childAges, setChildAges] = useState<number[]>([]), [infantAges, setInfantAges] = useState<number[]>([]);
@@ -45,6 +47,26 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const [cabin, setCabin] = useState("economy");
   const [segments, setSegments] = useState<Segment[]>([{origin:"",destination:"",date:""}]);
   const today = new Date().toISOString().slice(0,10);
+  const activeQuery = active === "origin" ? origin : active === "destination" ? destination : "";
+  useEffect(() => {
+    const query = activeQuery.trim();
+    if (!active || query.length < 2 || /\\([A-Z]{3}\\)\\s*$/.test(query)) {
+      setRemotePlaces([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/flights/places?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!controller.signal.aborted) setRemotePlaces(Array.isArray(payload.places) ? payload.places : []);
+      } catch {
+        if (!controller.signal.aborted) setRemotePlaces([]);
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [active, activeQuery]);
   const totalPassengers = adults + children + infants;
   const searchFlights = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -82,10 +104,12 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const matches = (query: string) => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return airports.slice(0,7);
-    return airports.filter(a => [a.city,a.cityAr,a.airport,a.airportAr,a.code,a.country,a.countryAr].some(v => v.toLocaleLowerCase().includes(q))).slice(0,7);
+    const local = airports.filter(a => [a.city,a.cityAr,a.airport,a.airportAr,a.code,a.country,a.countryAr].some(v => v.toLocaleLowerCase().includes(q)));
+    const remote = remotePlaces.filter(a => [a.city,a.airport,a.code,a.country].some(v => v.toLocaleLowerCase().includes(q)));
+    return [...new Map([...local, ...remote].map(a => [a.code, a])).values()].slice(0,12);
   };
-  const originMatches = useMemo(() => matches(origin), [origin]);
-  const destinationMatches = useMemo(() => matches(destination), [destination]);
+  const originMatches = useMemo(() => matches(origin), [origin, remotePlaces]);
+  const destinationMatches = useMemo(() => matches(destination), [destination, remotePlaces]);
   const choose = (which: "origin" | "destination", a: Airport) => {
     const value = ar ? `${a.cityAr} · ${a.airportAr} (${a.code})` : `${a.city} · ${a.airport} (${a.code})`;
     (which === "origin" ? setOrigin : setDestination)(value); setActive(null);
@@ -159,6 +183,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-[#202725]">{offer.owner.name}</p><p className="mt-1 text-xs text-[#68798b]">{offer.slices.map((s,i)=>s.segments.map(seg=>seg.origin.iata_code+" → "+seg.destination.iata_code).join(" · ")).join(" / ")}</p></div><div className="text-end"><p className="text-lg font-extrabold tabular-nums text-[#1766ad]">{Number(offer.total_amount).toLocaleString(ar ? "ar-EG" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {offer.total_currency}</p><p className="mt-1 text-xs font-bold text-[#9a7839]">{ar ? "السعر النهائي المبدئي من سكني" : "Preliminary final Sakani price"}</p></div></div>
           {offer.slices.map((slice,i)=><div key={i} className="mt-3 border-t border-[#edf0f4] pt-3 text-xs text-[#52677d]">{slice.segments.map((seg,j)=><p key={j} className="py-1">{seg.operating_carrier?.name || offer.owner.name} · {seg.marketing_carrier_flight_number || ""} · {new Date(seg.departing_at).toLocaleString()} → {new Date(seg.arriving_at).toLocaleString()}</p>)}</div>)}
           <p className="mt-2 text-[11px] text-[#8a918c]">{ar ? "السعر والتوفر قابلان للتغيير قبل التأكيد النهائي." : "Fare and availability may change before final confirmation."}</p>
+          <Link href={`/${locale}/requests/new?service=travel&flightOffer=${encodeURIComponent(offer.id)}&flightPrice=${encodeURIComponent(offer.total_amount + " " + offer.total_currency)}&airline=${encodeURIComponent(offer.owner.name)}&flightRoute=${encodeURIComponent(offer.slices.map(slice => slice.segments.map(segment => (segment.origin.iata_code || "") + " → " + (segment.destination.iata_code || "")).join(" · ")).join(" / "))}&passengers=${totalPassengers}&cabin=${encodeURIComponent(cabin)}`} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#202725] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#39413d]">{ar ? "طلب حجز هذه الرحلة" : "Request this flight"}</Link>
         </article>)}
       </section>}
       <div className="rounded-xl bg-[#f2f7fc] px-4 py-3 text-xs leading-6 text-[#52677d]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>

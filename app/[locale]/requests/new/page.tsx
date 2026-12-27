@@ -8,7 +8,7 @@ import SakaniLogo from "@/components/SakaniLogo";
 const copy = {
   ar: {
     title: "إرسال طلب إلى سكني",
-    intro: "اختر الخدمة وأدخل بيانات التواصل وتفاصيل طلبك. نحتاج إلى بريد إلكتروني مؤكّد لإرسال الطلب.",
+    intro: "اختر الخدمة وأدخل بيانات التواصل. يمكنك إرسال الطلب كضيف دون إنشاء حساب، أو تسجيل الدخول للاستفادة من نقاط سكني.",
     services: "الخدمة المطلوبة",
     name: "الاسم الكامل",
     code: "مفتاح الدولة (مثال: +251)",
@@ -28,7 +28,7 @@ const copy = {
   },
   en: {
     title: "Send a request to Sakani",
-    intro: "Choose a service and enter your contact details and request information. A confirmed email is required.",
+    intro: "Choose a service and enter your contact details. Submit as a guest or sign in to earn Sakani points.",
     services: "Requested service",
     name: "Full name",
     code: "Country calling code (example: +251)",
@@ -48,7 +48,7 @@ const copy = {
   },
   am: {
     title: "ጥያቄ ወደ ሳካኒ ይላኩ",
-    intro: "አገልግሎት ይምረጡና የመገናኛ መረጃዎን ያስገቡ። የተረጋገጠ ኢሜይል ያስፈልጋል።",
+    intro: "አገልግሎት ይምረጡና የመገናኛ መረጃዎን ያስገቡ። ያለ መለያ እንደ እንግዳ መላክ ወይም ነጥቦችን ለማግኘት መግባት ይችላሉ።",
     services: "የሚፈለገው አገልግሎት",
     name: "ሙሉ ስም",
     code: "የአገር መደወያ ኮድ (ምሳሌ: +251)",
@@ -89,7 +89,7 @@ export default async function NewRequestPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string }>;
+  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string; [key: string]: string | undefined }>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
@@ -146,7 +146,11 @@ export default async function NewRequestPage({
     depart_6: ["تاريخ الرحلة السادسة", "Sixth flight date", "የስድስተኛ ጉዞ ቀን"],
     travellers: ["عدد المسافرين", "Travellers", "ተጓዦች"],
     departure: ["تاريخ المغادرة", "Departure date", "የመነሻ ቀን"],
-    nights: ["عدد ليالي الإقامة", "Number of nights", "የምሽት ብዛት"]
+    nights: ["عدد ليالي الإقامة", "Number of nights", "የምሽት ብዛት"],
+    flightOffer: ["رقم عرض الرحلة", "Flight offer reference", "የበረራ ማጣቀሻ"],
+    flightPrice: ["السعر المبدئي من سكني", "Preliminary Sakani price", "የሳካኒ ጊዜያዊ ዋጋ"],
+    airline: ["شركة الطيران", "Airline", "አየር መንገድ"],
+    flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"]
   };
   const prefilledDetails = Object.entries(query)
     .filter(([key, value]) => key in fieldLabels && value !== undefined)
@@ -157,7 +161,13 @@ export default async function NewRequestPage({
     .filter(Boolean)
     .join("\n")
     .slice(0, 5000);
-  const nextPath = `/${locale}/requests/new?service=${selectedService}${selectedSample ? `&sample=${selectedSample}` : ""}`;
+  const nextParams = new URLSearchParams();
+  nextParams.set("service", selectedService);
+  if (selectedSample) nextParams.set("sample", selectedSample);
+  for (const [key, value] of Object.entries(query)) {
+    if (value && !["service", "sample", "submitted", "error"].includes(key)) nextParams.set(key, value);
+  }
+  const nextPath = `/${locale}/requests/new?${nextParams.toString()}`;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -174,12 +184,14 @@ export default async function NewRequestPage({
       {selectedSampleTitle ? <section className="mt-6 rounded-2xl border border-[#d9c89e] bg-[#fbf7eb] p-5"><p className="text-xs font-bold text-[#80632e]">{t.selectedProperty}</p><p className="mt-2 font-semibold">{selectedSampleTitle}</p><p className="mt-2 text-sm leading-6 text-[#71664f]">{t.sampleWarning}</p></section> : null}
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
-      {!user || !user.email_confirmed_at ? (
+      {user && !user.email_confirmed_at ? (
         <section className="mt-6 rounded-[24px] border border-[#e7e1d6] bg-white p-6 shadow-sm">
           <p>{t.login}</p>
           <Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
         </section>
       ) : (
+      <>
+      {!user ? <p className="mt-5 text-sm text-[#626965]"><Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-sakani underline">{t.loginLink}</Link> — {locale === "ar" ? "سجّل الدخول قبل إرسال الطلب لتحصل على نقاط سكني عند تأكيد الخدمة." : locale === "en" ? "Sign in before submitting to earn Sakani points when your service is confirmed." : "የሳካኒ ነጥቦችን ለማግኘት ከመላክዎ በፊት ይግቡ።"}</p> : null}
       <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
           <input type="hidden" name="locale" value={locale} />
           {selectedSample ? <input type="hidden" name="property_sample_id" value={selectedSample} /> : null}
@@ -206,6 +218,7 @@ export default async function NewRequestPage({
           </label>
           <button type="submit" className="rounded-xl bg-[#202725] px-5 py-3.5 font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#39413d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a45b]">{t.submit}</button>
       </form>
+      </>
       )}
       </div>
     </main>

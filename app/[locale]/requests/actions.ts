@@ -31,10 +31,10 @@ export async function submitBookingRequest(formData: FormData) {
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/${locale}/auth`);
-  if (!user.email_confirmed_at) redirect(`/${locale}/auth/check-email`);
+  if (user && !user.email_confirmed_at) redirect(`/${locale}/auth/check-email`);
 
   const { error } = await supabase.from("booking_requests").insert({
+    ...(user ? { user_id: user.id } : {}),
     service_key: serviceKey,
     contact_name: contactName,
     phone_country_code: countryCode,
@@ -44,5 +44,6 @@ export async function submitBookingRequest(formData: FormData) {
   });
 
   if (error) redirect(`/${locale}/requests/new?error=submit`);
-  redirect(`/${locale}/account?submitted=1`);
+  if (user) redirect(`/${locale}/account?submitted=1`);
+  redirect(`/${locale}/requests/new?submitted=1&service=${encodeURIComponent(serviceKey)}`);
 }
