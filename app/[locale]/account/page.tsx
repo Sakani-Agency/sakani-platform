@@ -6,19 +6,19 @@ import { signOut } from "../auth/actions";
 
 const copy = {
   ar: {
-    title: "حسابي في سكني", welcome: "مرحباً", email: "البريد الإلكتروني", phone: "الهاتف",
+    title: "حسابي في سكني", welcome: "مرحباً", email: "البريد الإلكتروني", phone: "الهاتف", points: "نقاط سكني",
     requests: "طلباتي", empty: "لم ترسل أي طلب بعد.", request: "طلب", status: { pending: "قيد المراجعة", reviewing: "جارٍ العمل عليه", confirmed: "مؤكد", rejected: "مرفوض", cancelled: "ملغي" },
     services: { realEstate: "الشقق والفلل", currency: "صرف العملات", travel: "تذاكر السفر", shipping: "الشحن", universities: "التقديم الجامعي", visas: "التأشيرات", visitUmrah: "الزيارة والعمرة" },
     logout: "تسجيل الخروج", home: "الرئيسية", open: "طلب خدمة", success: "تم إرسال طلبك بنجاح، ويمكنك متابعة حالته من هذه الصفحة."
   },
   en: {
-    title: "My Sakani account", welcome: "Welcome", email: "Email", phone: "Phone",
+    title: "My Sakani account", welcome: "Welcome", email: "Email", phone: "Phone", points: "Sakani points",
     requests: "My requests", empty: "You have not sent a request yet.", request: "Request", status: { pending: "Pending", reviewing: "In review", confirmed: "Confirmed", rejected: "Rejected", cancelled: "Cancelled" },
     services: { realEstate: "Apartments and villas", currency: "Currency exchange", travel: "Travel tickets", shipping: "Shipping", universities: "University applications", visas: "Visas", visitUmrah: "Visits and Umrah" },
     logout: "Sign out", home: "Home", open: "Request a service", success: "Your request was submitted. You can track its status on this page."
   },
   am: {
-    title: "የሳካኒ መለያዬ", welcome: "እንኳን ደህና መጡ", email: "ኢሜይል", phone: "ስልክ",
+    title: "የሳካኒ መለያዬ", welcome: "እንኳን ደህና መጡ", email: "ኢሜይል", phone: "ስልክ", points: "የሳካኒ ነጥቦች",
     requests: "ጥያቄዎቼ", empty: "እስካሁን ጥያቄ አልላኩም።", request: "ጥያቄ", status: { pending: "በመጠባበቅ ላይ", reviewing: "በግምገማ ላይ", confirmed: "ተረጋግጧል", rejected: "ተከልክሏል", cancelled: "ተሰርዟል" },
     services: { realEstate: "አፓርታማዎችና ቪላዎች", currency: "የገንዘብ ልውውጥ", travel: "የጉዞ ትኬቶች", shipping: "ጭነት", universities: "የዩኒቨርሲቲ ማመልከቻ", visas: "ቪዛዎች", visitUmrah: "ጉብኝትና ዑምራ" },
     logout: "ውጣ", home: "መነሻ", open: "አገልግሎት ይጠይቁ", success: "ጥያቄዎ ተልኳል። ሁኔታውን ከዚህ ገጽ መከታተል ይችላሉ።"
@@ -35,10 +35,12 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/${locale}/auth`);
 
-  const [{ data: profile }, { data: requests }] = await Promise.all([
+  const [{ data: profile }, { data: requests }, { data: pointRows }] = await Promise.all([
     supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle(),
-    supabase.from("booking_requests").select("id, service_key, status, request_details, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
+    supabase.from("booking_requests").select("id, service_key, status, request_details, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50),
+    supabase.from("loyalty_points_ledger").select("points").eq("user_id", user.id)
   ]);
+  const loyaltyPoints = (pointRows ?? []).reduce((total, row) => total + Number(row.points || 0), 0);
 
   return (
     <main dir={locale === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-[#f5f2eb] px-5 py-10 text-[#252a28]">
@@ -53,6 +55,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><dt className="text-sm text-slate-500">{t.email}</dt><dd className="mt-1 break-all">{user.email}</dd></div>
             <div><dt className="text-sm text-slate-500">{t.phone}</dt><dd className="mt-1">{profile?.phone || "—"}</dd></div>
+            <div><dt className="text-sm text-slate-500">{t.points}</dt><dd className="mt-1 font-bold text-[#9b7938]">{loyaltyPoints.toLocaleString(locale === "ar" ? "ar" : locale === "am" ? "am" : "en")}</dd></div>
           </dl>
         </section>
         <section className="mt-7">
