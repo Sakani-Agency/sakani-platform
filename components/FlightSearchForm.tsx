@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
 type TripType = "round" | "oneway" | "multi";
 type Segment = { origin: string; destination: string; date: string };
+type FlightOffer = { id: string; total_amount: string; total_currency: string; owner: { name: string }; slices: { segments: { departing_at: string; arriving_at: string; operating_carrier: { name?: string }; marketing_carrier_flight_number?: string; origin: { iata_code?: string }; destination: { iata_code?: string } }[] }[] };
 
 const airports: Airport[] = [
   {city:"Addis Ababa",cityAr:"أديس أبابا",airport:"Bole International Airport",airportAr:"مطار بولي الدولي",code:"ADD",country:"Ethiopia",countryAr:"إثيوبيا"},
@@ -39,10 +40,40 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const [active, setActive] = useState<"origin" | "destination" | null>(null);
   const [depart, setDepart] = useState(""), [returnDate, setReturnDate] = useState("");
   const [adults, setAdults] = useState(1), [children, setChildren] = useState(0), [infants, setInfants] = useState(0);
+  const [childAges, setChildAges] = useState<number[]>([]), [infantAges, setInfantAges] = useState<number[]>([]);
+  const [searching, setSearching] = useState(false), [searchError, setSearchError] = useState(""), [offers, setOffers] = useState<FlightOffer[]>([]), [testMode, setTestMode] = useState(false);
   const [cabin, setCabin] = useState("economy");
   const [segments, setSegments] = useState<Segment[]>([{origin:"",destination:"",date:""}]);
   const today = new Date().toISOString().slice(0,10);
   const totalPassengers = adults + children + infants;
+  const searchFlights = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSearchError("");
+    setOffers([]);
+    if (childAges.length !== children || childAges.some(age => age < 2 || age > 11) ||
+        infantAges.length !== infants || infantAges.some(age => age < 0 || age > 1)) {
+      setSearchError(ar ? "أدخل عمر كل طفل وكل رضيع قبل البحث." : "Enter the age of every child and infant before searching.");
+      return;
+    }
+    const code = (value: string) => value.match(/\\(([A-Z]{3})\\)\\s*$/)?.[1] ?? value.trim().toUpperCase();
+    const slices = tripType === "multi"
+      ? [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...segments.map(s => ({ origin: code(s.origin), destination: code(s.destination), departure_date: s.date }))]
+      : [{ origin: code(origin), destination: code(destination), departure_date: depart }, ...(tripType === "round" ? [{ origin: code(destination), destination: code(origin), departure_date: returnDate }] : [])];
+    const passengers = [...Array.from({ length: adults }, () => ({ type: "adult" as const })), ...childAges.map(age => ({ age })), ...infantAges.map(age => ({ age }))];
+    setSearching(true);
+    try {
+      const response = await fetch("/api/flights/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slices, passengers, cabin_class: cabin === "premium-economy" ? "premium_economy" : cabin }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Flight search failed.");
+      setOffers(payload.offers ?? []);
+      setTestMode(payload.live_mode !== true);
+      if (!payload.offers?.length) setSearchError(ar ? "لم تُرجع Duffel رحلات متاحة لهذا البحث. جرّب تاريخاً أو مساراً آخر." : "Duffel returned no available offers. Try another date or route.");
+    } catch (error) {
+      setSearchError(error instanceof Error ? error.message : (ar ? "تعذر البحث عن الرحلات." : "Unable to search flights."));
+    } finally {
+      setSearching(false);
+    }
+  };
   const matches = (query: string) => {
     const q = query.trim().toLocaleLowerCase();
     if (!q) return airports.slice(0,7);
@@ -78,7 +109,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
         {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-lg border-b-[3px] px-4 py-3 text-sm font-bold transition ${tripType===value?"border-[#2875c7] bg-white text-[#145a9e]":"border-transparent text-[#68798b] hover:text-[#145a9e]"}`}>{label}</button>)}
       </div>
     </div>
-    <form action={`/${locale}/requests/new`} method="get" className="grid gap-5 p-5 sm:p-7">
+    <form onSubmit={searchFlights} className="grid gap-5 p-5 sm:p-7">
       <input type="hidden" name="service" value="travel"/><input type="hidden" name="tripType" value={tripType}/>
       <div className="grid gap-4 sm:grid-cols-2">
         {field("origin",origin,setOrigin,ar?"مدينة المغادرة":"From",originMatches)}
@@ -103,15 +134,28 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
             <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-bold text-[#27342d]"><span>{totalPassengers} {ar?"مسافر":"traveller(s)"}</span><span className="text-[#9a7a3d]">⌄</span></summary>
             <div className="divide-y divide-[#eeeae2] border-t border-[#eeeae2] pt-1">
               {counter(ar?"بالغون":"Adults",ar?"12 سنة فأكثر":"12 years and above",adults,setAdults,1,9)}
-              {counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,setChildren,0,8)}
-              {counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,setInfants,0,adults)}
+              {counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,(n)=>{setChildren(n);setChildAges(old=>Array.from({length:n},(_,i)=>old[i]??0));},0,8)}
+              {counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,(n)=>{setInfants(n);setInfantAges(old=>Array.from({length:n},(_,i)=>old[i]??-1));},0,adults)}
             </div>
           </details>
           <input type="hidden" name="passengers" value={totalPassengers}/><input type="hidden" name="adults" value={adults}/><input type="hidden" name="children" value={children}/><input type="hidden" name="infants" value={infants}/>
         </div>
         <label className="grid content-start gap-2 rounded-2xl border border-[#e2e4de] bg-white p-4 text-xs font-bold text-[#58625c]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="w-full rounded-xl border border-[#e2e4de] bg-white p-3.5 text-sm font-normal text-[#27342d]"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
       </div>
-      <button disabled={!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#2875c7] px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#1766ad] disabled:cursor-not-allowed disabled:opacity-50">{ar?"متابعة وإرسال طلب الحجز":"Continue to booking request"} <span aria-hidden="true">↗</span></button>
+      {(children > 0 || infants > 0) && <div className="grid gap-3 rounded-xl border border-[#d9e2ee] bg-[#f7faff] p-4 sm:grid-cols-2">
+        {childAges.map((age,i)=><label key={"child-"+i} className="grid gap-2 text-xs font-bold text-[#58625c]">{ar ? "عمر الطفل" : "Child age"} {i+1}<select required value={age || ""} onChange={e=>setChildAges(old=>old.map((v,j)=>j===i?Number(e.target.value):v))} className="rounded-lg border border-[#cfd9e5] bg-white p-3 text-sm"><option value="">{ar ? "اختر العمر" : "Select age"}</option>{Array.from({length:10},(_,j)=>j+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>)}
+        {infantAges.map((age,i)=><label key={"infant-"+i} className="grid gap-2 text-xs font-bold text-[#58625c]">{ar ? "عمر الرضيع بالأشهر/السنوات" : "Infant age"} {i+1}<select required value={age < 0 ? "" : age} onChange={e=>setInfantAges(old=>old.map((v,j)=>j===i?Number(e.target.value):v))} className="rounded-lg border border-[#cfd9e5] bg-white p-3 text-sm"><option value="">{ar ? "اختر العمر" : "Select age"}</option><option value="0">{ar ? "أقل من سنة" : "Under 1 year"}</option><option value="1">1</option></select></label>)}
+      </div>}
+      <button type="submit" disabled={searching||!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#2875c7] px-6 py-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#1766ad] disabled:cursor-not-allowed disabled:opacity-50">{searching ? (ar?"جارٍ البحث عن الرحلات...":"Searching flights...") : (ar?"ابحث عن الرحلات المتاحة":"Search available flights")} <span aria-hidden="true">↗</span></button>
+      {searchError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{searchError}</p>}
+      {offers.length > 0 && <section className="grid gap-3" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-extrabold text-[#202725]">{ar ? "الرحلات المتاحة" : "Available flights"} ({offers.length})</h3>{testMode && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">{ar ? "نتائج اختبار Duffel" : "Duffel test results"}</span>}</div>
+        {offers.map(offer=><article key={offer.id} className="rounded-2xl border border-[#d9e2ee] bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold text-[#202725]">{offer.owner.name}</p><p className="mt-1 text-xs text-[#68798b]">{offer.slices.map((s,i)=>s.segments.map(seg=>seg.origin.iata_code+" → "+seg.destination.iata_code).join(" · ")).join(" / ")}</p></div><p className="text-lg font-extrabold text-[#1766ad]">{Number(offer.total_amount).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})} {offer.total_currency}</p></div>
+          {offer.slices.map((slice,i)=><div key={i} className="mt-3 border-t border-[#edf0f4] pt-3 text-xs text-[#52677d]">{slice.segments.map((seg,j)=><p key={j} className="py-1">{seg.operating_carrier?.name || offer.owner.name} · {seg.marketing_carrier_flight_number || ""} · {new Date(seg.departing_at).toLocaleString()} → {new Date(seg.arriving_at).toLocaleString()}</p>)}</div>)}
+          <p className="mt-2 text-[11px] text-[#8a918c]">{ar ? "السعر والتوفر قابلان للتغيير قبل التأكيد النهائي." : "Fare and availability may change before final confirmation."}</p>
+        </article>)}
+      </section>}
       <div className="rounded-xl bg-[#f2f7fc] px-4 py-3 text-xs leading-6 text-[#52677d]">{ar?"هذه الخطوة تجمع تفاصيل الرحلة لإرسال طلب حجز مبدئي إلى سكني. لا تظهر أسعار أو مقاعد غير مؤكدة؛ يراجع فريقنا الخيارات والتكلفة ثم يرسل لك عرض سكني النهائي قبل الدفع.":"This step collects your itinerary for a preliminary Sakani booking request. No unverified fares or seats are shown. Our team checks options and sends Sakani's final quote before payment."}</div>
       <div className="grid gap-3 border-t border-[#e8edf4] pt-5 sm:grid-cols-3">
         {[{n:"01",a:"أرسل تفاصيل الرحلة",e:"Send your itinerary",d:"المسار والتواريخ وعدد المسافرين"},{n:"02",a:"نراجع الخيارات",e:"We review options",d:"يتحقق فريق سكني من السعر والتوفر"},{n:"03",a:"أكد وادفع لسكني",e:"Confirm with Sakani",d:"تستلم عرض السعر النهائي قبل التحويل"}].map((s,i)=><div key={s.n} className="flex gap-3 rounded-xl bg-[#f7faff] p-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e4f0fc] text-xs font-extrabold text-[#1766ad]">{s.n}</span><div><p className="text-sm font-bold text-[#25384b]">{ar?s.a:s.e}</p><p className="mt-1 text-xs leading-5 text-[#6d7d8e]">{s.d}</p></div></div>)}
