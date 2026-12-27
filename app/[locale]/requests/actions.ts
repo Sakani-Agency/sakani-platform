@@ -44,5 +44,6 @@ export async function submitBookingRequest(formData: FormData) {
   });
 
   if (error) redirect(`/${locale}/requests/new?error=submit`);
-  redirect(`/${locale}/account?submitted=1`);
+  if (user) redirect(`/${locale}/account?submitted=1`);
+  redirect(`/${locale}/requests/new?submitted=1&service=${encodeURIComponent(serviceKey)}`);
 }
