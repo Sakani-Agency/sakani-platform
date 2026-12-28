@@ -116,9 +116,19 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       const response = await fetch("/api/flights/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slices, passengers, cabin_class: cabin === "premium-economy" ? "premium_economy" : cabin }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Flight search failed.");
-      setOffers(payload.offers ?? []);
-      setTestMode(payload.live_mode !== true);
-      if (!payload.offers?.length) setSearchError(ar ? "لم تُرجع Duffel رحلات متاحة لهذا البحث. جرّب تاريخاً أو مساراً آخر." : "Duffel returned no available offers. Try another date or route.");
+      if (!Array.isArray(payload.offers) || payload.offers.length === 0) {
+        setOffers([]);
+        setSearchError(ar ? "لم تُرجع Duffel رحلات متاحة لهذا البحث. جرّب تاريخاً أو مساراً آخر." : "Duffel returned no available offers. Try another date or route.");
+        return;
+      }
+      const searchState = {
+        offers: payload.offers,
+        liveMode: payload.live_mode === true,
+        search: { slices, passengers, cabin_class: cabin === "premium-economy" ? "premium_economy" : cabin },
+        summary: { origin, destination, depart, returnDate, tripType, adults, children, infants, cabin, childAges, infantAges }
+      };
+      sessionStorage.setItem("sakani-flight-search", JSON.stringify(searchState));
+      window.location.assign("/" + locale + "/flights/results");
     } catch (error) {
       setSearchError(error instanceof Error ? error.message : (ar ? "تعذر البحث عن الرحلات." : "Unable to search flights."));
     } finally {
