@@ -115,7 +115,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
           <p className="inline-flex rounded-full border border-[#e4c77f]/50 bg-[#202925]/45 px-4 py-2 text-xs font-bold text-[#f0d99c] backdrop-blur-sm">{t.eyebrow}</p>
           <h1 className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight drop-shadow sm:text-6xl">{t.name}</h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-white/90 drop-shadow sm:text-lg">{t.intro}</p>
-          <Link href={key === "travel" ? "#flight-search" : `/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{key === "travel" ? (locale === "ar" ? "ابحث عن رحلة" : locale === "en" ? "Search flights" : "በረራ ፈልግ") : ui.request}</Link>
+          <Link href={`/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{ui.request}</Link>
         </div>
       </section>      )}
       <section className={key === "travel" ? "mx-auto max-w-7xl px-3 pt-2 sm:px-6 sm:pt-4" : "mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12"}>
