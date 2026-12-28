@@ -45,6 +45,27 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!state || !offer) { setError(t("بيانات الرحلة غير موجودة. أعد البحث.", "Flight details are missing. Please search again.", "የበረራ መረጃ የለም። እንደገና ይፈልጉ።")); return; }
+    const travelDate = new Date(state.search.slices[0].departure_date + "T00:00:00");
+    const lastTravelDate = new Date(state.search.slices[state.search.slices.length - 1].departure_date + "T00:00:00");
+    for (let i = 0; i < travellers.length; i++) {
+      const birth = new Date(travellers[i].dateOfBirth + "T00:00:00");
+      let ageAtTravel = travelDate.getFullYear() - birth.getFullYear();
+      const beforeBirthday = travelDate.getMonth() < birth.getMonth() ||
+        (travelDate.getMonth() === birth.getMonth() && travelDate.getDate() < birth.getDate());
+      if (beforeBirthday) ageAtTravel--;
+      const passenger = state.search.passengers[i];
+      if (!Number.isFinite(birth.getTime()) || birth > travelDate ||
+          (passenger.type === "adult" && ageAtTravel < 12) ||
+          (passenger.age !== undefined && ageAtTravel !== passenger.age)) {
+        setError(t("تاريخ الميلاد لا يطابق فئة المسافر المختارة عند البحث. راجع أعمار البالغين والأطفال والرضع.", "The date of birth does not match the passenger category used for the search. Check adult, child and infant ages.", "የልደት ቀን ከተመረጠው የተጓዥ ምድብ ጋር አይዛመድም።"));
+        return;
+      }
+      const expiry = new Date(travellers[i].passportExpiry + "T00:00:00");
+      if (!Number.isFinite(expiry.getTime()) || expiry < lastTravelDate) {
+        setError(t("يجب أن يكون جواز السفر سارياً حتى تاريخ آخر رحلة على الأقل.", "The passport must remain valid through at least the final travel date.", "ፓስፖርቱ እስከ መጨረሻው የጉዞ ቀን ድረስ ትክክለኛ መሆን አለበት።"));
+        return;
+      }
+    }
     const passengerText = travellers.map((p, i) => [
       (state.search.passengers[i]?.type === "adult" ? t("بالغ", "Adult", "አዋቂ") : state.search.passengers[i]?.age !== undefined ? t("طفل/رضيع", "Child/infant", "ሕፃን") : t("مسافر", "Passenger", "ተጓዥ")) + " " + (i + 1),
       "First name: " + p.firstName, "Middle name: " + p.middleName, "Last name: " + p.lastName,
