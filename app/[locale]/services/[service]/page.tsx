@@ -105,6 +105,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
         <Link href={`/${locale}`} aria-label={ui.home} className="justify-self-center"><SakaniLogo locale={locale} light /></Link>
         <Link href={`/${locale}`} className="justify-self-end rounded-full border border-[#c6a45b]/60 px-4 py-2 text-xs font-semibold text-[#202725] hover:bg-white sm:text-sm">{ui.home}</Link>
       </header>
+      {key !== "travel" && (
       <section className="relative isolate overflow-hidden bg-[#202725] text-white">
         <div aria-hidden="true" className="absolute inset-0 -z-20 bg-cover bg-center" style={{backgroundImage:`url('${heroImage}')`}} />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17221c]/95 via-[#1d2923]/80 to-[#1d2923]/45" />
@@ -116,13 +117,13 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
           <p className="mt-6 max-w-2xl text-base leading-8 text-white/90 drop-shadow sm:text-lg">{t.intro}</p>
           <Link href={`/${locale}/requests/new?service=${key}`} className="mt-9 inline-flex rounded-full bg-[#d2b46c] px-8 py-4 font-bold text-[#202925] shadow-xl transition hover:-translate-y-0.5 hover:bg-[#e5cc8e]">{ui.request}</Link>
         </div>
-      </section>
-      <section className="mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12">
-        <div className="overflow-hidden rounded-[30px] border border-[#e5e0d6] bg-white shadow-[0_24px_70px_-45px_rgba(32,39,37,.38)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9df] px-6 py-5 sm:px-8">
+      </section>      )}
+      <section className={key === "travel" ? "mx-auto max-w-7xl px-3 pt-2 sm:px-6 sm:pt-4" : "mx-auto max-w-6xl px-5 pt-8 sm:px-8 sm:pt-12"}>
+        <div className={key === "travel" ? "overflow-visible" : "overflow-hidden rounded-[30px] border border-[#e5e0d6] bg-white shadow-[0_24px_70px_-45px_rgba(32,39,37,.38)]"}>
+          {key !== "travel" && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9df] px-6 py-5 sm:px-8">
             <div><p className="text-[11px] font-bold tracking-[.18em] text-[#9b7938]">{locale === "ar" ? "مساحة الخدمة" : locale === "en" ? "SERVICE WORKSPACE" : "የአገልግሎት ቦታ"}</p><h2 className="mt-1 text-xl font-bold text-[#202725]">{locale === "ar" ? "ابدأ من هنا" : locale === "en" ? "Start here" : "ከዚህ ይጀምሩ"}</h2></div>
             <span className="rounded-full bg-[#f7f1e3] px-3 py-1.5 text-xs font-bold text-[#80652f]">{locale === "ar" ? "واجهة تجريبية" : locale === "en" ? "Preview interface" : "የሙከራ በይነገጽ"}</span>
-          </div>
+          </div>}
           {key === "currency" && <div className="overflow-hidden bg-[#f5f3ed]">
             <div className="grid gap-0 lg:grid-cols-[1.05fr_.95fr]">
               <div className="relative overflow-hidden bg-[#172820] p-6 text-white sm:p-9">
@@ -158,7 +159,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
               {[[locale === "ar" ? "سعر واضح" : "Clear rate",locale === "ar" ? "نوضح سعر التحويل قبل موافقتك." : "Know the rate before approval."],[locale === "ar" ? "رسوم معلنة" : "Transparent fees",locale === "ar" ? "نعرض الرسوم ضمن تفاصيل العرض." : "Fees are included in your quote."],[locale === "ar" ? "استلام منسق" : "Coordinated payout",locale === "ar" ? "نتفق على طريقة ومكان الاستلام." : "Agree on collection method and place."]].map((x,i)=><div key={x[0]} className="rounded-2xl bg-[#f7f5ef] p-4"><span className="text-xs font-extrabold text-[#a47f37]">0{i+1}</span><h4 className="mt-2 font-bold text-[#27342d]">{x[0]}</h4><p className="mt-1 text-xs leading-6 text-[#6c756e]">{x[1]}</p></div>)}
             </div>
           </div>}
-          {key === "travel" && <div className="p-6 sm:p-8"><FlightSearchForm locale={locale} /></div>}
+          {key === "travel" && <div id="flight-search" className="scroll-mt-6"><FlightSearchForm locale={locale} /></div>}
           {key === "shipping" && <div className="overflow-hidden bg-[#f3f5f2]">
             <div className="relative overflow-hidden bg-[#172820] p-6 text-white sm:p-9">
               <div aria-hidden="true" className="absolute -left-16 -top-20 h-80 w-80 rounded-full border border-[#d6c18d]/20"/>
@@ -208,7 +209,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
           </div>}
         </div>
       </section>
-      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
+      {key !== "travel" && <section className="mx-auto grid max-w-6xl gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-9">
           <p className="text-xs font-bold tracking-widest text-[#a47f37]">{ui.steps}</p>
           <div className="mt-7 grid gap-5 sm:grid-cols-3">
@@ -229,7 +230,7 @@ export default async function ServicePage({ params }: { params: Promise<{ locale
             <Link href={`/${locale}/requests/new?service=${key}`} className="mt-6 inline-flex rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202725] hover:bg-[#dfc27f]">{ui.request}</Link>
           </div>
         </aside>
-      </section>
+      </section>}
       <footer className="border-t border-[#e5dfd4] px-5 py-7 text-center text-xs text-[#777d78]">{ui.back} · Sakani</footer>
     </main>
   );
