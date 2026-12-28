@@ -3,7 +3,7 @@
 import SakaniLogo from "@/components/SakaniLogo";
 import { useEffect, useState } from "react";
 
-type Segment = { departing_at: string; arriving_at: string; operating_carrier?: { name?: string }; marketing_carrier_flight_number?: string; origin?: { iata_code?: string }; destination?: { iata_code?: string } };
+type Segment = { departing_at: string; arriving_at: string; operating_carrier?: { name?: string }; marketing_carrier?: { name?: string }; marketing_carrier_flight_number?: string; origin?: { iata_code?: string }; destination?: { iata_code?: string } };
 type Offer = { id: string; total_amount: string; total_currency: string; owner: { name: string }; slices: { duration?: string; segments: Segment[] }[] };
 type SearchState = { offers: Offer[]; liveMode: boolean; search: { slices: { origin: string; destination: string; departure_date: string }[]; passengers: { type?: string; age?: number }[]; cabin_class: string }; summary: { origin: string; destination: string; depart: string; returnDate: string; tripType: string; adults: number; children: number; infants: number; cabin: string } };
 
@@ -75,7 +75,7 @@ export default function FlightResults({ locale }: { locale: string }) {
       <div className="grid gap-3">
         {offers.map(o => <article key={o.id} className="relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm">
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-bold">
-            <span className="text-sm">{o.owner.name}</span><bdi className="ms-auto text-xl font-extrabold">{money(o)}</bdi>
+            <div className="min-w-0"><span className="block text-sm">{o.owner.name}</span><span className="mt-1 block text-[11px] font-medium text-[#68778c]">{Array.from(new Set(o.slices.flatMap(s => s.segments.map(g => g.operating_carrier?.name || g.marketing_carrier?.name).filter((name): name is string => Boolean(name))))).join(" · ")}</span></div><bdi className="ms-auto text-xl font-extrabold">{money(o)}</bdi>
             {Number(o.total_amount) === minPrice && <span className="rounded bg-[#e6f7f0] px-2 py-0.5 text-[#06805a]">{t("الأرخص", "Cheapest", "ርካሽ")}</span>}
             {minutes(o) > 0 && minutes(o) === minTime && <span className="rounded bg-[#fff1e5] px-2 py-0.5 text-[#c45a00]">{t("الأسرع", "Fastest", "ፈጣን")}</span>}
           </div>
