@@ -150,12 +150,13 @@ export default async function NewRequestPage({
     flightOffer: ["رقم عرض الرحلة", "Flight offer reference", "የበረራ ማጣቀሻ"],
     flightPrice: ["السعر المبدئي من سكني", "Preliminary Sakani price", "የሳካኒ ጊዜያዊ ዋጋ"],
     airline: ["شركة الطيران", "Airline", "አየር መንገድ"],
-    flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"]
+    flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"],
+    passengerDetails: ["بيانات المسافرين", "Passenger details", "የተጓዦች መረጃ"]
   };
   const prefilledDetails = Object.entries(query)
     .filter(([key, value]) => key in fieldLabels && value !== undefined)
     .map(([key, raw]) => {
-      const value = (Array.isArray(raw) ? raw.join(", ") : raw ?? "").trim().slice(0, 500);
+      const value = (Array.isArray(raw) ? raw.join(", ") : raw ?? "").trim().slice(0, key === "passengerDetails" ? 3500 : 500);
       return value ? `${fieldLabels[key][locale === "ar" ? 0 : locale === "en" ? 1 : 2]}: ${value}` : "";
     })
     .filter(Boolean)
