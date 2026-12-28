@@ -128,7 +128,10 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
         summary: { origin, destination, depart, returnDate, tripType, adults, children, infants, cabin, childAges, infantAges }
       };
       sessionStorage.setItem("sakani-flight-search", JSON.stringify(searchState));
-      window.location.assign("/" + locale + "/flights/results");
+      setOffers(payload.offers);
+      setTestMode(payload.live_mode !== true);
+      setSearchError("");
+      window.setTimeout(() => document.getElementById("flight-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     } catch (error) {
       setSearchError(error instanceof Error ? error.message : (ar ? "تعذر البحث عن الرحلات." : "Unable to search flights."));
     } finally {
@@ -177,8 +180,8 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   return <div className="w-full bg-[#f4f6f8] pb-14 text-[#202725]">
-    <section className="relative isolate overflow-visible bg-[#172b43] text-white">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_20%,rgba(255,255,255,.15),transparent_42%),linear-gradient(115deg,#12263d,#244d70_58%,#17324d)]"/>
+    <section className="relative isolate overflow-visible bg-[#26372f] text-white">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_15%,rgba(225,197,135,.18),transparent_38%),linear-gradient(115deg,#1d3028,#344b3d_58%,#26372f)]"/>
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-9 sm:px-8 sm:pt-12">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div><p className="text-xs font-bold tracking-[.2em] text-[#f2d28b]">SAKANI · FLIGHTS</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{ar ? "اكتشف رحلتك القادمة" : "Find your next flight"}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">{ar ? "قارن خيارات السفر من وجهات متعددة، واختر الرحلة المناسبة لك مع مساعدة فريق سكني." : "Compare flight options across destinations and choose the right journey with Sakani support."}</p></div>
@@ -187,7 +190,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       </div>
     </section>
     <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-3 sm:px-6">
-      <section className="overflow-visible rounded-2xl border border-[#e3e8ed] bg-white shadow-[0_16px_50px_-22px_rgba(17,38,61,.35)]">
+      <section className="overflow-visible rounded-[28px] border border-[#e7e1d5] bg-white shadow-[0_22px_60px_-28px_rgba(38,55,47,.28)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label={ar ? "نوع الرحلة" : "Trip type"}>
             {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tripType===value?"bg-[#26372f] text-white shadow-sm":"text-[#65716a] hover:bg-[#f2f4f2]"}`}>{label}</button>)}
@@ -249,7 +252,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
         </form>
       </section>
 
-      {offers.length > 0 && <section className="mt-7" aria-live="polite">
+      {offers.length > 0 && <section id="flight-results" className="mt-8 scroll-mt-6" aria-live="polite">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-xs font-bold tracking-widest text-[#9b7938]">{ar?"نتائج البحث":"SEARCH RESULTS"}</p><h3 className="mt-1 text-xl font-extrabold">{ar?"الرحلات المتاحة":"Available flights"} <span className="text-base font-semibold text-[#7b8580]">({visibleOffers.length})</span></h3><p className="mt-1 text-sm text-[#718078]">{origin.split("(")[0].trim()} → {destination.split("(")[0].trim()} · {formatDate(depart)} {tripType==="round" ? "· "+formatDate(returnDate) : ""}</p></div>
           <label className="flex items-center gap-2 text-xs font-bold text-[#59655e]">{ar?"ترتيب حسب":"Sort by"}<select value={sortBy} onChange={e=>setSortBy(e.target.value as "price" | "departure")} className="rounded-lg border border-[#dfe4e3] bg-white px-3 py-2.5 text-sm"><option value="price">{ar?"أقل سعر":"Lowest price"}</option><option value="departure">{ar?"وقت المغادرة":"Departure time"}</option></select></label>
@@ -270,9 +273,9 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           </aside>
           <div className="grid content-start gap-3">
             {testMode && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{ar?"هذه نتائج بيئة الاختبار وليست أسعار حجز مباشرة.":"These are test-environment results, not live booking fares."}</p>}
-            {visibleOffers.map(offer=><article key={offer.id} className="overflow-hidden rounded-xl border border-[#e1e5e7] bg-white shadow-[0_4px_18px_-14px_rgba(25,39,32,.25)] transition hover:border-[#b9c6be]">
+            {visibleOffers.map(offer=><article key={offer.id} className="overflow-hidden rounded-2xl border border-[#e7e1d5] bg-white shadow-[0_12px_34px_-24px_rgba(38,55,47,.35)] transition hover:border-[#b8c4b9] hover:shadow-[0_16px_38px_-24px_rgba(38,55,47,.35)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3">
-                <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f2f4f2] text-sm font-extrabold text-[#42564a]">{offer.owner.name.slice(0,2).toUpperCase()}</span><div><p className="text-sm font-extrabold">{offer.owner.name}</p><p className="text-xs text-[#7b8580]">{ar?"شركة الطيران":"Airline"}</p></div></div>
+                <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f3ead4] text-sm font-extrabold text-[#26372f]">{offer.owner.name.slice(0,2).toUpperCase()}</span><div><p className="text-sm font-extrabold">{offer.owner.name}</p><p className="text-xs text-[#7b8580]">{ar?"شركة الطيران":"Airline"}</p></div></div>
                 <span className="rounded-full bg-[#f5f7f5] px-3 py-1.5 text-xs font-semibold text-[#5d6b62]">{Math.max(0,(offer.slices[0]?.segments.length ?? 1)-1)===0?(ar?"مباشرة":"Nonstop"):(ar?"توقف":"Stopover")}</span>
               </div>
               <div className="grid gap-4 p-4 sm:grid-cols-[1fr_190px] sm:items-center">
@@ -287,7 +290,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
                   <p className="text-xs text-[#7b8580]">{ar?"السعر الإجمالي":"Total price"}</p>
                   <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#26372f]">{Number(offer.total_amount).toLocaleString(ar?"ar-EG":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} <span className="text-sm">{offer.total_currency}</span></p>
                   <p className="mt-1 text-[11px] text-[#9b7938]">{ar?"السعر المبدئي من سكني":"Preliminary Sakani fare"}</p>
-                  <Link href={`/${locale}/requests/new?service=travel&flightOffer=${encodeURIComponent(offer.id)}&flightPrice=${encodeURIComponent(offer.total_amount+" "+offer.total_currency)}&airline=${encodeURIComponent(offer.owner.name)}&flightRoute=${encodeURIComponent(offer.slices.map(slice=>slice.segments.map(segment=>(segment.origin.iata_code||"")+" → "+(segment.destination.iata_code||"")).join(" · ")).join(" / "))}&passengers=${totalPassengers}&cabin=${encodeURIComponent(cabin)}`} className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-[#26372f] px-4 py-3 text-sm font-bold text-white hover:bg-[#3c5146]">{ar?"اختيار الرحلة":"Select flight"}</Link>
+                  <button type="button" onClick={() => { const selectedState = { offers, liveMode: !testMode, search: { slices: tripType === "round" ? [{ origin: origin.match(/[A-Z]{3}/)?.[0] || "", destination: destination.match(/[A-Z]{3}/)?.[0] || "", departure_date: depart }, { origin: destination.match(/[A-Z]{3}/)?.[0] || "", destination: origin.match(/[A-Z]{3}/)?.[0] || "", departure_date: returnDate }] : [{ origin: origin.match(/[A-Z]{3}/)?.[0] || "", destination: destination.match(/[A-Z]{3}/)?.[0] || "", departure_date: depart }, ...(tripType === "multi" ? segments.map(s => ({ origin: s.origin.match(/[A-Z]{3}/)?.[0] || "", destination: s.destination.match(/[A-Z]{3}/)?.[0] || "", departure_date: s.date })) : [])], passengers: [...Array.from({ length: adults }, () => ({ type: "adult" as const })), ...childAges.map(age => ({ age })), ...infantAges.map(age => ({ age }))], cabin_class: cabin === "premium-economy" ? "premium_economy" : cabin }, summary: { origin, destination, depart, returnDate, tripType, adults, children, infants, cabin, childAges, infantAges } }; sessionStorage.setItem("sakani-flight-search", JSON.stringify(selectedState)); sessionStorage.setItem("sakani-flight-selected-offer", offer.id); window.location.assign("/" + locale + "/flights/passengers"); }} className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#26372f] px-4 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3c5146]">{ar?"اختيار الرحلة":"Select flight"} →</button>
                 </div>
               </div>
               <details className="border-t border-[#edf0f1] px-4 py-3">
