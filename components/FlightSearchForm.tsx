@@ -166,20 +166,18 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   });
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-  return <div className="w-full bg-[#f5f6f7] pb-12 text-[#202725]">
-    <section className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold tracking-[.16em] text-[#9b7938]">SAKANI · FLIGHTS</p>
-          <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">{ar ? "اعثر على رحلتك القادمة" : "Find your next flight"}</h2>
-          <p className="mt-1 text-sm text-[#68716e]">{ar ? "قارن الرحلات واختر الأنسب لك، ثم أرسل طلبك إلى فريق سكني." : "Compare flights, choose the right option, and send your request to Sakani."}</p>
-        </div>
-        <div className="hidden items-center gap-2 rounded-full border border-[#e4e7e8] bg-white px-4 py-2 text-xs font-semibold text-[#53615a] sm:flex">
-          <span className="h-2 w-2 rounded-full bg-[#5c8c70]"/> {ar ? "البحث متاح دون تسجيل الدخول" : "Search without signing in"}
+  return <div className="w-full bg-[#f4f6f8] pb-14 text-[#202725]">
+    <section className="relative isolate overflow-visible bg-[#172b43] text-white">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_20%,rgba(255,255,255,.15),transparent_42%),linear-gradient(115deg,#12263d,#244d70_58%,#17324d)]"/>
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-9 sm:px-8 sm:pt-12">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <div><p className="text-xs font-bold tracking-[.2em] text-[#f2d28b]">SAKANI · FLIGHTS</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{ar ? "اكتشف رحلتك القادمة" : "Find your next flight"}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">{ar ? "قارن خيارات السفر من وجهات متعددة، واختر الرحلة المناسبة لك مع مساعدة فريق سكني." : "Compare flight options across destinations and choose the right journey with Sakani support."}</p></div>
+          <div className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur">{ar ? "ابحث دون تسجيل الدخول" : "Search without signing in"}</div>
         </div>
       </div>
-
-      <section className="overflow-visible rounded-2xl border border-[#e1e5e7] bg-white shadow-[0_8px_30px_-18px_rgba(25,39,32,.24)]">
+    </section>
+    <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-3 sm:px-6">
+      <section className="overflow-visible rounded-2xl border border-[#e3e8ed] bg-white shadow-[0_16px_50px_-22px_rgba(17,38,61,.35)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label={ar ? "نوع الرحلة" : "Trip type"}>
             {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tripType===value?"bg-[#26372f] text-white shadow-sm":"text-[#65716a] hover:bg-[#f2f4f2]"}`}>{label}</button>)}
