@@ -179,21 +179,21 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   return <div className="w-full overflow-hidden bg-[#eaf4fb] pb-14 text-[#202725]">
-    <section className="relative isolate min-h-[390px] overflow-hidden bg-[#7dbce4] text-white sm:min-h-[500px]">
+    <section className="relative isolate min-h-[340px] overflow-hidden bg-[#287fbd] text-white sm:min-h-[470px]">
       <img aria-hidden="true" alt="" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90" className="absolute inset-0 h-full w-full object-cover object-center"/>
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#075184]/75 via-[#1478ad]/35 to-[#1b86bd]/10"/>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#eaf4fb] via-[#eaf4fb]/45 to-transparent"/>
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-center px-5 pb-36 pt-16 sm:min-h-[500px] sm:px-8 sm:pb-44">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-center px-5 pb-32 pt-12 sm:min-h-[470px] sm:px-8 sm:pb-40">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold tracking-[.22em] text-white drop-shadow">SAKANI · FLIGHTS</p>
-          <h2 className="mt-3 text-4xl font-black leading-[1.12] tracking-tight drop-shadow sm:text-6xl">{ar ? "إلى أين تريد السفر؟" : "Where will you fly today?"}</h2>
+          <h2 className="mt-3 max-w-xl text-3xl font-black leading-[1.12] tracking-tight drop-shadow sm:text-5xl">{ar ? "إلى أين تريد السفر؟" : "Where will you fly today?"}</h2>
           <p className="mt-4 max-w-lg text-sm leading-7 text-white drop-shadow sm:text-base">{ar ? "رحلتك تبدأ من هنا. اكتشف وجهتك القادمة مع سكني." : "Your next journey starts here. Discover the world with Sakani."}</p>
           <span className="mt-5 inline-flex rounded-full border border-white/60 bg-white/20 px-4 py-2 text-xs font-bold text-white backdrop-blur">{ar ? "ابحث وقارن الرحلات بسهولة" : "Search and compare flights with ease"}</span>
         </div>
       </div>
     </section>
-    <section className="relative z-10 mx-auto -mt-28 max-w-7xl px-3 sm:-mt-32 sm:px-6">
-      <section className="overflow-visible rounded-[28px] border border-[#e0eaf0] bg-white shadow-[0_28px_70px_-30px_rgba(17,73,111,.38)]">
+    <section className="relative z-10 mx-auto -mt-24 max-w-7xl px-3 sm:-mt-32 sm:px-6">
+      <section className="overflow-visible rounded-[24px] border border-[#e0eaf0] bg-white shadow-[0_24px_60px_-30px_rgba(17,73,111,.38)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label={ar ? "نوع الرحلة" : "Trip type"}>
             {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tripType===value?"bg-[#26372f] text-white shadow-sm":"text-[#65716a] hover:bg-[#f2f4f2]"}`}>{label}</button>)}
@@ -203,13 +203,13 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
 
         <form onSubmit={searchFlights} className="p-4 sm:p-6">
           <input type="hidden" name="service" value="travel"/><input type="hidden" name="tripType" value={tripType}/>
-          <div className="grid gap-3 lg:grid-cols-[1fr_48px_1fr] lg:items-end">
+          <div className="grid grid-cols-[minmax(0,1fr)_34px_minmax(0,1fr)] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)] sm:gap-3">
             <div className="min-w-0">{field("origin",origin,setOrigin,ar?"مدينة المغادرة":"Leaving from",originMatches)}</div>
-            <button type="button" aria-label={ar?"تبديل مدينتي المغادرة والوصول":"Swap departure and arrival"} onClick={()=>{setOrigin(destination);setDestination(origin);}} className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-[#dfe4e3] bg-white text-xl text-[#53645a] shadow-sm transition hover:border-[#a9b7ae] hover:bg-[#f7f9f7] lg:mb-1">⇄</button>
+            <button type="button" aria-label={ar?"تبديل مدينتي المغادرة والوصول":"Swap departure and arrival"} onClick={()=>{setOrigin(destination);setDestination(origin);}} className="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe4e3] bg-[#f5f9fc] text-lg text-[#287fbd] shadow-sm transition hover:border-[#8ebbd8] hover:bg-[#edf6fc] sm:h-10 sm:w-10 sm:text-xl">⇄</button>
             <div className="min-w-0">{field("destination",destination,setDestination,ar?"مدينة الوصول":"Going to",destinationMatches)}</div>
           </div>
 
-          {tripType !== "multi" ? <div className={`mt-4 grid gap-3 ${tripType==="round"?"sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr]":"sm:grid-cols-2"}`}>
+          {tripType !== "multi" ? <div className={`mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3 ${tripType==="round"?"lg:grid-cols-3":"sm:grid-cols-2"}`}>
             <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"تاريخ المغادرة":"DEPARTURE"}<span className="relative flex min-h-[54px] items-center justify-between rounded-xl border border-[#dfe4e3] bg-white px-3.5"><span className="text-sm font-medium text-[#27342d]">{depart ? formatDate(depart) : (ar?"اختر تاريخ المغادرة":"Select departure date")}</span><span className="text-lg text-[#718078]">▦</span><input name="depart" required type="date" dir="ltr" lang="en" min={today} value={depart} onChange={e=>setDepart(e.target.value)} aria-label={ar?"تاريخ المغادرة":"Departure date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>
             {tripType==="round" && <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"تاريخ العودة":"RETURN"}<span className="relative flex min-h-[54px] items-center justify-between rounded-xl border border-[#dfe4e3] bg-white px-3.5"><span className="text-sm font-medium text-[#27342d]">{returnDate ? formatDate(returnDate) : (ar?"اختر تاريخ العودة":"Select return date")}</span><span className="text-lg text-[#718078]">▦</span><input name="return" required type="date" dir="ltr" lang="en" min={depart || today} value={returnDate} onChange={e=>setReturnDate(e.target.value)} aria-label={ar?"تاريخ العودة":"Return date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>}
             <details className="group relative">
@@ -249,7 +249,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
 
           <div className="mt-5 flex flex-col items-stretch gap-3 border-t border-[#edf0f1] pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-5 text-[#7a8580]">{ar?"لا تحتاج إلى تسجيل الدخول للبحث عن الرحلات.":"No sign-in is required to search flights."}</p>
-            <button type="submit" disabled={searching||!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-[#26372f] px-9 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3c5146] disabled:cursor-not-allowed disabled:opacity-50">{searching ? (ar?"جارٍ البحث...":"Searching...") : (ar?"ابحث عن الرحلات":"Search flights")} <span aria-hidden="true">⌕</span></button>
+            <button type="submit" disabled={searching||!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#287fbd] px-9 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#176da9] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">{searching ? (ar?"جارٍ البحث...":"Searching...") : (ar?"ابحث عن الرحلات":"Search flights")} <span aria-hidden="true">⌕</span></button>
           </div>
           {searchError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{searchError}</p>}
         </form>
