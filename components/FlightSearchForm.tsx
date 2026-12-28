@@ -178,23 +178,22 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   });
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-  return <div className="w-full bg-[#f4f6f8] pb-14 text-[#202725]">
-    <section className="relative isolate min-h-[330px] overflow-hidden bg-[#173b5b] text-white sm:min-h-[410px]">
-      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-cover bg-[center_48%]" style={{backgroundImage:"url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90')"}}/>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102d48]/90 via-[#16466b]/65 to-[#173b5b]/25"/>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#173b5b]/75 via-transparent to-[#173b5b]/10"/>
-      <div className="mx-auto flex max-w-7xl flex-col justify-center px-5 pb-28 pt-14 sm:min-h-[410px] sm:px-8 sm:pb-32">
+  return <div className="w-full overflow-hidden bg-[#eaf4fb] pb-14 text-[#202725]">
+    <section className="relative isolate min-h-[390px] overflow-hidden bg-[#7dbce4] text-white sm:min-h-[500px]">
+      <img aria-hidden="true" alt="" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90" className="absolute inset-0 h-full w-full object-cover object-center"/>
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#075184]/75 via-[#1478ad]/35 to-[#1b86bd]/10"/>
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#eaf4fb] via-[#eaf4fb]/45 to-transparent"/>
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-center px-5 pb-36 pt-16 sm:min-h-[500px] sm:px-8 sm:pb-44">
         <div className="max-w-2xl">
-          <p className="text-xs font-extrabold tracking-[.22em] text-[#f4d58f]">SAKANI · FLIGHTS</p>
-          <h2 className="mt-3 text-4xl font-black leading-[1.12] tracking-tight sm:text-6xl">{ar ? "أين تأخذك رحلتك القادمة؟" : "Where will you fly today?"}</h2>
-          <p className="mt-4 max-w-lg text-sm leading-7 text-white/90 sm:text-base">{ar ? "اكتشف وجهات جديدة، وقارن الرحلات، ودع سكني يساعدك في إتمام الحجز." : "Explore destinations, compare flights and let Sakani help you complete your booking."}</p>
-          <span className="mt-6 inline-flex rounded-full border border-white/35 bg-white/10 px-4 py-2 text-xs font-bold backdrop-blur">{ar ? "ابحث عن رحلتك دون تسجيل الدخول" : "Search flights without signing in"}</span>
+          <p className="text-xs font-extrabold tracking-[.22em] text-white drop-shadow">SAKANI · FLIGHTS</p>
+          <h2 className="mt-3 text-4xl font-black leading-[1.12] tracking-tight drop-shadow sm:text-6xl">{ar ? "إلى أين تريد السفر؟" : "Where will you fly today?"}</h2>
+          <p className="mt-4 max-w-lg text-sm leading-7 text-white drop-shadow sm:text-base">{ar ? "رحلتك تبدأ من هنا. اكتشف وجهتك القادمة مع سكني." : "Your next journey starts here. Discover the world with Sakani."}</p>
+          <span className="mt-5 inline-flex rounded-full border border-white/60 bg-white/20 px-4 py-2 text-xs font-bold text-white backdrop-blur">{ar ? "ابحث وقارن الرحلات بسهولة" : "Search and compare flights with ease"}</span>
         </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 end-0 h-24 w-2/3 bg-gradient-to-t from-[#f4f6f8] to-transparent"/>
     </section>
-    <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-3 sm:px-6">
-      <section className="overflow-visible rounded-[28px] border border-[#e7e1d5] bg-white shadow-[0_22px_60px_-28px_rgba(38,55,47,.28)]">
+    <section className="relative z-10 mx-auto -mt-28 max-w-7xl px-3 sm:-mt-32 sm:px-6">
+      <section className="overflow-visible rounded-[28px] border border-[#e0eaf0] bg-white shadow-[0_28px_70px_-30px_rgba(17,73,111,.38)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap gap-1" role="tablist" aria-label={ar ? "نوع الرحلة" : "Trip type"}>
             {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tripType===value?"bg-[#26372f] text-white shadow-sm":"text-[#65716a] hover:bg-[#f2f4f2]"}`}>{label}</button>)}
