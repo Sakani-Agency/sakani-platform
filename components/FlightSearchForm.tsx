@@ -130,7 +130,7 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       setOffers(payload.offers);
       setTestMode(payload.live_mode !== true);
       setSearchError("");
-      window.setTimeout(() => document.getElementById("flight-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      window.location.assign("/" + locale + "/flights/results");
     } catch (error) {
       setSearchError(error instanceof Error ? error.message : (ar ? "تعذر البحث عن الرحلات." : "Unable to search flights."));
     } finally {
@@ -179,14 +179,19 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
   const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
   const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   return <div className="w-full bg-[#f4f6f8] pb-14 text-[#202725]">
-    <section className="relative isolate overflow-visible bg-[#26372f] text-white">
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_12%_15%,rgba(225,197,135,.18),transparent_38%),linear-gradient(115deg,#1d3028,#344b3d_58%,#26372f)]"/>
-      <div className="mx-auto max-w-7xl px-4 pb-24 pt-9 sm:px-8 sm:pt-12">
-        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-xs font-bold tracking-[.2em] text-[#f2d28b]">SAKANI · FLIGHTS</p><h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{ar ? "اكتشف رحلتك القادمة" : "Find your next flight"}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">{ar ? "قارن خيارات السفر من وجهات متعددة، واختر الرحلة المناسبة لك مع مساعدة فريق سكني." : "Compare flight options across destinations and choose the right journey with Sakani support."}</p></div>
-          <div className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur">{ar ? "ابحث دون تسجيل الدخول" : "Search without signing in"}</div>
+    <section className="relative isolate min-h-[330px] overflow-hidden bg-[#173b5b] text-white sm:min-h-[410px]">
+      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-cover bg-[center_48%]" style={{backgroundImage:"url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90')"}}/>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102d48]/90 via-[#16466b]/65 to-[#173b5b]/25"/>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#173b5b]/75 via-transparent to-[#173b5b]/10"/>
+      <div className="mx-auto flex max-w-7xl flex-col justify-center px-5 pb-28 pt-14 sm:min-h-[410px] sm:px-8 sm:pb-32">
+        <div className="max-w-2xl">
+          <p className="text-xs font-extrabold tracking-[.22em] text-[#f4d58f]">SAKANI · FLIGHTS</p>
+          <h2 className="mt-3 text-4xl font-black leading-[1.12] tracking-tight sm:text-6xl">{ar ? "أين تأخذك رحلتك القادمة؟" : "Where will you fly today?"}</h2>
+          <p className="mt-4 max-w-lg text-sm leading-7 text-white/90 sm:text-base">{ar ? "اكتشف وجهات جديدة، وقارن الرحلات، ودع سكني يساعدك في إتمام الحجز." : "Explore destinations, compare flights and let Sakani help you complete your booking."}</p>
+          <span className="mt-6 inline-flex rounded-full border border-white/35 bg-white/10 px-4 py-2 text-xs font-bold backdrop-blur">{ar ? "ابحث عن رحلتك دون تسجيل الدخول" : "Search flights without signing in"}</span>
         </div>
       </div>
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 end-0 h-24 w-2/3 bg-gradient-to-t from-[#f4f6f8] to-transparent"/>
     </section>
     <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-3 sm:px-6">
       <section className="overflow-visible rounded-[28px] border border-[#e7e1d5] bg-white shadow-[0_22px_60px_-28px_rgba(38,55,47,.28)]">
@@ -249,6 +254,25 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
           </div>
           {searchError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{searchError}</p>}
         </form>
+      </section>
+
+      <section className="mx-auto mt-8 max-w-7xl px-3 sm:px-6">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div><p className="text-[11px] font-extrabold tracking-[.18em] text-[#9b7938]">EXPLORE WITH SAKANI</p><h3 className="mt-1 text-xl font-extrabold text-[#25332b]">{ar ? "وجهات قد تعجبك" : "Popular destinations"}</h3></div>
+          <span className="text-xs text-[#7b8580]">{ar ? "ابدأ باختيار وجهتك" : "Find your next escape"}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[
+            {code:"DXB",city:ar?"دبي":"Dubai",country:ar?"الإمارات":"United Arab Emirates",image:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=85"},
+            {code:"JED",city:ar?"جدة":"Jeddah",country:ar?"السعودية":"Saudi Arabia",image:"https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=800&q=85"},
+            {code:"IST",city:ar?"إسطنبول":"Istanbul",country:ar?"تركيا":"Türkiye",image:"https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=85"},
+            {code:"CAI",city:ar?"القاهرة":"Cairo",country:ar?"مصر":"Egypt",image:"https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=85"}
+          ].map(place=><button key={place.code} type="button" onClick={()=>{setDestination(place.city+" ("+place.code+")");window.scrollTo({top:0,behavior:"smooth"});}} className="group relative min-h-40 overflow-hidden rounded-2xl bg-[#26372f] text-start shadow-sm sm:min-h-52">
+            <img src={place.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"/>
+            <span className="absolute inset-0 bg-gradient-to-t from-[#14251e]/90 via-[#14251e]/10 to-transparent"/>
+            <span className="absolute bottom-0 start-0 p-4 text-white"><span className="block text-lg font-extrabold">{place.city}</span><span className="mt-1 block text-xs text-white/80">{place.country} · {place.code}</span></span>
+          </button>)}
+        </div>
       </section>
 
       {offers.length > 0 && <section id="flight-results" className="mt-8 scroll-mt-6" aria-live="polite">
