@@ -151,7 +151,8 @@ export default async function NewRequestPage({
     flightPrice: ["السعر المبدئي من سكني", "Preliminary Sakani price", "የሳካኒ ጊዜያዊ ዋጋ"],
     airline: ["شركة الطيران", "Airline", "አየር መንገድ"],
     flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"],
-    passengerDetails: ["بيانات المسافرين", "Passenger details", "የተጓዦች መረጃ"]
+    passengerDetails: ["بيانات المسافرين", "Passenger details", "የተጓዦች መረጃ"],
+    contactEmail: ["البريد الإلكتروني للتواصل", "Contact email", "የመገናኛ ኢሜይል"]
   };
   const prefilledDetails = Object.entries(query)
     .filter(([key, value]) => key in fieldLabels && value !== undefined)
@@ -202,16 +203,16 @@ export default async function NewRequestPage({
             </select>
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.name}
-            <input name="contact_name" required minLength={2} maxLength={120} autoComplete="name" className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20" />
+            <input name="contact_name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={query.contact_name ?? ""} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20" />
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.code}
             <input name="phone_country_code" required type="text" inputMode="tel" placeholder="+251" pattern="\+[1-9][0-9]{0,3}" className="rounded-xl border p-3" />
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.phone}
-            <input name="phone_number" required type="tel" inputMode="numeric" autoComplete="tel-national" minLength={6} maxLength={15} pattern="[0-9]{6,15}" className="rounded-xl border p-3" />
+            <input name="phone_number" required type="tel" inputMode="numeric" autoComplete="tel-national" minLength={6} maxLength={15} pattern="[0-9]{6,15}" defaultValue={query.phone_number ?? ""} className="rounded-xl border p-3" />
           </label>
           <label className="flex items-center gap-3 text-sm">
-            <input name="whatsapp_available" type="checkbox" className="h-4 w-4 accent-[#a47f37]" />
+            <input name="whatsapp_available" type="checkbox" defaultChecked={query.whatsapp === "yes"} className="h-4 w-4 accent-[#a47f37]" />
             {t.whatsapp}
           </label>
           <label className="grid gap-2 text-sm font-medium">{t.details}
