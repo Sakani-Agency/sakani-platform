@@ -1,5 +1,6 @@
 "use client";
 
+import SakaniLogo from "@/components/SakaniLogo";
 import { useEffect, useMemo, useState } from "react";
 
 type Airport = { city: string; cityAr: string; airport: string; airportAr: string; code: string; country: string; countryAr: string };
@@ -168,169 +169,45 @@ export default function FlightSearchForm({ locale }: { locale: string }) {
       <div className="flex items-center gap-3"><button type="button" aria-label={ar?"تقليل":"Decrease"} disabled={value<=min} onClick={()=>set(Math.max(min,value-1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">−</button><span className="w-4 text-center text-sm font-bold tabular-nums">{value}</span><button type="button" aria-label={ar?"زيادة":"Increase"} disabled={value>=max} onClick={()=>set(Math.min(max,value+1))} className="h-9 w-9 rounded-full border border-[#dcded8] text-lg disabled:opacity-30">+</button></div>
     </div>
   );
-  const [stopsFilter, setStopsFilter] = useState<"any" | "direct" | "one">("any");
-  const [maxPrice, setMaxPrice] = useState("");
-  const visibleOffers = sortedOffers.filter((offer) => {
-    const stops = Math.max(0, (offer.slices[0]?.segments.length ?? 1) - 1);
-    const matchesStops = stopsFilter === "any" || (stopsFilter === "direct" ? stops === 0 : stops <= 1);
-    const matchesPrice = !maxPrice || Number(offer.total_amount) <= Number(maxPrice);
-    return matchesStops && matchesPrice;
-  });
-  const formatDate = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
-  const formatTime = (value: string) => new Date(value).toLocaleTimeString(ar ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-  return <div className="w-full overflow-hidden bg-[#eaf4fb] pb-14 text-[#202725]">
-    <section className="relative isolate min-h-[340px] overflow-hidden bg-[#287fbd] text-white sm:min-h-[470px]">
-      <img aria-hidden="true" alt="" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=90" className="absolute inset-0 h-full w-full object-cover object-center"/>
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#075184]/75 via-[#1478ad]/35 to-[#1b86bd]/10"/>
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#eaf4fb] via-[#eaf4fb]/45 to-transparent"/>
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-center px-5 pb-32 pt-12 sm:min-h-[470px] sm:px-8 sm:pb-40">
-        <div className="max-w-2xl">
-          <p className="text-xs font-extrabold tracking-[.22em] text-white drop-shadow">SAKANI · FLIGHTS</p>
-          <h2 className="mt-3 max-w-xl text-3xl font-black leading-[1.12] tracking-tight drop-shadow sm:text-5xl">{ar ? "إلى أين تريد السفر؟" : "Where will you fly today?"}</h2>
-          <p className="mt-4 max-w-lg text-sm leading-7 text-white drop-shadow sm:text-base">{ar ? "رحلتك تبدأ من هنا. اكتشف وجهتك القادمة مع سكني." : "Your next journey starts here. Discover the world with Sakani."}</p>
-          <span className="mt-5 inline-flex rounded-full border border-white/60 bg-white/20 px-4 py-2 text-xs font-bold text-white backdrop-blur">{ar ? "ابحث وقارن الرحلات بسهولة" : "Search and compare flights with ease"}</span>
-        </div>
+  const tx = (a: string, e: string, m: string) => ar ? a : locale === "am" ? m : e;
+  const box = "min-w-0 rounded-xl border border-[#e3e8f3] bg-[#f7f9fd] p-3 text-xs text-[#7b879c]";
+  const input = "mt-1 w-full min-w-0 bg-transparent text-sm font-bold text-[#172554] outline-none";
+  const resize = (list: number[], n: number, fill: number) => Array.from({ length: n }, (_, i) => list[i] ?? fill);
+  const ages = (list: number[], set: (v: number[]) => void, choices: number[], label: string) => list.map((age, i) =>
+    <label key={label + i} className={box}>{label} {i + 1}<select className={input} value={age} onChange={e => set(list.map((v, j) => j === i ? Number(e.target.value) : v))}>{choices.map(c => <option key={c} value={c}>{c}</option>)}</select></label>);
+  return <div dir={ar ? "rtl" : "ltr"} className="w-full bg-[#eef1fa] pb-8 text-[#172554]">
+    <div className="bg-gradient-to-b from-[#2f64b0] to-[#6f9fd8] px-5 pb-20 pt-5 text-white">
+      <div className="mx-auto max-w-md">
+        <SakaniLogo locale={locale} />
+        <h2 className="mt-4 text-3xl font-extrabold">{tx("إلى أين ستسافر اليوم؟", "Where will you fly today?", "ዛሬ ወዴት ይበራሉ?")}</h2>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto mt-3 h-28 w-28 -rotate-45 fill-white"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
       </div>
-    </section>
-    <section className="relative z-10 mx-auto -mt-24 max-w-7xl px-3 sm:-mt-32 sm:px-6">
-      <section className="overflow-visible rounded-[24px] border border-[#e0eaf0] bg-white shadow-[0_24px_60px_-30px_rgba(17,73,111,.38)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap gap-1" role="tablist" aria-label={ar ? "نوع الرحلة" : "Trip type"}>
-            {([["round",ar?"ذهاب وعودة":"Round trip"],["oneway",ar?"ذهاب فقط":"One way"],["multi",ar?"متعدد المدن":"Multi-city"]] as [TripType,string][]).map(([value,label])=><button key={value} type="button" role="tab" aria-selected={tripType===value} onClick={()=>setTripType(value)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${tripType===value?"bg-[#26372f] text-white shadow-sm":"text-[#65716a] hover:bg-[#f2f4f2]"}`}>{label}</button>)}
-          </div>
-          <span className="text-xs text-[#7b8580]">{ar ? "أسعار وتوفر مبدئيان حتى تأكيد سكني" : "Fares and availability are preliminary until confirmed"}</span>
-        </div>
-
-        <form onSubmit={searchFlights} className="p-4 sm:p-6">
-          <input type="hidden" name="service" value="travel"/><input type="hidden" name="tripType" value={tripType}/>
-          <div className="grid grid-cols-[minmax(0,1fr)_34px_minmax(0,1fr)] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)] sm:gap-3">
-            <div className="min-w-0">{field("origin",origin,setOrigin,ar?"مدينة المغادرة":"Leaving from",originMatches)}</div>
-            <button type="button" aria-label={ar?"تبديل مدينتي المغادرة والوصول":"Swap departure and arrival"} onClick={()=>{setOrigin(destination);setDestination(origin);}} className="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe4e3] bg-[#f5f9fc] text-lg text-[#287fbd] shadow-sm transition hover:border-[#8ebbd8] hover:bg-[#edf6fc] sm:h-10 sm:w-10 sm:text-xl">⇄</button>
-            <div className="min-w-0">{field("destination",destination,setDestination,ar?"مدينة الوصول":"Going to",destinationMatches)}</div>
-          </div>
-
-          {tripType !== "multi" ? <div className={`mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3 ${tripType==="round"?"lg:grid-cols-3":"sm:grid-cols-2"}`}>
-            <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"تاريخ المغادرة":"DEPARTURE"}<span className="relative flex min-h-[54px] items-center justify-between rounded-xl border border-[#dfe4e3] bg-white px-3.5"><span className="text-sm font-medium text-[#27342d]">{depart ? formatDate(depart) : (ar?"اختر تاريخ المغادرة":"Select departure date")}</span><span className="text-lg text-[#718078]">▦</span><input name="depart" required type="date" dir="ltr" lang="en" min={today} value={depart} onChange={e=>setDepart(e.target.value)} aria-label={ar?"تاريخ المغادرة":"Departure date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>
-            {tripType==="round" && <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"تاريخ العودة":"RETURN"}<span className="relative flex min-h-[54px] items-center justify-between rounded-xl border border-[#dfe4e3] bg-white px-3.5"><span className="text-sm font-medium text-[#27342d]">{returnDate ? formatDate(returnDate) : (ar?"اختر تاريخ العودة":"Select return date")}</span><span className="text-lg text-[#718078]">▦</span><input name="return" required type="date" dir="ltr" lang="en" min={depart || today} value={returnDate} onChange={e=>setReturnDate(e.target.value)} aria-label={ar?"تاريخ العودة":"Return date"} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></span></label>}
-            <details className="group relative">
-              <summary className="grid min-h-[54px] cursor-pointer list-none content-center gap-1 rounded-xl border border-[#dfe4e3] bg-white px-3.5 text-xs font-bold text-[#59655e]"><span>{ar?"المسافرون ودرجة السفر":"TRAVELLERS & CLASS"}</span><span className="text-sm font-semibold text-[#27342d]">{totalPassengers} {ar?"مسافر":"travellers"} · {cabin==="economy"?(ar?"اقتصادية":"Economy"):cabin==="business"?(ar?"رجال الأعمال":"Business"):cabin==="first"?(ar?"الأولى":"First"): (ar?"اقتصادية مميزة":"Premium economy")} <span className="float-end text-[#8a958e]">⌄</span></span></summary>
-              <div className="absolute end-0 top-full z-40 mt-2 w-[min(340px,calc(100vw-40px))] rounded-2xl border border-[#e1e5e7] bg-white p-4 shadow-2xl">
-                <div className="divide-y divide-[#edf0f1]">
-                  {counter(ar?"بالغون":"Adults",ar?"12 سنة فأكثر":"12 years and above",adults,setAdults,1,9)}
-                  {counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,(n)=>{setChildren(n);setChildAges(old=>Array.from({length:n},(_,i)=>old[i]??0));},0,8)}
-                  {counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,(n)=>{setInfants(n);setInfantAges(old=>Array.from({length:n},(_,i)=>old[i]??-1));},0,adults)}
-                </div>
-                <label className="mt-3 grid gap-2 border-t border-[#edf0f1] pt-3 text-xs font-bold text-[#59655e]">{ar?"درجة السفر":"CABIN CLASS"}<select value={cabin} onChange={e=>setCabin(e.target.value)} className="rounded-lg border border-[#dfe4e3] bg-white p-3 text-sm font-normal"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
-                <button type="button" onClick={e=>{const details=e.currentTarget.closest("details");details?.removeAttribute("open");}} className="mt-3 w-full rounded-lg bg-[#26372f] py-2.5 text-sm font-bold text-white">{ar?"تم":"Done"}</button>
-              </div>
-              <input type="hidden" name="passengers" value={totalPassengers}/><input type="hidden" name="adults" value={adults}/><input type="hidden" name="children" value={children}/><input type="hidden" name="infants" value={infants}/>
-            </details>
-          </div> : <div className="mt-4 grid gap-3">
-            <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"تاريخ الرحلة الأولى":"FIRST FLIGHT DATE"}<input required type="date" min={today} name="depart" value={depart} onChange={e=>setDepart(e.target.value)} className="rounded-xl border border-[#dfe4e3] bg-white p-3.5 text-sm font-normal"/></label>
-            {segments.map((segment,i)=><div key={i} className="grid gap-3 rounded-xl border border-[#e7ebea] bg-[#fafbfa] p-3 sm:grid-cols-[1fr_1fr_180px]">
-              <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?`المغادرة — الرحلة ${i+2}`:`FROM — FLIGHT ${i+2}`}<input required name={`origin_${i+2}`} value={segment.origin} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,origin:e.target.value}:s))} placeholder={ar?"مدينة المغادرة":"Departure city"} className="rounded-lg border border-[#dfe4e3] bg-white p-3 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"مدينة الوصول":"TO"}<input required name={`destination_${i+2}`} value={segment.destination} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,destination:e.target.value}:s))} placeholder={ar?"مدينة الوصول":"Arrival city"} className="rounded-lg border border-[#dfe4e3] bg-white p-3 text-sm font-normal"/></label>
-              <label className="grid gap-2 text-xs font-bold text-[#59655e]">{ar?"التاريخ":"DATE"}<input required type="date" min={today} name={`depart_${i+2}`} value={segment.date} onChange={e=>setSegments(old=>old.map((s,j)=>j===i?{...s,date:e.target.value}:s))} className="rounded-lg border border-[#dfe4e3] bg-white p-3 text-sm font-normal"/></label>
-            </div>)}
-            <button type="button" disabled={segments.length>=4} onClick={()=>setSegments(old=>[...old,{origin:"",destination:"",date:""}])} className="justify-self-start rounded-lg border border-[#c6a45b] px-4 py-2 text-sm font-bold text-[#26372f] disabled:opacity-40">＋ {ar?"إضافة رحلة":"Add another flight"}</button>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <details className="group rounded-xl border border-[#dfe4e3] bg-white p-3">
-                <summary className="cursor-pointer list-none text-xs font-bold text-[#59655e]">{ar?"المسافرون":"TRAVELLERS"} · <span className="text-sm text-[#27342d]">{totalPassengers}</span> <span className="float-end">⌄</span></summary>
-                <div className="mt-2 divide-y divide-[#edf0f1]">{counter(ar?"بالغون":"Adults",ar?"12 سنة فأكثر":"12 years and above",adults,setAdults,1,9)}{counter(ar?"أطفال":"Children",ar?"من 2 إلى 11 سنة":"Ages 2–11",children,(n)=>{setChildren(n);setChildAges(old=>Array.from({length:n},(_,i)=>old[i]??0));},0,8)}{counter(ar?"رضع":"Infants",ar?"أقل من سنتين":"Under 2 years",infants,(n)=>{setInfants(n);setInfantAges(old=>Array.from({length:n},(_,i)=>old[i]??-1));},0,adults)}</div>
-              </details>
-              <label className="grid gap-2 rounded-xl border border-[#dfe4e3] bg-white p-3 text-xs font-bold text-[#59655e]">{ar?"درجة السفر":"CABIN CLASS"}<select name="cabin" value={cabin} onChange={e=>setCabin(e.target.value)} className="rounded-lg border border-[#dfe4e3] bg-white p-2.5 text-sm font-normal"><option value="economy">{ar?"اقتصادية":"Economy"}</option><option value="premium-economy">{ar?"اقتصادية مميزة":"Premium economy"}</option><option value="business">{ar?"رجال الأعمال":"Business"}</option><option value="first">{ar?"الأولى":"First class"}</option></select></label>
-            </div>
-          </div>}
-
-          {(children > 0 || infants > 0) && <div className="mt-4 grid gap-3 rounded-xl border border-[#e6dfd1] bg-[#faf9f5] p-4 sm:grid-cols-2">
-            {childAges.map((age,i)=><label key={"child-"+i} className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"عمر الطفل":"Child age"} {i+1}<select required value={age || ""} onChange={e=>setChildAges(old=>old.map((v,j)=>j===i?Number(e.target.value):v))} className="rounded-lg border border-[#ded8ca] bg-white p-3 text-sm"><option value="">{ar?"اختر العمر":"Select age"}</option>{Array.from({length:10},(_,j)=>j+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>)}
-            {infantAges.map((age,i)=><label key={"infant-"+i} className="grid gap-2 text-xs font-bold text-[#58625c]">{ar?"عمر الرضيع":"Infant age"} {i+1}<select required value={age < 0 ? "" : age} onChange={e=>setInfantAges(old=>old.map((v,j)=>j===i?Number(e.target.value):v))} className="rounded-lg border border-[#ded8ca] bg-white p-3 text-sm"><option value="">{ar?"اختر العمر":"Select age"}</option><option value="0">{ar?"أقل من سنة":"Under 1 year"}</option><option value="1">1</option></select></label>)}
-          </div>}
-
-          <div className="mt-5 flex flex-col items-stretch gap-3 border-t border-[#edf0f1] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-5 text-[#7a8580]">{ar?"لا تحتاج إلى تسجيل الدخول للبحث عن الرحلات.":"No sign-in is required to search flights."}</p>
-            <button type="submit" disabled={searching||!origin.trim()||!destination.trim()||!depart||tripType==="round"&&!returnDate||totalPassengers>9} className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#287fbd] px-9 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#176da9] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">{searching ? (ar?"جارٍ البحث...":"Searching...") : (ar?"ابحث عن الرحلات":"Search flights")} <span aria-hidden="true">⌕</span></button>
-          </div>
-          {searchError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{searchError}</p>}
-        </form>
-      </section>
-
-      <section className="mx-auto mt-8 max-w-7xl px-3 sm:px-6">
-        <div className="mb-4 flex items-end justify-between gap-3">
-          <div><p className="text-[11px] font-extrabold tracking-[.18em] text-[#9b7938]">EXPLORE WITH SAKANI</p><h3 className="mt-1 text-xl font-extrabold text-[#25332b]">{ar ? "وجهات قد تعجبك" : "Popular destinations"}</h3></div>
-          <span className="text-xs text-[#7b8580]">{ar ? "ابدأ باختيار وجهتك" : "Find your next escape"}</span>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            {code:"DXB",city:ar?"دبي":"Dubai",country:ar?"الإمارات":"United Arab Emirates",image:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=85"},
-            {code:"JED",city:ar?"جدة":"Jeddah",country:ar?"السعودية":"Saudi Arabia",image:"https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=800&q=85"},
-            {code:"IST",city:ar?"إسطنبول":"Istanbul",country:ar?"تركيا":"Türkiye",image:"https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=85"},
-            {code:"CAI",city:ar?"القاهرة":"Cairo",country:ar?"مصر":"Egypt",image:"https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=85"}
-          ].map(place=><button key={place.code} type="button" onClick={()=>{setDestination(place.city+" ("+place.code+")");window.scrollTo({top:0,behavior:"smooth"});}} className="group relative min-h-40 overflow-hidden rounded-2xl bg-[#26372f] text-start shadow-sm sm:min-h-52">
-            <img src={place.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"/>
-            <span className="absolute inset-0 bg-gradient-to-t from-[#14251e]/90 via-[#14251e]/10 to-transparent"/>
-            <span className="absolute bottom-0 start-0 p-4 text-white"><span className="block text-lg font-extrabold">{place.city}</span><span className="mt-1 block text-xs text-white/80">{place.country} · {place.code}</span></span>
-          </button>)}
-        </div>
-      </section>
-
-      {offers.length > 0 && <section id="flight-results" className="mt-8 scroll-mt-6" aria-live="polite">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-xs font-bold tracking-widest text-[#9b7938]">{ar?"نتائج البحث":"SEARCH RESULTS"}</p><h3 className="mt-1 text-xl font-extrabold">{ar?"الرحلات المتاحة":"Available flights"} <span className="text-base font-semibold text-[#7b8580]">({visibleOffers.length})</span></h3><p className="mt-1 text-sm text-[#718078]">{origin.split("(")[0].trim()} → {destination.split("(")[0].trim()} · {formatDate(depart)} {tripType==="round" ? "· "+formatDate(returnDate) : ""}</p></div>
-          <label className="flex items-center gap-2 text-xs font-bold text-[#59655e]">{ar?"ترتيب حسب":"Sort by"}<select value={sortBy} onChange={e=>setSortBy(e.target.value as "price" | "departure")} className="rounded-lg border border-[#dfe4e3] bg-white px-3 py-2.5 text-sm"><option value="price">{ar?"أقل سعر":"Lowest price"}</option><option value="departure">{ar?"وقت المغادرة":"Departure time"}</option></select></label>
-        </div>
-        <div className="grid gap-4 lg:grid-cols-[230px_1fr]">
-          <aside className="h-fit rounded-xl border border-[#e1e5e7] bg-white p-4">
-            <h4 className="font-extrabold">{ar?"تصفية النتائج":"Filter results"}</h4>
-            <div className="mt-4 border-t border-[#edf0f1] pt-4">
-              <p className="mb-3 text-sm font-bold">{ar?"عدد التوقفات":"Stops"}</p>
-              <div className="grid gap-2 text-sm">
-                {([["any",ar?"كل الرحلات":"Any"],["direct",ar?"مباشرة فقط":"Nonstop only"],["one",ar?"توقف واحد كحد أقصى":"Up to 1 stop"]] as ["any"|"direct"|"one",string][]).map(([value,label])=><label key={value} className="flex cursor-pointer items-center gap-2"><input type="radio" name="stops" checked={stopsFilter===value} onChange={()=>setStopsFilter(value)} className="accent-[#26372f]"/>{label}</label>)}
-              </div>
-            </div>
-            <div className="mt-4 border-t border-[#edf0f1] pt-4">
-              <label className="grid gap-2 text-sm font-bold">{ar?"أقصى سعر":"Maximum price"}<input type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder={ar?"بلا حد":"No limit"} className="w-full rounded-lg border border-[#dfe4e3] p-2.5 text-sm font-normal"/></label>
-            </div>
-            <button type="button" onClick={()=>{setStopsFilter("any");setMaxPrice("");}} className="mt-4 text-xs font-bold text-[#80652f] underline">{ar?"مسح الفلاتر":"Clear filters"}</button>
-          </aside>
-          <div className="grid content-start gap-3">
-            {testMode && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{ar?"هذه نتائج بيئة الاختبار وليست أسعار حجز مباشرة.":"These are test-environment results, not live booking fares."}</p>}
-            {visibleOffers.map(offer=><article key={offer.id} className="overflow-hidden rounded-2xl border border-[#e7e1d5] bg-white shadow-[0_12px_34px_-24px_rgba(38,55,47,.35)] transition hover:border-[#b8c4b9] hover:shadow-[0_16px_38px_-24px_rgba(38,55,47,.35)]">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f1] px-4 py-3">
-                <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f3ead4] text-sm font-extrabold text-[#26372f]">{offer.owner.name.slice(0,2).toUpperCase()}</span><div><p className="text-sm font-extrabold">{offer.owner.name}</p><p className="text-xs text-[#7b8580]">{ar?"شركة الطيران":"Airline"}</p></div></div>
-                <span className="rounded-full bg-[#f5f7f5] px-3 py-1.5 text-xs font-semibold text-[#5d6b62]">{Math.max(0,(offer.slices[0]?.segments.length ?? 1)-1)===0?(ar?"مباشرة":"Nonstop"):(ar?"توقف":"Stopover")}</span>
-              </div>
-              <div className="grid gap-4 p-4 sm:grid-cols-[1fr_190px] sm:items-center">
-                <div className="grid gap-3 sm:grid-cols-[1fr_1.2fr_1fr] sm:items-center">
-                  {offer.slices[0]?.segments.length ? <>
-                    <div><p className="text-2xl font-extrabold tabular-nums">{formatTime(offer.slices[0].segments[0].departing_at)}</p><p className="mt-1 text-sm font-bold">{offer.slices[0].segments[0].origin.iata_code || origin.match(/[A-Z]{3}/)?.[0]}</p><p className="text-xs text-[#7b8580]">{formatDate(offer.slices[0].segments[0].departing_at.slice(0,10))}</p></div>
-                    <div className="px-2 text-center"><p className="text-xs text-[#7b8580]">{offer.slices[0].segments.length===1?(ar?"رحلة مباشرة":"Direct flight"):(ar?`${offer.slices[0].segments.length-1} توقف`:`${offer.slices[0].segments.length-1} stop(s)`)}</p><div className="relative my-2 h-px bg-[#cbd4ce]"><span className="absolute start-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#87988c] bg-white"/></div><p className="text-xs text-[#7b8580]">{ar?"تفاصيل المدة حسب المقاطع":"Segment details below"}</p></div>
-                    <div className="sm:text-end"><p className="text-2xl font-extrabold tabular-nums">{formatTime(offer.slices[0].segments[offer.slices[0].segments.length-1].arriving_at)}</p><p className="mt-1 text-sm font-bold">{offer.slices[0].segments[offer.slices[0].segments.length-1].destination.iata_code || destination.match(/[A-Z]{3}/)?.[0]}</p><p className="text-xs text-[#7b8580]">{formatDate(offer.slices[0].segments[offer.slices[0].segments.length-1].arriving_at.slice(0,10))}</p></div>
-                  </> : <p className="text-sm text-[#7b8580]">{ar?"تفاصيل الرحلة غير متاحة":"Flight details unavailable"}</p>}
-                </div>
-                <div className="border-t border-[#edf0f1] pt-3 sm:border-s sm:border-t-0 sm:pt-0 sm:ps-4">
-                  <p className="text-xs text-[#7b8580]">{ar?"السعر الإجمالي":"Total price"}</p>
-                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#26372f]">{Number(offer.total_amount).toLocaleString(ar?"ar-EG":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} <span className="text-sm">{offer.total_currency}</span></p>
-                  <p className="mt-1 text-[11px] text-[#9b7938]">{ar?"السعر المبدئي من سكني":"Preliminary Sakani fare"}</p>
-                  <button type="button" onClick={() => { sessionStorage.setItem("sakani-flight-selected-offer", offer.id); window.location.assign("/" + locale + "/flights/passengers"); }} className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-[#26372f] px-4 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#3c5146]">{ar?"اختيار الرحلة":"Select flight"} →</button>
-                </div>
-              </div>
-              <details className="border-t border-[#edf0f1] px-4 py-3">
-                <summary className="cursor-pointer text-xs font-bold text-[#5f6d64]">{ar?"عرض تفاصيل الرحلة":"View flight details"}</summary>
-                <div className="mt-3 grid gap-2">
-                  {offer.slices.map((slice,i)=><div key={i} className="rounded-lg bg-[#f7f8f7] p-3">{slice.segments.map((seg,j)=><div key={j} className="flex flex-wrap items-center justify-between gap-2 py-1 text-xs text-[#59655e]"><span>{seg.operating_carrier?.name||offer.owner.name} · {seg.marketing_carrier_flight_number||""}</span><span>{formatTime(seg.departing_at)} → {formatTime(seg.arriving_at)}</span></div>)}</div>)}
-                </div>
-              </details>
-            </article>)}
-            {visibleOffers.length===0 && <div className="rounded-xl border border-dashed border-[#cbd4ce] bg-white p-8 text-center"><p className="font-bold">{ar?"لا توجد نتائج تطابق الفلاتر":"No flights match these filters"}</p><button type="button" onClick={()=>{setStopsFilter("any");setMaxPrice("");}} className="mt-2 text-sm font-bold text-[#80652f] underline">{ar?"إظهار كل الرحلات":"Show all flights"}</button></div>}
-          </div>
-        </div>
-      </section>}
-
-      <div className="mt-6 grid gap-3 rounded-xl border border-[#e1e5e7] bg-white p-4 sm:grid-cols-3">
-        {[{n:"01",a:"أرسل تفاصيل الرحلة",e:"Send your itinerary",d:"المسار والتواريخ وعدد المسافرين"},{n:"02",a:"نراجع السعر والتوفر",e:"We verify fare and availability",d:"يتحقق فريق سكني من العرض قبل التأكيد"},{n:"03",a:"أكد وادفع لسكني",e:"Confirm and pay Sakani",d:"تستلم عرض السعر النهائي قبل التحويل"}].map((s)=><div key={s.n} className="flex gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f3ead4] text-xs font-extrabold text-[#26372f]">{s.n}</span><div><p className="text-sm font-bold">{ar?s.a:s.e}</p><p className="mt-1 text-xs leading-5 text-[#7b8580]">{s.d}</p></div></div>)}
+    </div>
+    <form onSubmit={searchFlights} className="relative mx-auto -mt-14 grid max-w-md gap-3 rounded-3xl bg-white p-4 shadow-lg">
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#eef1fa] p-1">
+        {([["round", tx("ذهاب وعودة", "Round trip", "ደርሶ መልስ")], ["oneway", tx("ذهاب", "One way", "አንድ መንገድ")], ["multi", tx("عدة مدن", "Multi-city", "ብዙ ከተሞች")]] as const).map(([k, l]) => <button type="button" key={k} onClick={() => setTripType(k as TripType)} className={"rounded-lg py-2 text-xs font-bold " + (tripType === k ? "bg-white shadow" : "")}>{l}</button>)}
       </div>
-      <p className="mt-4 text-center text-xs leading-6 text-[#7b8580]">{ar?"لا يتم إصدار التذكرة تلقائياً. يراجع فريق سكني الطلب ويؤكد السعر والتوفر، ثم يرسل تعليمات الدفع وإصدار التذكرة.":"Tickets are not issued automatically. Sakani reviews the request, confirms fare and availability, then provides payment and ticketing instructions."}</p>
-    </section>
+      {field("origin", origin, setOrigin, tx("من", "From", "ከ"), originMatches)}
+      <button type="button" aria-label={tx("تبديل", "Swap", "ቀይር")} onClick={() => { setOrigin(destination); setDestination(origin); }} className="mx-auto -my-2 h-9 w-9 rounded-full bg-[#eef1fa] font-bold">⇅</button>
+      {field("destination", destination, setDestination, tx("إلى", "To", "ወደ"), destinationMatches)}
+      <div className="grid grid-cols-2 gap-3">
+        <label className={box}>{tx("المغادرة", "Departure", "መነሻ")}<input required type="date" min={today} value={depart} onChange={e => setDepart(e.target.value)} className={input} /></label>
+        {tripType === "round" && <label className={box}>{tx("العودة", "Return", "መመለሻ")}<input required type="date" min={depart || today} value={returnDate} onChange={e => setReturnDate(e.target.value)} className={input} /></label>}
+        <label className={box}>{tx("الدرجة", "Class", "ክፍል")}<select value={cabin} onChange={e => setCabin(e.target.value)} className={input}><option value="economy">{tx("اقتصادية", "Economy", "ኢኮኖሚ")}</option><option value="premium-economy">{tx("اقتصادية مميزة", "Premium economy", "ፕሪሚየም")}</option><option value="business">{tx("رجال الأعمال", "Business", "ቢዝነስ")}</option><option value="first">{tx("الأولى", "First", "አንደኛ")}</option></select></label>
+      </div>
+      {tripType === "multi" && <>{segments.map((s, i) => <div key={i} className="grid grid-cols-3 gap-2">{(["origin", "destination", "date"] as const).map(k => <input key={k} required aria-label={k} type={k === "date" ? "date" : "text"} placeholder={k === "origin" ? tx("من (ADD)", "From (ADD)", "ከ") : tx("إلى (DXB)", "To (DXB)", "ወደ")} value={s[k]} onChange={e => setSegments(segments.map((x, j) => j === i ? { ...x, [k]: e.target.value } : x))} className={box} />)}</div>)}
+        {segments.length < 4 && <button type="button" onClick={() => setSegments([...segments, { origin: "", destination: "", date: "" }])} className="text-xs font-bold">+ {tx("رحلة أخرى", "Add flight", "በረራ ጨምር")}</button>}</>}
+      <details className={box}><summary className="cursor-pointer font-bold text-[#172554]">{totalPassengers} {tx("مسافر", "travellers", "ተጓዦች")}</summary>
+        {counter(tx("بالغون", "Adults", "አዋቂዎች"), "12+", adults, setAdults, 1, 9 - children - infants)}
+        {counter(tx("أطفال", "Children", "ልጆች"), "2-11", children, n => { setChildren(n); setChildAges(resize(childAges, n, 7)); }, 0, 9 - adults - infants)}
+        {counter(tx("رضّع", "Infants", "ሕፃናት"), "0-1", infants, n => { setInfants(n); setInfantAges(resize(infantAges, n, 1)); }, 0, Math.min(adults, 9 - adults - children))}
+        <div className="grid grid-cols-2 gap-2">{ages(childAges, setChildAges, [2,3,4,5,6,7,8,9,10,11], tx("عمر الطفل", "Child age", "የልጅ ዕድሜ"))}{ages(infantAges, setInfantAges, [0,1], tx("عمر الرضيع", "Infant age", "የሕፃን ዕድሜ"))}</div>
+      </details>
+      {searchError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{searchError}</p>}
+      <button disabled={searching} className="rounded-2xl bg-[#3b4a9f] py-4 text-sm font-extrabold text-white disabled:opacity-60">{searching ? tx("جارٍ البحث…", "Searching…", "በመፈለግ ላይ…") : tx("ابحث عن رحلات", "Search flights", "በረራ ፈልግ")}</button>
+    </form>
+    <div className="mx-auto mt-6 max-w-md px-4"><h3 className="mb-3 font-extrabold">{tx("وجهات رائجة", "Popular destinations", "ታዋቂ መዳረሻዎች")}</h3>
+      <div className="grid grid-cols-2 gap-3">{([["DXB", tx("دبي", "Dubai", "ዱባይ"), "from-[#7fc0e8] to-[#1d5c8f]"], ["JED", tx("جدة", "Jeddah", "ጅዳ"), "from-[#f3b56b] to-[#a84f24]"]] as const).map(([code, name, g]) => <button type="button" key={code} onClick={() => setDestination(code)} className={"flex h-40 flex-col justify-between rounded-2xl bg-gradient-to-b p-3 text-start text-white " + g}><span className="font-extrabold">{name}<small className="block">{code}</small></span><span className="rounded-lg bg-[#3b4a9f] py-2 text-center text-xs font-bold">{tx("احجز رحلة", "Book flight", "በረራ ያስይዙ")}</span></button>)}</div>
+    </div>
   </div>;
 }
