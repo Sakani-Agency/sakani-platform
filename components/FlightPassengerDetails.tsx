@@ -1,5 +1,8 @@
 "use client";
 
+import { startTransition } from "react";
+import { submitBookingRequest } from "@/app/[locale]/requests/actions";
+
 import { useEffect, useMemo, useState } from "react";
 
 type Segment = { departing_at: string; arriving_at: string; operating_carrier?: { name?: string }; origin?: { iata_code?: string }; destination?: { iata_code?: string } };
@@ -74,22 +77,12 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
       "Passport expiry: " + p.passportExpiry, "Email: " + p.email, "Phone: " + p.phone,
       "Frequent flyer: " + p.frequentFlyer, "Special assistance: " + p.assistance
     ].join("\n")).join("\n\n");
-    const params = new URLSearchParams({
-      service: "travel",
-      flightOffer: offer.id,
-      flightPrice: offer.total_amount + " " + offer.total_currency,
-      airline: offer.owner.name,
-      flightRoute,
-      passengers: String(travellers.length),
-      cabin: state.search.cabin_class,
-      passengerDetails: passengerText,
-      contact_name: contactName,
-      phone_country_code: countryCode,
-      phone_number: contactPhone,
-      contactEmail,
-      whatsapp: whatsapp ? "yes" : "no"
-    });
-    window.location.assign("/" + locale + "/requests/new?" + params.toString());
+    // Passport data is posted in the request body, never placed in the URL.
+    const details = [offer.owner.name, offer.total_amount + " " + offer.total_currency, flightRoute, "Offer: " + offer.id, "Cabin: " + state.search.cabin_class, "Contact email: " + contactEmail, passengerText].join("\n");
+    if (details.length > 5000) { setError(t("البيانات طويلة جداً. اختصر الملاحظات أو قسّم المسافرين على طلبين.", "Too much data. Shorten notes or split into two requests.", "መረጃው በጣም ረጅም ነው።")); return; }
+    const data = new FormData();
+    Object.entries({ locale, service_key: "travel", contact_name: contactName, phone_country_code: countryCode, phone_number: contactPhone, whatsapp_available: whatsapp ? "on" : "", details }).forEach(([k, v]) => data.set(k, v));
+    startTransition(() => submitBookingRequest(data));
   };
 
   const inputClass = "w-full rounded-xl border border-[#e5dfd3] bg-[#fffefa] px-4 py-3.5 text-sm outline-none transition placeholder:text-[#9aa198] focus:border-[#9b7938] focus:ring-4 focus:ring-[#9b7938]/10";
