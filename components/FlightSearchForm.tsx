@@ -277,11 +277,11 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
         <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-2xl border" style={{ borderColor: LINE }}>
           <div className="px-4 py-3">
             <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("المغادرة", "Departure", "መነሻ")}</p>
-            <input type="date" min={today} value={departDate} onChange={(e) => setDepartDate(e.target.value)} style={inputStyle} />
+            <input type="date" lang="en-GB" dir="ltr" min={today} value={departDate} onChange={(e) => setDepartDate(e.target.value)} style={{ ...inputStyle, direction: "ltr", textAlign: "left" }} />
           </div>
           {tripType === "round" ? <div className="border-s px-4 py-3" style={{ borderColor: LINE }}>
             <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("العودة", "Return", "መመለሻ")}</p>
-            <input type="date" min={departDate || today} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} style={inputStyle} />
+            <input type="date" lang="en-GB" dir="ltr" min={departDate || today} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} style={{ ...inputStyle, direction: "ltr", textAlign: "left" }} />
           </div> : <div />}
         </div>
         <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-2xl border" style={{ borderColor: LINE }}>
