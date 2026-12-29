@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import SakaniLogo from "@/components/SakaniLogo";
 
 type Locale = "ar" | "en" | "am";
 type TripType = "round" | "oneway";
-
-type SearchPayload = {
+export type SearchPayload = {
   tripType: TripType;
   origin: string;
   destination: string;
@@ -15,29 +14,30 @@ type SearchPayload = {
   cabin: string;
   adults: number;
 };
-
-type Props = {
-  locale?: Locale;
-  onSearch?: (payload: SearchPayload) => void;
+type Props = { locale?: Locale; onSearch?: (payload: SearchPayload) => void };
+type Place = { city: string; airport: string; code: string; country?: string };
+type Offer = { id: string; total_amount: string; total_currency: string; owner: { name: string }; slices: unknown[] };
+type StoredSearch = {
+  offers: Offer[];
+  liveMode: boolean;
+  search: {
+    slices: { origin: string; destination: string; departure_date: string }[];
+    passengers: { type: "adult" }[];
+    cabin_class: string;
+  };
+  summary: {
+    origin: string; destination: string; depart: string; returnDate: string;
+    tripType: string; adults: number; children: number; infants: number; cabin: string;
+  };
 };
 
-const C = {
-  navy: "#172554",
-  blue: "#3b4a9f",
-  sky: "#2f64b0",
-  skyLight: "#6f9fd8",
-  muted: "#7b879c",
-  line: "#e3e8f3",
-  bg: "#eef1fa",
-};
-
-const heroBg: CSSProperties = {
-  background: `linear-gradient(180deg, ${C.sky} 0%, ${C.skyLight} 100%)`,
-};
-
+const BLUE = "#2f64b0";
+const NAVY = "#172554";
+const MUTED = "#6b7a94";
+const LINE = "#e6eaf2";
 const destinations = [
-  { code: "DXB", ar: "دبي", en: "Dubai", am: "ዱባይ", bg: "linear-gradient(160deg,#7fc0e8,#1d5c8f)" },
-  { code: "JED", ar: "جدة", en: "Jeddah", am: "ጅዳ", bg: "linear-gradient(160deg,#f3b56b,#a84f24)" },
+  { code: "DXB", ar: "دبي", en: "Dubai", am: "ዱባይ", from: "#7fc0e8", to: "#1d5c8f" },
+  { code: "JED", ar: "جدة", en: "Jeddah", am: "ጅዳ", from: "#f3b56b", to: "#a84f24" },
 ];
 
 export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
@@ -45,151 +45,257 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
   const am = locale === "am";
   const t = (a: string, e: string, m: string) => (ar ? a : am ? m : e);
   const dir = ar ? "rtl" : "ltr";
-
   const [tripType, setTripType] = useState<TripType>("round");
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
+  const [originCode, setOriginCode] = useState("");
+  const [destinationCode, setDestinationCode] = useState("");
   const [departDate, setDepartDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [cabin, setCabin] = useState("economy");
   const [adults, setAdults] = useState(1);
+  const [originPlaces, setOriginPlaces] = useState<Place[]>([]);
+  const [destinationPlaces, setDestinationPlaces] = useState<Place[]>([]);
+  const [activeField, setActiveField] = useState<"origin" | "destination" | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function submit(e: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!activeField) return;
+    const query = activeField === "origin" ? origin : destination;
+    if (query.trim().length < 2) {
+      if (activeField === "origin") setOriginPlaces([]);
+      else setDestinationPlaces([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch("/api/flights/places?q=" + encodeURIComponent(query.trim()), {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const data = await response.json();
+        const places = Array.isArray(data.places) ? data.places as Place[] : [];
+        if (activeField === "origin") setOriginPlaces(places);
+        else setDestinationPlaces(places);
+      } catch (cause) {
+        if (!(cause instanceof DOMException && cause.name === "AbortError")) {
+          if (activeField === "origin") setOriginPlaces([]);
+          else setDestinationPlaces([]);
+        }
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [origin, destination, activeField]);
+
+  const today = new Date().toISOString().slice(0, 10);
+  const inputStyle: CSSProperties = {
+    width: "100%", minWidth: 0, border: "none", outline: "none",
+    background: "transparent", color: NAVY, fontSize: 16, fontWeight: 700,
+    textAlign: ar ? "right" : "left", padding: 0,
+  };
+
+  function choosePlace(field: "origin" | "destination", place: Place) {
+    const label = place.city || place.airport || place.code;
+    if (field === "origin") {
+      setOrigin(label + " · " + place.code);
+      setOriginCode(place.code);
+      setOriginPlaces([]);
+    } else {
+      setDestination(label + " · " + place.code);
+      setDestinationCode(place.code);
+      setDestinationPlaces([]);
+    }
+    setActiveField(null);
+  }
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     if (!origin.trim() || !destination.trim() || !departDate) {
       setError(t("اكتب مدينة الانطلاق والوصول وتاريخ المغادرة.", "Enter origin, destination and departure date.", "መነሻ፣ መድረሻና የመነሻ ቀን ያስገቡ።"));
+      return;
+    }
+    if (!originCode || !destinationCode) {
+      setError(t("اختر مطاراً أو مدينة من قائمة الاقتراحات لكلا الحقلين.", "Select an airport or city from the suggestions for both fields.", "ለሁለቱም መስኮች ከጥቆማዎቹ ውስጥ አየር ማረፊያ ወይም ከተማ ይምረጡ።"));
+      return;
+    }
+    if (originCode === destinationCode) {
+      setError(t("يجب أن يكون مطار الوصول مختلفاً عن مطار المغادرة.", "Origin and destination must be different.", "መነሻና መድረሻ የተለያዩ መሆን አለባቸው።"));
+      return;
+    }
+    if (departDate < today) {
+      setError(t("اختر تاريخ مغادرة اليوم أو تاريخاً لاحقاً.", "Choose today or a future departure date.", "ዛሬን ወይም ወደፊት ያለ ቀን ይምረጡ።"));
       return;
     }
     if (tripType === "round" && !returnDate) {
       setError(t("اختر تاريخ العودة.", "Choose a return date.", "የመመለሻ ቀን ይምረጡ።"));
       return;
     }
+    if (tripType === "round" && returnDate <= departDate) {
+      setError(t("يجب أن يكون تاريخ العودة بعد تاريخ المغادرة.", "Return date must be after departure.", "የመመለሻ ቀን ከመነሻ ቀን በኋላ መሆን አለበት።"));
+      return;
+    }
     setError("");
-    const payload = { tripType, origin: origin.trim(), destination: destination.trim(), departDate, returnDate, cabin, adults };
-    if (onSearch) onSearch(payload);
-    else window.location.assign(`/${locale}/flights/results`);
+    const payload: SearchPayload = {
+      tripType, origin: originCode, destination: destinationCode,
+      departDate, returnDate: tripType === "round" ? returnDate : "",
+      cabin, adults,
+    };
+    if (onSearch) {
+      onSearch(payload);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const slices = [{ origin: originCode, destination: destinationCode, departure_date: departDate }];
+      if (tripType === "round") {
+        slices.push({ origin: destinationCode, destination: originCode, departure_date: returnDate });
+      }
+      const passengers = Array.from({ length: adults }, () => ({ type: "adult" as const }));
+      const cabinClass = cabin.replace("-", "_");
+      const response = await fetch("/api/flights/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slices, passengers, cabin_class: cabinClass }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(typeof data.error === "string" ? data.error : t("تعذر البحث عن الرحلات حالياً.", "Flight search is unavailable right now.", "በአሁኑ ጊዜ በረራ መፈለግ አልተቻለም።"));
+      }
+      const stored: StoredSearch = {
+        offers: Array.isArray(data.offers) ? data.offers : [],
+        liveMode: data.live_mode === true,
+        search: { slices, passengers, cabin_class: cabinClass },
+        summary: {
+          origin: originCode, destination: destinationCode, depart: departDate,
+          returnDate: tripType === "round" ? returnDate : "",
+          tripType, adults, children: 0, infants: 0, cabin: cabinClass,
+        },
+      };
+      sessionStorage.setItem("sakani-flight-search", JSON.stringify(stored));
+      sessionStorage.removeItem("sakani-flight-selected-offer");
+      window.location.assign("/" + locale + "/flights/results");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("حدث خطأ أثناء البحث. حاول مجدداً.", "Something went wrong. Please try again.", "ፍለጋው ላይ ስህተት ተፈጥሯል። እንደገና ይሞክሩ።"));
+      setLoading(false);
+    }
   }
 
-  const field = "w-full min-w-0 bg-transparent text-base font-bold outline-none placeholder:text-[#a6b0c2]";
-  const card: CSSProperties = { border: `1px solid ${C.line}`, borderRadius: 16, background: "#f7f9fd", padding: "10px 14px" };
-  const label = "block text-xs font-semibold text-[#7b879c]";
+  const placeOptions = (field: "origin" | "destination") => {
+    const places = field === "origin" ? originPlaces : destinationPlaces;
+    if (activeField !== field || places.length === 0) return null;
+    return (
+      <div role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border bg-white p-1 shadow-xl" style={{ borderColor: LINE }}>
+        {places.map((place) => (
+          <button key={field + place.code + place.airport} type="button" role="option" aria-selected={false}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => choosePlace(field, place)}
+            className="block w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-slate-50">
+            <span className="block font-bold text-slate-800">{place.city}</span>
+            <span className="block text-xs text-slate-500">{place.airport} · {place.code}{place.country ? " · " + place.country : ""}</span>
+          </button>
+        ))}
+      </div>
+    );
+  };
 
   return (
-    <div dir={dir} className="w-full pb-10" style={{ background: C.bg, color: C.navy }}>
-      {/* Hero */}
-      <section className="px-5 pb-24 pt-6 text-white" style={heroBg}>
+    <div dir={dir} className="w-full pb-12" style={{ background: "#f4f6fb", color: NAVY }}>
+      <section className="relative overflow-hidden px-5 pb-24 pt-8 text-white" style={{ background: `linear-gradient(180deg, ${BLUE} 0%, #6f9fd8 100%)` }}>
         <div className="mx-auto max-w-md">
           <SakaniLogo locale={locale} />
-          <h2 className="mt-6 text-3xl font-extrabold leading-tight">
-            {t("إلى أين ستسافر اليوم؟", "Where will you fly today?", "ዛሬ ወዴት ይበራሉ?")}
-          </h2>
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto mt-4 h-24 w-24 -rotate-45 opacity-95" fill="#ffffff">
-            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
-          </svg>
+          <h2 className="mt-5 text-[28px] font-extrabold leading-snug">{t("إلى أين ستسافر اليوم؟", "Where will you fly today?", "ዛሬ ወዴት ይበራሉ?")}</h2>
+          <p className="mt-2 text-sm opacity-90">{t("قارن الرحلات واحجز بسهولة مع سكني", "Compare flights and book easily with Sakani", "በረራዎችን ያወዳድሩ በሳካኒ በቀላሉ ያስይዙ")}</p>
         </div>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute -bottom-6 -end-6 h-40 w-40 rotate-[-20deg] opacity-15" fill="#ffffff">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+        </svg>
       </section>
-
-      {/* Search card */}
-      <form onSubmit={submit} className="relative mx-auto -mt-16 max-w-md rounded-3xl bg-white p-4 shadow-xl" style={{ boxShadow: "0 18px 40px rgba(23,37,84,0.18)" }}>
-        <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl p-1" style={{ background: C.bg }}>
+      <form onSubmit={submit} className="relative mx-auto -mt-14 max-w-md rounded-3xl bg-white p-4" style={{ boxShadow: "0 20px 45px rgba(23,37,84,0.16)" }}>
+        <div className="mb-4 flex gap-2">
           {(["round", "oneway"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setTripType(k)}
-              aria-pressed={tripType === k}
-              className="rounded-lg py-2.5 text-sm font-bold transition"
-              style={tripType === k ? { background: "#fff", color: C.blue, boxShadow: "0 2px 6px rgba(0,0,0,0.08)" } : { color: C.muted }}
-            >
+            <button key={k} type="button" aria-pressed={tripType === k} onClick={() => setTripType(k)}
+              className="flex-1 rounded-full py-2 text-sm font-bold transition"
+              style={tripType === k ? { background: NAVY, color: "#fff" } : { background: "#f0f3f9", color: MUTED }}>
               {k === "round" ? t("ذهاب وعودة", "Round trip", "ደርሶ መልስ") : t("ذهاب فقط", "One way", "አንድ መንገድ")}
             </button>
           ))}
         </div>
-
-        {/* From / To with swap */}
-        <div className="relative grid gap-3">
-          <label style={card}>
-            <span className={label}>{t("من", "From", "ከ")}</span>
-            <input value={origin} onChange={(e) => setOrigin(e.target.value)} placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} className={field} style={{ color: C.navy }} />
-          </label>
-          <button
-            type="button"
-            aria-label={t("تبديل", "Swap", "ቀያይር")}
-            onClick={() => { const o = origin; setOrigin(destination); setDestination(o); }}
-            className="absolute left-1/2 top-1/2 z-10 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white text-lg font-bold shadow"
-            style={{ border: `1px solid ${C.line}`, color: C.blue }}
-          >
-            ⇅
-          </button>
-          <label style={card}>
-            <span className={label}>{t("إلى", "To", "ወደ")}</span>
-            <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} className={field} style={{ color: C.navy }} />
-          </label>
+        <div className="relative rounded-2xl border" style={{ borderColor: LINE }}>
+          <div className="relative px-4 py-3">
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("من", "From", "ከ")}</p>
+            <input dir="auto" value={origin} onFocus={() => setActiveField("origin")}
+              onChange={(e) => { setOrigin(e.target.value); setOriginCode(""); setActiveField("origin"); }}
+              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} style={inputStyle} autoComplete="off" />
+            {placeOptions("origin")}
+          </div>
+          <div className="mx-4 border-t" style={{ borderColor: LINE }} />
+          <div className="relative px-4 py-3">
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("إلى", "To", "ወደ")}</p>
+            <input dir="auto" value={destination} onFocus={() => setActiveField("destination")}
+              onChange={(e) => { setDestination(e.target.value); setDestinationCode(""); setActiveField("destination"); }}
+              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} style={inputStyle} autoComplete="off" />
+            {placeOptions("destination")}
+          </div>
+          <button type="button" aria-label={t("تبديل المدن", "Swap cities", "ከተሞችን ቀያይር")}
+            onClick={() => { const text = origin; const code = originCode; setOrigin(destination); setOriginCode(destinationCode); setDestination(text); setDestinationCode(code); }}
+            className="absolute top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-base font-bold"
+            style={{ insetInlineEnd: 14, border: `1px solid ${LINE}`, color: BLUE, boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}>⇅</button>
         </div>
-
-        {/* Dates and class */}
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label style={card}>
-            <span className={label}>{t("المغادرة", "Departure", "መነሻ")}</span>
-            <input type="date" value={departDate} onChange={(e) => setDepartDate(e.target.value)} className={field} style={{ color: C.navy }} />
-          </label>
-          {tripType === "round" ? (
-            <label style={card}>
-              <span className={label}>{t("العودة", "Return", "መመለሻ")}</span>
-              <input type="date" value={returnDate} onChange={(e) => setReturnDate(e.target.value)} className={field} style={{ color: C.navy }} />
-            </label>
-          ) : <div />}
+        <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-2xl border" style={{ borderColor: LINE }}>
+          <div className="px-4 py-3">
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("المغادرة", "Departure", "መነሻ")}</p>
+            <input type="date" min={today} value={departDate} onChange={(e) => setDepartDate(e.target.value)} style={inputStyle} />
+          </div>
+          {tripType === "round" ? <div className="border-s px-4 py-3" style={{ borderColor: LINE }}>
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("العودة", "Return", "መመለሻ")}</p>
+            <input type="date" min={departDate || today} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} style={inputStyle} />
+          </div> : <div />}
         </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label style={card}>
-            <span className={label}>{t("الدرجة", "Class", "ክፍል")}</span>
-            <select value={cabin} onChange={(e) => setCabin(e.target.value)} className={field} style={{ color: C.navy }}>
+        <div className="mt-3 grid grid-cols-2 overflow-hidden rounded-2xl border" style={{ borderColor: LINE }}>
+          <div className="px-4 py-3">
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("المسافرون", "Travellers", "ተጓዦች")}</p>
+            <select value={adults} onChange={(e) => setAdults(Number(e.target.value))} style={{ ...inputStyle, appearance: "auto" }}>
+              {[1,2,3,4,5,6,7,8,9].map((n) => <option key={n} value={n}>{n} {t("بالغ", "adult", "ጎልማሳ")}</option>)}
+            </select>
+          </div>
+          <div className="border-s px-4 py-3" style={{ borderColor: LINE }}>
+            <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("الدرجة", "Class", "ክፍል")}</p>
+            <select value={cabin} onChange={(e) => setCabin(e.target.value)} style={{ ...inputStyle, appearance: "auto" }}>
               <option value="economy">{t("اقتصادية", "Economy", "ኢኮኖሚ")}</option>
               <option value="premium-economy">{t("اقتصادية مميزة", "Premium economy", "ፕሪሚየም")}</option>
               <option value="business">{t("رجال الأعمال", "Business", "ቢዝነስ")}</option>
               <option value="first">{t("الأولى", "First", "አንደኛ")}</option>
             </select>
-          </label>
-          <label style={card}>
-            <span className={label}>{t("المسافرون", "Travellers", "ተጓዦች")}</span>
-            <select value={adults} onChange={(e) => setAdults(Number(e.target.value))} className={field} style={{ color: C.navy }}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option key={n} value={n}>{n} {t("بالغ", "adult", "ጎልማሳ")}</option>)}
-            </select>
-          </label>
+          </div>
         </div>
-
         {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-
-        <button
-          type="submit"
-          className="mt-4 w-full rounded-2xl py-4 text-base font-extrabold text-white transition active:scale-[0.99]"
-          style={{ background: `linear-gradient(90deg, ${C.blue}, ${C.sky})`, boxShadow: "0 10px 22px rgba(59,74,159,0.35)" }}
-        >
-          {t("ابحث عن رحلات", "Search flights", "በረራ ፈልግ")}
+        <button type="submit" disabled={loading}
+          className="mt-4 w-full rounded-2xl py-4 text-base font-extrabold text-white transition active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+          style={{ background: `linear-gradient(90deg, #3b4a9f, ${BLUE})`, boxShadow: "0 10px 22px rgba(59,74,159,0.3)" }}>
+          {loading ? t("جارٍ البحث...", "Searching...", "በመፈለግ ላይ...") : t("ابحث عن رحلات", "Search flights", "በረራ ፈልግ")}
         </button>
       </form>
-
-      {/* Popular destinations */}
+      <section className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2 px-4 text-center text-xs font-semibold" style={{ color: MUTED }}>
+        <p>{t("بدون تسجيل", "No sign-up", "ያለ ምዝገባ")}</p>
+        <p>{t("مقارنة فورية", "Live search", "ፈጣን ንጽጽር")}</p>
+        <p>{t("تذكرة بالإيميل والواتساب", "Ticket by email & WhatsApp", "ትኬት በኢሜልና በዋትሳአፕ")}</p>
+      </section>
       <section className="mx-auto mt-8 max-w-md px-4">
         <h3 className="mb-3 text-lg font-extrabold">{t("وجهات رائجة", "Popular destinations", "ታዋቂ መዳረሻዎች")}</h3>
         <div className="grid grid-cols-2 gap-3">
           {destinations.map((d) => (
-            <button
-              key={d.code}
-              type="button"
-              onClick={() => setDestination(d.code)}
-              className="flex h-44 flex-col justify-between rounded-2xl p-3 text-white shadow-md"
-              style={{ background: d.bg, textAlign: ar ? "right" : "left" }}
-            >
-              <span className="text-lg font-extrabold">
-                {t(d.ar, d.en, d.am)}
-                <small className="block text-xs font-semibold opacity-90">{d.code}</small>
-              </span>
-              <span className="rounded-lg py-2 text-center text-xs font-bold" style={{ background: C.blue }}>
-                {t("احجز رحلة", "Book flight", "በረራ ያስይዙ")}
-              </span>
+            <button key={d.code} type="button" onClick={() => { setDestination(d.code); setDestinationCode(d.code); setDestinationPlaces([]); setActiveField(null); }}
+              className="flex h-48 flex-col justify-between overflow-hidden rounded-2xl p-4 text-white"
+              style={{ background: `linear-gradient(170deg, ${d.from}, ${d.to})`, textAlign: ar ? "right" : "left", boxShadow: "0 10px 24px rgba(23,37,84,0.15)" }}>
+              <span className="text-xl font-extrabold">{t(d.ar, d.en, d.am)}<small className="block text-xs font-semibold opacity-90">{d.code}</small></span>
+              <span className="rounded-xl py-2 text-center text-xs font-bold" style={{ background: "rgba(255,255,255,0.18)" }}>{t("احجز رحلة", "Book flight", "በረራ ያስይዙ")}</span>
             </button>
           ))}
         </div>
