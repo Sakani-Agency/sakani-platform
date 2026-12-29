@@ -40,6 +40,28 @@ const destinations = [
   { code: "JED", ar: "جدة", en: "Jeddah", am: "ጅዳ", from: "#f3b56b", to: "#a84f24" },
 ];
 
+type LocalPlace = Place & { ar?: string };
+
+const LOCAL_PLACES: LocalPlace[] = [
+  { city: "Addis Ababa", ar: "أديس أبابا", airport: "Bole International", code: "ADD", country: "Ethiopia" },
+  { city: "Dubai", ar: "دبي", airport: "Dubai International", code: "DXB", country: "United Arab Emirates" },
+  { city: "Jeddah", ar: "جدة", airport: "King Abdulaziz International", code: "JED", country: "Saudi Arabia" },
+  { city: "Riyadh", ar: "الرياض", airport: "King Khalid International", code: "RUH", country: "Saudi Arabia" },
+  { city: "Doha", ar: "الدوحة", airport: "Hamad International", code: "DOH", country: "Qatar" },
+  { city: "Cairo", ar: "القاهرة", airport: "Cairo International", code: "CAI", country: "Egypt" },
+  { city: "Khartoum", ar: "الخرطوم", airport: "Khartoum International", code: "KRT", country: "Sudan" },
+  { city: "Nairobi", ar: "نيروبي", airport: "Jomo Kenyatta International", code: "NBO", country: "Kenya" },
+  { city: "Istanbul", ar: "إسطنبول", airport: "Istanbul Airport", code: "IST", country: "Turkey" },
+  { city: "London", ar: "لندن", airport: "Heathrow", code: "LHR", country: "United Kingdom" },
+];
+
+function matchLocal(query: string): Place[] {
+  const q = query.toLowerCase();
+  return LOCAL_PLACES
+    .filter((p) => [p.city, p.ar, p.country, p.code, p.airport].some((v) => v?.toLowerCase().includes(q)))
+    .slice(0, 12);
+}
+
 export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
   const ar = locale === "ar";
   const am = locale === "am";
@@ -62,30 +84,34 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
 
   useEffect(() => {
     if (!activeField) return;
-    const query = activeField === "origin" ? origin : destination;
-    if (query.trim().length < 2) {
-      if (activeField === "origin") setOriginPlaces([]);
-      else setDestinationPlaces([]);
+    const query = (activeField === "origin" ? origin : destination).trim();
+    const setList = activeField === "origin" ? setOriginPlaces : setDestinationPlaces;
+    if (query.length < 1) {
+      setList([]);
       return;
     }
+    const local = matchLocal(query);
+    setList(local);
+
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch("/api/flights/places?q=" + encodeURIComponent(query.trim()), {
+        const response = await fetch("/api/flights/places?q=" + encodeURIComponent(query), {
           signal: controller.signal,
           cache: "no-store",
         });
         const data = await response.json();
-        const places = Array.isArray(data.places) ? data.places as Place[] : [];
-        if (activeField === "origin") setOriginPlaces(places);
-        else setDestinationPlaces(places);
-      } catch (cause) {
-        if (!(cause instanceof DOMException && cause.name === "AbortError")) {
-          if (activeField === "origin") setOriginPlaces([]);
-          else setDestinationPlaces([]);
+        const remote = Array.isArray(data.places) ? (data.places as Place[]) : [];
+        const merged = [...local];
+        for (const p of remote) {
+          if (!merged.some((m) => m.code === p.code)) merged.push(p);
         }
+        setList(merged.slice(0, 12));
+      } catch (cause) {
+        if (!(cause instanceof DOMException && cause.name === "AbortError")) setList(local);
       }
     }, 250);
+
     return () => {
       window.clearTimeout(timer);
       controller.abort();
