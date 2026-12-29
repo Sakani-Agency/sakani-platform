@@ -266,7 +266,7 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
             <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("إلى", "To", "ወደ")}</p>
             <input dir="ltr" style={{ ...inputStyle, direction: "ltr", textAlign: "left", unicodeBidi: "plaintext" }} value={destination} onFocus={() => setActiveField("destination")}
               onChange={(e) => { setDestination(e.target.value); setDestinationCode(""); setActiveField("destination"); }}
-              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} style={inputStyle} autoComplete="off" />
+              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} autoComplete="off" />
             {placeOptions("destination")}
           </div>
           <button type="button" aria-label={t("تبديل المدن", "Swap cities", "ከተሞችን ቀያይር")}
