@@ -256,15 +256,15 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
         <div className="relative rounded-2xl border" style={{ borderColor: LINE }}>
           <div className="relative px-4 py-3">
             <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("من", "From", "ከ")}</p>
-            <input dir="auto" value={origin} onFocus={() => setActiveField("origin")}
+            <input dir="ltr" style={{ ...inputStyle, direction: "ltr", textAlign: "left", unicodeBidi: "plaintext" }} value={origin} onFocus={() => setActiveField("origin")}
               onChange={(e) => { setOrigin(e.target.value); setOriginCode(""); setActiveField("origin"); }}
-              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} style={inputStyle} autoComplete="off" />
+              placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} autoComplete="off" />
             {placeOptions("origin")}
           </div>
           <div className="mx-4 border-t" style={{ borderColor: LINE }} />
           <div className="relative px-4 py-3">
             <p className="text-xs font-semibold" style={{ color: MUTED }}>{t("إلى", "To", "ወደ")}</p>
-            <input dir="auto" value={destination} onFocus={() => setActiveField("destination")}
+            <input dir="ltr" style={{ ...inputStyle, direction: "ltr", textAlign: "left", unicodeBidi: "plaintext" }} value={destination} onFocus={() => setActiveField("destination")}
               onChange={(e) => { setDestination(e.target.value); setDestinationCode(""); setActiveField("destination"); }}
               placeholder={t("المدينة أو المطار", "City or airport", "ከተማ ወይም አየር ማረፊያ")} style={inputStyle} autoComplete="off" />
             {placeOptions("destination")}
