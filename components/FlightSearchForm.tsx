@@ -151,6 +151,7 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
       setDestinationPlaces([]);
     }
     setActiveField(null);
+    setError("");
   }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -240,7 +241,6 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
       <div role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border bg-white p-1 shadow-xl" style={{ borderColor: LINE }}>
         {places.map((place) => (
           <button key={field + place.code + place.airport} type="button" role="option" aria-selected={false}
-            onMouseDown={(event) => event.preventDefault()}
             onClick={() => choosePlace(field, place)}
             className="block w-full rounded-lg px-3 py-2 text-start text-sm hover:bg-slate-50">
             <span className="block font-bold text-slate-800">{place.city}</span>
