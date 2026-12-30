@@ -56,10 +56,24 @@ const LOCAL_PLACES: LocalPlace[] = [
 ];
 
 function matchLocal(query: string): Place[] {
-  const q = query.toLowerCase();
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
   return LOCAL_PLACES
     .filter((p) => [p.city, p.ar, p.country, p.code, p.airport].some((v) => v?.toLowerCase().includes(q)))
     .slice(0, 12);
+}
+
+function resolvePlaceCode(value: string): string {
+  const query = value.trim().toLowerCase();
+  if (!query) return "";
+  const explicitCode = query.match(/(?:·|\\s)\\s*([a-z]{3})$/i)?.[1]?.toUpperCase();
+  if (explicitCode && LOCAL_PLACES.some((place) => place.code === explicitCode)) return explicitCode;
+  const match = LOCAL_PLACES.find((place) =>
+    [place.code, place.city, place.ar, place.airport].some((candidate) =>
+      candidate?.trim().toLowerCase() === query
+    )
+  );
+  return match?.code ?? "";
 }
 
 export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
@@ -146,11 +160,17 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
       setError(t("اكتب مدينة الانطلاق والوصول وتاريخ المغادرة.", "Enter origin, destination and departure date.", "መነሻ፣ መድረሻና የመነሻ ቀን ያስገቡ።"));
       return;
     }
-    if (!originCode || !destinationCode) {
-      setError(t("اختر مطاراً أو مدينة من قائمة الاقتراحات لكلا الحقلين.", "Select an airport or city from the suggestions for both fields.", "ለሁለቱም መስኮች ከጥቆማዎቹ ውስጥ አየር ማረፊያ ወይም ከተማ ይምረጡ።"));
+    // Recover a valid airport code when a user typed an exact known city,
+    // airport name, or IATA code but the suggestion click did not commit it.
+    const resolvedOriginCode = originCode || resolvePlaceCode(origin);
+    const resolvedDestinationCode = destinationCode || resolvePlaceCode(destination);
+    if (resolvedOriginCode) setOriginCode(resolvedOriginCode);
+    if (resolvedDestinationCode) setDestinationCode(resolvedDestinationCode);
+    if (!resolvedOriginCode || !resolvedDestinationCode) {
+      setError(t("اختر مطاراً أو مدينة من قائمة الاقتراحات لكلا الحقلين، أو اكتب اسم مدينة معروفاً بالكامل.", "Select a city or airport suggestion for both fields, or enter a complete recognized city name.", "ለሁለቱም መስኮች ከጥቆማ ይምረጡ ወይም ሙሉ የከተማ ስም ያስገቡ።"));
       return;
     }
-    if (originCode === destinationCode) {
+    if (resolvedOriginCode === resolvedDestinationCode) {
       setError(t("يجب أن يكون مطار الوصول مختلفاً عن مطار المغادرة.", "Origin and destination must be different.", "መነሻና መድረሻ የተለያዩ መሆን አለባቸው።"));
       return;
     }
@@ -168,7 +188,7 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
     }
     setError("");
     const payload: SearchPayload = {
-      tripType, origin: originCode, destination: destinationCode,
+      tripType, origin: resolvedOriginCode, destination: resolvedDestinationCode,
       departDate, returnDate: tripType === "round" ? returnDate : "",
       cabin, adults,
     };
