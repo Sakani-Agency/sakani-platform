@@ -233,13 +233,26 @@ export default function FlightSearchForm({ locale = "ar", onSearch }: Props) {
 
   return (
     <div dir={dir} className="w-full pb-12" style={{ background: "#f4f6fb", color: NAVY }}>
-      <section className="relative overflow-hidden px-5 pb-24 pt-8 text-white" style={{ background: `linear-gradient(180deg, ${BLUE} 0%, #6f9fd8 100%)` }}>
-        <div className="mx-auto max-w-md">
-          <SakaniLogo locale={locale} />
-          <h2 className="mt-5 text-[28px] font-extrabold leading-snug">{t("إلى أين ستسافر اليوم؟", "Where will you fly today?", "ዛሬ ወዴት ይበራሉ?")}</h2>
-          <p className="mt-2 text-sm opacity-90">{t("قارن الرحلات واحجز بسهولة مع سكني", "Compare flights and book easily with Sakani", "በረራዎችን ያወዳድሩ በሳካኒ በቀላሉ ያስይዙ")}</p>
+      <section className="relative isolate overflow-hidden px-5 pb-24 pt-7 text-white" style={{ background: "linear-gradient(128deg, #101b3c 0%, #183b70 54%, #2868a8 100%)" }}>
+        <div aria-hidden="true" className="pointer-events-none absolute -end-20 -top-24 h-64 w-64 rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -end-10 -top-14 h-44 w-44 rounded-full border border-white/10" />
+        <div aria-hidden="true" className="pointer-events-none absolute -start-20 bottom-0 h-48 w-48 rounded-full bg-sky-300/10 blur-2xl" />
+        <div className="relative mx-auto max-w-md">
+          <div className="flex items-center justify-between gap-3">
+            <div className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 shadow-lg backdrop-blur-md">
+              <SakaniLogo locale={locale} />
+            </div>
+            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-bold tracking-wide text-white/90 backdrop-blur-md">
+              {t("رحلتك تبدأ من هنا", "YOUR JOURNEY STARTS HERE", "ጉዞዎ እዚህ ይጀምራል")}
+            </span>
+          </div>
+          <div className="mt-8 max-w-sm">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-sky-200">{t("اكتشف العالم مع سكني", "EXPLORE THE WORLD WITH SAKANI", "ዓለምን ከሳካኒ ጋር ያግኙ")}</p>
+            <h2 className="text-[30px] font-black leading-[1.25] tracking-tight">{t("إلى أين ستأخذك رحلتك القادمة؟", "Where will your next journey take you?", "ቀጣዩ ጉዞዎ ወዴት ይወስድዎታል?")}</h2>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-blue-100/90">{t("اكتشف وجهتك القادمة وقارن خيارات السفر بسهولة.", "Discover your next destination and compare flights with ease.", "ቀጣዩን መዳረሻዎን ያግኙና በረራዎችን በቀላሉ ያወዳድሩ።")}</p>
+          </div>
         </div>
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute -bottom-6 -end-6 h-40 w-40 rotate-[-20deg] opacity-15" fill="#ffffff">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute bottom-7 end-5 h-28 w-28 rotate-[-18deg] text-white/10" fill="currentColor">
           <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
         </svg>
       </section>
