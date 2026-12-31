@@ -131,6 +131,7 @@ export default async function NewRequestPage({
     infants: ["عدد الرضع", "Infants", "ጨቅላ ሕፃናት"],
     origin_2: ["مدينة مغادرة الرحلة الثانية", "Second flight origin", "የሁለተኛ ጉዞ መነሻ"],
     destination_2: ["مدينة وصول الرحلة الثانية", "Second flight destination", "የሁለተኛ ጉዞ መድረሻ"],
+    destination_3: ["مدينة وصول الرحلة الثالثة", "Third flight destination", "የሶስተኛ ጉዞ መድረሻ"],
     depart_2: ["تاريخ الرحلة الثانية", "Second flight date", "የሁለተኛ ጉዞ ቀን"],
     origin_3: ["مدينة مغادرة الرحلة الثالثة", "Third flight origin", "የሶስተኛ ጉዞ መነሻ"],
     destination_3: ["مدينة وصول الرحلة الثالثة", "Third flight destination", "የሶስተኛ ጉዞ መድرحة"],
@@ -182,7 +183,8 @@ export default async function NewRequestPage({
       </header>
       <h1 className="text-3xl font-bold tracking-tight text-[#202725] sm:text-4xl">{t.title}</h1>
       <p className="mt-3 max-w-xl leading-8 text-[#626965]">{t.intro}</p>
-      {submitted ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success} <Link href={`/${locale}/account`} className="mt-2 inline-block font-bold underline">{t.accountLink}</Link></p> : null}
+      {submitted && service === "travel" ? <div role="status" className="mx-auto mt-5 max-w-sm rounded-3xl bg-white p-6 text-center shadow-lg"><SakaniLogo locale={locale} /><p className="mt-5 text-2xl font-extrabold text-[#3b4a9f]">{locale === "ar" ? "تم استلام طلب رحلتك!" : locale === "am" ? "የበረራ ጥያቄዎ ደርሷል!" : "Your flight request is in!"}</p><p className="mt-4 border-t-2 border-dashed pt-4 text-sm">{locale === "ar" ? "هذا ليس تذكرة. سيتواصل معك فريق سكني لتأكيد السعر والدفع وإصدار التذكرة." : locale === "am" ? "ይህ ትኬት አይደለም። የሳካኒ ቡድን ያነጋግርዎታል።" : "This is not a ticket. Sakani will contact you to confirm the fare, payment and ticketing."}</p></div> : null}
+      {submitted && service !== "travel" ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success} <Link href={`/${locale}/account`} className="mt-2 inline-block font-bold underline">{t.accountLink}</Link></p> : null}
       {selectedSampleTitle ? <section className="mt-6 rounded-2xl border border-[#d9c89e] bg-[#fbf7eb] p-5"><p className="text-xs font-bold text-[#80632e]">{t.selectedProperty}</p><p className="mt-2 font-semibold">{selectedSampleTitle}</p><p className="mt-2 text-sm leading-6 text-[#71664f]">{t.sampleWarning}</p></section> : null}
       {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
       {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
