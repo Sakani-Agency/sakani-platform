@@ -131,7 +131,6 @@ export default async function NewRequestPage({
     infants: ["عدد الرضع", "Infants", "ጨቅላ ሕፃናት"],
     origin_2: ["مدينة مغادرة الرحلة الثانية", "Second flight origin", "የሁለተኛ ጉዞ መነሻ"],
     destination_2: ["مدينة وصول الرحلة الثانية", "Second flight destination", "የሁለተኛ ጉዞ መድረሻ"],
-    destination_3: ["مدينة وصول الرحلة الثالثة", "Third flight destination", "የሶስተኛ ጉዞ መድረሻ"],
     depart_2: ["تاريخ الرحلة الثانية", "Second flight date", "የሁለተኛ ጉዞ ቀን"],
     origin_3: ["مدينة مغادرة الرحلة الثالثة", "Third flight origin", "የሶስተኛ ጉዞ መነሻ"],
     destination_3: ["مدينة وصول الرحلة الثالثة", "Third flight destination", "የሶስተኛ ጉዞ መድرحة"],
