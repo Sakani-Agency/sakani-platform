@@ -290,5 +290,5 @@ export async function saveFlightPricing(formData: FormData) {
   const { error } = await supabase.from("flight_pricing_settings").upsert({
     organization_id: organization.id, mode, value, currency, updated_by: user.id, updated_at: new Date().toISOString()
   }, { onConflict: "organization_id" });
-  redirect(error ? `/${locale}/admin?section=flight-pricing&error=flight_pricing_save` : `/${locale}/admin?section=flight-pricing&flight_pricing_saved=1`);
+  redirect(error ? `/${locale}/admin?section=flight-pricing&error=flight_pricing_save` : `/${locale}/admin?section=flight-pricing&flight_pricing_saved=1&flight_pricing_mode=${mode}&flight_pricing_value=${value}&flight_pricing_currency=${currency}`);
 }
