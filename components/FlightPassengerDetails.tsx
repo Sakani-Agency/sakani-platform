@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition } from "react";
+import { useTransition } from "react";
 import { submitBookingRequest } from "@/app/[locale]/requests/actions";
 
 import { useEffect, useMemo, useState } from "react";
@@ -24,6 +24,7 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
   const [contactEmail, setContactEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState(true);
   const [error, setError] = useState("");
+  const [isPending, startTransition] = useTransition();
 
   const t = (a: string, e: string, m: string) => ar ? a : am ? m : e;
   useEffect(() => {
@@ -47,6 +48,7 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isPending) return;
     if (!state || !offer) { setError(t("بيانات الرحلة غير موجودة. أعد البحث.", "Flight details are missing. Please search again.", "የበረራ መረጃ የለም። እንደገና ይፈልጉ።")); return; }
     const travelDate = new Date(state.search.slices[0].departure_date + "T00:00:00");
     const lastTravelDate = new Date(state.search.slices[state.search.slices.length - 1].departure_date + "T00:00:00");
@@ -70,7 +72,11 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
       }
     }
     const passengerText = travellers.map((p, i) => [
-      (state.search.passengers[i]?.type === "adult" ? t("بالغ", "Adult", "አዋቂ") : state.search.passengers[i]?.age !== undefined ? t("طفل/رضيع", "Child/infant", "ሕፃን") : t("مسافر", "Passenger", "ተጓዥ")) + " " + (i + 1),
+      (state.search.passengers[i]?.type === "adult"
+        ? t("بالغ", "Adult", "አዋቂ")
+        : (state.search.passengers[i]?.age ?? 99) <= 1
+          ? t("رضيع", "Infant", "ጨቅላ")
+          : t("طفل", "Child", "ልጅ")) + " " + (i + 1),
       "First name: " + p.firstName, "Middle name: " + p.middleName, "Last name: " + p.lastName,
       "Date of birth: " + p.dateOfBirth, "Gender: " + p.gender, "Nationality: " + p.nationality,
       "Passport number: " + p.passportNumber, "Passport issuing country: " + p.passportCountry,
@@ -106,16 +112,16 @@ export default function FlightPassengerDetails({ locale }: { locale: string }) {
             <label className={labelClass}>{t("الجنسية", "Nationality", "ዜግነት")}<input required autoComplete="country-name" className={inputClass} value={p.nationality} onChange={e=>updateTraveller(i,"nationality",e.target.value)} /></label>
             <label className={labelClass}>{t("رقم جواز السفر", "Passport number", "የፓስፖርት ቁጥር")}<input required autoComplete="off" className={inputClass} value={p.passportNumber} onChange={e=>updateTraveller(i,"passportNumber",e.target.value.toUpperCase())} /></label>
             <label className={labelClass}>{t("بلد إصدار الجواز", "Passport issuing country", "ፓስፖርት የተሰጠበት አገር")}<input required className={inputClass} value={p.passportCountry} onChange={e=>updateTraveller(i,"passportCountry",e.target.value)} /></label>
-            <label className={labelClass}>{t("تاريخ انتهاء الجواز", "Passport expiry date", "የፓስፖርት ማብቂያ ቀን")}<input required type="date" min={new Date().toISOString().slice(0,10)} className={inputClass} value={p.passportExpiry} onChange={e=>updateTraveller(i,"passportExpiry",e.target.value)} /></label>
+            <label className={labelClass}>{t("تاريخ انتهاء الجواز", "Passport expiry date", "የፓስፖርት ማብቂያ ቀን")}<input required type="date" min={state.search.slices[state.search.slices.length - 1]?.departure_date ?? new Date().toISOString().slice(0,10)} className={inputClass} value={p.passportExpiry} onChange={e=>updateTraveller(i,"passportExpiry",e.target.value)} /></label>
             <label className={labelClass}>{t("البريد الإلكتروني (اختياري)", "Email (optional)", "ኢሜይል (አማራጭ)")}<input type="email" autoComplete="email" className={inputClass} value={p.email} onChange={e=>updateTraveller(i,"email",e.target.value)} /></label>
             <label className={labelClass}>{t("هاتف المسافر (اختياري)", "Passenger phone (optional)", "ስልክ (አማራጭ)")}<input type="tel" className={inputClass} value={p.phone} onChange={e=>updateTraveller(i,"phone",e.target.value)} /></label>
             <label className={labelClass}>{t("رقم برنامج الولاء (اختياري)", "Frequent-flyer number (optional)", "የተደጋጋሚ ተጓዥ ቁጥር (አማራጭ)")}<input className={inputClass} value={p.frequentFlyer} onChange={e=>updateTraveller(i,"frequentFlyer",e.target.value)} /></label>
             <label className={labelClass + " sm:col-span-2 lg:col-span-3"}>{t("مساعدة خاصة أو ملاحظات (اختياري)", "Special assistance or notes (optional)", "ልዩ እገዛ ወይም ማስታወሻ (አማራጭ)")}<textarea rows={2} className={inputClass} value={p.assistance} onChange={e=>updateTraveller(i,"assistance",e.target.value)} /></label>
           </div>
         </section>)}
-        <section className="rounded-3xl border border-[#e7e1d5] bg-white p-6 shadow-[0_12px_34px_-24px_rgba(38,55,47,.3)] sm:p-8"><h2 className="mb-4 text-lg font-extrabold">{t("بيانات التواصل الأساسية", "Primary contact details", "ዋና የመገናኛ መረጃ")}</h2><div className="grid gap-4 sm:grid-cols-2"><label className={labelClass}>{t("اسم المسؤول عن الطلب", "Booking contact name", "የቦታ ማስያዣ ተጠሪ ስም")}<input required className={inputClass} value={contactName} onChange={e=>setContactName(e.target.value)} /></label><label className={labelClass}>{t("البريد الإلكتروني للتواصل", "Contact email", "የመገናኛ ኢሜይል")}<input type="email" required className={inputClass} value={contactEmail} onChange={e=>setContactEmail(e.target.value)} /></label><label className={labelClass}>{t("مفتاح الدولة", "Country calling code", "የአገር መደወያ ኮድ")}<input required pattern="\\+[1-9][0-9]{0,3}" className={inputClass} value={countryCode} onChange={e=>setCountryCode(e.target.value)} /></label><label className={labelClass}>{t("رقم الهاتف", "Phone number", "ስልክ ቁጥር")}<input required minLength={6} maxLength={15} pattern="[0-9]{6,15}" className={inputClass} value={contactPhone} onChange={e=>setContactPhone(e.target.value)} /></label></div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={whatsapp} onChange={e=>setWhatsapp(e.target.checked)} className="h-4 w-4 accent-[#26372f]" />{t("يمكن التواصل معي عبر واتساب", "This number is available on WhatsApp", "በዚህ ቁጥር WhatsApp ማግኘት ይቻላል")}</label></section>
+        <section className="rounded-3xl border border-[#e7e1d5] bg-white p-6 shadow-[0_12px_34px_-24px_rgba(38,55,47,.3)] sm:p-8"><h2 className="mb-4 text-lg font-extrabold">{t("بيانات التواصل الأساسية", "Primary contact details", "ዋና የመገናኛ መረጃ")}</h2><div className="grid gap-4 sm:grid-cols-2"><label className={labelClass}>{t("اسم المسؤول عن الطلب", "Booking contact name", "የቦታ ማስያዣ ተጠሪ ስም")}<input required className={inputClass} value={contactName} onChange={e=>setContactName(e.target.value)} /></label><label className={labelClass}>{t("البريد الإلكتروني للتواصل", "Contact email", "የመገናኛ ኢሜይል")}<input type="email" required className={inputClass} value={contactEmail} onChange={e=>setContactEmail(e.target.value)} /></label><label className={labelClass}>{t("مفتاح الدولة", "Country calling code", "የአገር መደወያ ኮድ")}<input required pattern="\+[1-9][0-9]{0,3}" className={inputClass} value={countryCode} onChange={e=>setCountryCode(e.target.value)} /></label><label className={labelClass}>{t("رقم الهاتف", "Phone number", "ስልክ ቁጥር")}<input required minLength={6} maxLength={15} pattern="[0-9]{6,15}" className={inputClass} value={contactPhone} onChange={e=>setContactPhone(e.target.value)} /></label></div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={whatsapp} onChange={e=>setWhatsapp(e.target.checked)} className="h-4 w-4 accent-[#26372f]" />{t("يمكن التواصل معي عبر واتساب", "This number is available on WhatsApp", "በዚህ ቁጥር WhatsApp ማግኘት ይቻላል")}</label></section>
         {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-        <button type="submit" className="min-h-14 rounded-2xl bg-[#26372f] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_26px_-14px_rgba(38,55,47,.65)] transition hover:bg-[#3b5145]">{t("متابعة وإرسال طلب الحجز إلى سكني", "Continue and send booking request to Sakani", "የቦታ ማስያዣ ጥያቄን ወደ ሳካኒ ይላኩ")} →</button>
+        <button type="submit" disabled={isPending} className="min-h-14 rounded-2xl bg-[#26372f] px-7 py-4 text-sm font-extrabold text-white shadow-[0_12px_26px_-14px_rgba(38,55,47,.65)] transition hover:bg-[#3b5145] disabled:cursor-wait disabled:opacity-60">{isPending ? t("جارٍ إرسال الطلب…", "Sending request…", "ጥያቄው በመላክ ላይ…") : t("متابعة وإرسال طلب الحجز إلى سكني", "Continue and send booking request to Sakani", "የቦታ ማስያዣ ጥያቄን ወደ ሳካኒ ይላኩ")} →</button>
         <p className="text-center text-xs leading-6 text-[#778078]">{t("إرسال البيانات لا يعني إصدار التذكرة. يراجع فريق سكني السعر والتوفر والوثائق ثم يتواصل معك.", "Submitting details does not issue a ticket. Sakani reviews the fare, availability and documents before contacting you.", "መረጃ መላክ ትኬት ማውጣት አይደለም። ሳካኒ ቡድን ዋጋንና ሰነዶችን ያረጋግጣል።")}</p>
       </form>
     </div>

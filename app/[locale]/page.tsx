@@ -1,229 +1,200 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
-import { createClient } from "@/lib/supabase/server";
-import { submitBookingRequest } from "../actions";
+import { dirOf, isLocale, locales } from "@/i18n/config";
 import SakaniLogo from "@/components/SakaniLogo";
 
 const copy = {
   ar: {
-    title: "إرسال طلب إلى سكني",
-    intro: "اختر الخدمة وأدخل بيانات التواصل. يمكنك إرسال الطلب كضيف دون إنشاء حساب، أو تسجيل الدخول للاستفادة من نقاط سكني.",
-    services: "الخدمة المطلوبة",
-    name: "الاسم الكامل",
-    code: "مفتاح الدولة (مثال: +251)",
-    phone: "رقم الهاتف",
-    whatsapp: "هذا الرقم متاح على واتساب",
-    details: "تفاصيل الطلب",
-    submit: "إرسال الطلب",
-    login: "لإرسال طلب، سجّل الدخول أولاً ثم أكّد بريدك الإلكتروني.",
-    loginLink: "تسجيل الدخول أو إنشاء حساب",
-    success: "تم استلام طلبك بنجاح. سيقوم فريق سكني بمراجعته والتواصل معك.",
-    invalid: "تحقق من البيانات المدخلة. تأكد من مفتاح الدولة ورقم الهاتف.",
-    failed: "تعذر إرسال الطلب الآن. حاول مرة أخرى.",
-    home: "الرئيسية",
-    selectedProperty: "العقار الذي اخترته (عرض تجريبي)",
-    sampleWarning: "هذا مثال توضيحي وليس عقاراً متاحاً للحجز. طلبك استفسار فقط.",
-    accountLink: "متابعة طلباتي"
+    brand: "وكالة سكني",
+    tagline: "سكني.. مأواك ودليلك وحلقة وصلك في أديس أبابا",
+    intro: "كل ما يحتاجه الزائر من سكن وخدمات ومساعدة، في مكان واحد.",
+    explore: "اكتشف خدماتنا",
+    contact: "اطلب خدمة من سكني",
+    servicesTitle: "خدمات سكني",
+    servicesIntro: "نرافقك في تفاصيل إقامتك وتنقلك وإنجاز احتياجاتك.",
+    aboutTitle: "أكثر من مجرد سكن",
+    aboutText: "سكني هي مأواك وترجمانك ودليلك، وحلقة وصلك بهذا الشعب الجميل. نعمل على تسهيل إقامتك في أديس ومساعدتك في الوصول إلى الخدمات التي تحتاجها.",
+    whyTitle: "معك خطوة بخطوة",
+    whyText: "من البحث عن السكن إلى المساعدة في الإجراءات والخدمات اليومية، نحرص على أن تجد من يرشدك ويساعدك.",
+    footer: "سكني.. تسهّل لكم العيش في أديس.",
+    social: "تابع سكني",
+    languages: "اللغة",
+    services: [
+      ["realEstate", "الشقق والفلل", "خيارات سكن يومية وشهرية تساعدك على إيجاد المكان المناسب.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "صرف العملات", "خدمات تحويل ومتابعة أسعار الجنيه السوداني والبير الإثيوبي.", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "تذاكر الطيران", "حجز تذاكر الطيران ومساعدتك في اختيار الرحلة والوجهة المناسبة.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "الشحن", "خدمات شحن ومتابعة بين أديس أبابا وبورتسودان.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "التقديم الجامعي", "مساعدة في التقديم للجامعات ومتابعة إجراءات الدراسة.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "التأشيرات والمساعدة الإجرائية", "مساعدتك في تجهيز طلب التأشيرة ومراجعة المستندات ومتابعة خطوات التقديم.", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
+      ["visitUmrah", "الزيارة والعمرة", "المساعدة في ترتيبات الزيارة ورحلات العمرة.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
+    ]
   },
   en: {
-    title: "Send a request to Sakani",
-    intro: "Choose a service and enter your contact details. Submit as a guest or sign in to earn Sakani points.",
-    services: "Requested service",
-    name: "Full name",
-    code: "Country calling code (example: +251)",
-    phone: "Phone number",
-    whatsapp: "This number is available on WhatsApp",
-    details: "Request details",
-    submit: "Submit request",
-    login: "Please sign in and confirm your email before submitting a request.",
-    loginLink: "Sign in or create an account",
-    success: "Your request was received successfully. The Sakani team will review it and contact you.",
-    invalid: "Check your details, country code, and phone number.",
-    failed: "We could not submit your request. Please try again.",
-    home: "Home",
-    selectedProperty: "Selected property (sample)",
-    sampleWarning: "This is an illustrative sample, not a bookable property. Your submission is an enquiry only.",
-    accountLink: "Track my requests"
+    brand: "Sakani Agency",
+    tagline: "Your home, guide and connection in Addis Ababa",
+    intro: "Accommodation, essential services and local assistance for your stay — all in one place.",
+    explore: "Explore services",
+    contact: "Request a service",
+    servicesTitle: "Sakani services",
+    servicesIntro: "Support for your stay, travel and everyday needs.",
+    aboutTitle: "More than accommodation",
+    aboutText: "Sakani is your home, guide and bridge to the local community. We help make life in Addis easier and connect you with the services you need.",
+    whyTitle: "Here to help, step by step",
+    whyText: "From finding accommodation to navigating procedures and everyday services, our goal is to make your experience easier.",
+    footer: "Sakani — making life in Addis easier.",
+    social: "Follow Sakani",
+    languages: "Language",
+    services: [
+      ["realEstate", "Apartments and villas", "Daily and monthly accommodation options to help you find the right place.", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "Currency exchange", "Support with Sudanese pound and Ethiopian birr exchange.", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "Flight tickets", "Flight booking support to help you choose the right route and destination.", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "Shipping", "Shipping support and tracking between Addis Ababa and Port Sudan.", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "University applications", "Guidance with university applications and study procedures.", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "Visa applications", "Help preparing visa applications, checking documents and understanding the application steps.", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
+      ["visitUmrah", "Visits and Umrah", "Assistance with visit arrangements and Umrah trips.", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
+    ]
   },
   am: {
-    title: "ጥያቄ ወደ ሳካኒ ይላኩ",
-    intro: "አገልግሎት ይምረጡና የመገናኛ መረጃዎን ያስገቡ። ያለ መለያ እንደ እንግዳ መላክ ወይም ነጥቦችን ለማግኘት መግባት ይችላሉ።",
-    services: "የሚፈለገው አገልግሎት",
-    name: "ሙሉ ስም",
-    code: "የአገር መደወያ ኮድ (ምሳሌ: +251)",
-    phone: "ስልክ ቁጥር",
-    whatsapp: "ይህ ቁጥር በWhatsApp ይገኛል",
-    details: "የጥያቄው ዝርዝር",
-    submit: "ጥያቄ ላክ",
-    login: "ጥያቄ ለመላክ መጀመሪያ ይግቡና ኢሜይልዎን ያረጋግጡ።",
-    loginLink: "ግባ / መለያ ፍጠር",
-    success: "ጥያቄዎ በተሳካ ሁኔታ ደርሶናል።",
-    invalid: "የገቡትን መረጃ፣ የአገር ኮድና ስልክ ቁጥር ያረጋግጡ።",
-    failed: "ጥያቄውን መላክ አልተቻለም። እንደገና ይሞክሩ።",
-    home: "መነሻ",
-    selectedProperty: "የመረጡት ቤት (የሙከራ ማሳያ)",
-    sampleWarning: "ይህ ለማብራሪያ ብቻ ነው፤ ለቦታ ማስያዝ አይገኝም። ጥያቄዎ መረጃ ለመጠየቅ ብቻ ነው።",
-    accountLink: "ጥያቄዎቼን ይከታተሉ"
+    brand: "ሳካኒ ኤጀንሲ",
+    tagline: "በአዲስ አበባ መኖሪያዎ፣ መመሪያዎ እና ግንኙነትዎ",
+    intro: "ለቆይታዎ የሚያስፈልጉ መኖሪያ፣ አገልግሎቶችና እገዛ — በአንድ ቦታ።",
+    explore: "አገልግሎቶቻችንን ይመልከቱ",
+    contact: "አገልግሎት ይጠይቁ",
+    servicesTitle: "የሳካኒ አገልግሎቶች",
+    servicesIntro: "በቆይታዎ፣ በጉዞዎ እና በዕለታዊ ፍላጎቶችዎ እንረዳዎታለን።",
+    aboutTitle: "ከመኖሪያ በላይ",
+    aboutText: "ሳካኒ መኖሪያዎ፣ መመሪያዎ እና ከአካባቢው ማህበረሰብ ጋር የሚያገናኝዎ ድልድይ ነው። በአዲስ አበባ ኑሮዎን ለማቅለል እንረዳለን።",
+    whyTitle: "በየደረጃው ከጎንዎ",
+    whyText: "መኖሪያ ከማግኘት እስከ ሂደቶችና ዕለታዊ አገልግሎቶች ድረስ እንመራዎታለን።",
+    footer: "ሳካኒ — በአዲስ አበባ ኑሮዎን ያቀላል።",
+    social: "ሳካኒን ይከተሉ",
+    languages: "ቋንቋ",
+    services: [
+      ["realEstate", "አፓርታማዎች እና ቪላዎች", "ዕለታዊና ወርሃዊ የመኖሪያ አማራጮች።", "⌂", "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85"],
+      ["currency", "የገንዘብ ልውውጥ", "የሱዳን ፓውንድና የኢትዮጵያ ብር ልውውጥ እገዛ።", "⇄", "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1000&q=85"],
+      ["travel", "የጉዞ ትኬቶች", "የጉዞ ዝግጅትና የበረራ ትኬት እገዛ።", "✈", "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=85"],
+      ["shipping", "ጭነት", "በአዲስ አበባና በፖርት ሱዳን መካከል የጭነት አገልግሎት።", "▣", "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1000&q=85"],
+      ["universities", "የዩኒቨርሲቲ ማመልከቻ", "ለዩኒቨርሲቲ ማመልከቻና የትምህርት ሂደቶች እገዛ።", "▤", "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=85"],
+      ["visas", "ቪዛዎች እና የሂደት እገዛ", "የቪዛ ማመልከቻ ሰነዶችን ማዘጋጀትና የማመልከቻ ደረጃዎችን መከታተል እገዛ።", "🛂", "https://images.unsplash.com/photo-1655722725332-9925c96dd627?auto=format&fit=crop&fm=jpg&q=85&w=1200"],
+      ["visitUmrah", "ጉብኝት እና ዑምራ", "የጉብኝትና የዑምራ ጉዞ ዝግጅት እገዛ።", "✧", "https://images.unsplash.com/photo-1565552645632-d725f8bfc19a?auto=format&fit=crop&w=1000&q=85"]
+    ]
   }
 } as const;
 
-const demoProperties = {
-  "demo-01": { ar: "شقة عصرية بإضاءة طبيعية — بوليه — 75,000 بير شهرياً", en: "Bright modern apartment — Bole — 75,000 ETB/month", am: "ዘመናዊ አፓርታማ — ቦሌ — 75,000 ብር/ወር" },
-  "demo-02": { ar: "فيلا عائلية بحديقة خاصة — قرجي — 180,000 بير شهرياً", en: "Family villa with private garden — Qurji — 180,000 ETB/month", am: "የቤተሰብ ቪላ — ቁርጂ — 180,000 ብር/ወር" },
-  "demo-03": { ar: "شقة للإقامة القصيرة — هيا أرات — 3,500 بير يومياً", en: "Short-stay apartment — Haya Arat — 3,500 ETB/day", am: "ለአጭር ቆይታ አፓርታማ — ሃያ አራት — 3,500 ብር/ቀን" }
-} as const;
-
-const services = [
-  ["realEstate", "الشقق والفلل", "Apartments and villas", "አፓርታማዎች እና ቪላዎች"],
-  ["currency", "صرف العملات", "Currency exchange", "የገንዘብ ልውውጥ"],
-  ["travel", "تذاكر السفر", "Travel tickets", "የጉዞ ትኬቶች"],
-  ["shipping", "الشحن", "Shipping", "ጭነት"],
-  ["universities", "التقديم الجامعي", "University applications", "የዩኒቨርሲቲ ማመልከቻ"],
-  ["visas", "التأشيرات والمساعدة الإجرائية", "Visas and procedural assistance", "ቪዛዎች እና የሥርዓት እገዛ"],
-  ["visitUmrah", "الزيارة والعمرة", "Visits and Umrah", "ጉብኝት እና ዑምራ"]
-] as const;
-
-export default async function NewRequestPage({
-  params,
-  searchParams
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ submitted?: string; error?: string; service?: string; sample?: string; [key: string]: string | undefined }>;
-}) {
-  const { locale: rawLocale } = await params;
-  if (!isLocale(rawLocale)) notFound();
-  const locale = rawLocale;
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const t = copy[locale];
-  const query = await searchParams;
-  const submitted = typeof query.submitted === "string" ? query.submitted : undefined;
-  const error = typeof query.error === "string" ? query.error : undefined;
-  const service = typeof query.service === "string" ? query.service : undefined;
-  const sample = typeof query.sample === "string" ? query.sample : undefined;
-  const selectedService = services.find(([key]) => key === service)?.[0] ?? "realEstate";
-  const selectedSample = sample && sample in demoProperties ? sample as keyof typeof demoProperties : null;
-  const selectedSampleTitle = selectedSample ? demoProperties[selectedSample][locale] : null;
-  const fieldLabels: Record<string, [string, string, string]> = {
-    origin: ["مدينة المغادرة", "Departure city", "የመነሻ ከተማ"],
-    destination: ["مدينة الوصول / الوجهة", "Destination", "መድረሻ"],
-    depart: ["تاريخ الذهاب", "Departure date", "የመነሻ ቀን"],
-    return: ["تاريخ العودة", "Return date", "የመመለሻ ቀን"],
-    passengers: ["عدد المسافرين", "Passengers", "ተጓዦች"],
-    currencyFrom: ["العملة التي تملكها", "Currency to exchange", "የሚቀየር ምንዛሬ"],
-    currencyTo: ["العملة المطلوبة", "Target currency", "የሚፈለግ ምንዛሬ"],
-    amount: ["المبلغ", "Amount", "መጠን"],
-    pickup: ["مكان الاستلام", "Collection location", "የመቀበያ ቦታ"],
-    route: ["اتجاه الشحن", "Shipping route", "የጭነት አቅጣጫ"],
-    parcelType: ["نوع الشحنة", "Parcel type", "የጭነት አይነት"],
-    weight: ["الوزن التقريبي", "Approximate weight", "ግምታዊ ክብደት"],
-    quantity: ["عدد الطرود", "Parcel quantity", "የጥቅል ብዛት"],
-    tracking: ["رقم التتبع المطلوب الاستفسار عنه", "Tracking reference", "የመከታተያ ቁጥር"],
-    nationality: ["الجنسية", "Nationality", "ዜግነት"],
-    visaType: ["نوع التأشيرة", "Visa type", "የቪዛ አይነት"],
-    travelDate: ["موعد السفر المتوقع", "Expected travel date", "የጉዞ ቀን"],
-    country: ["بلد الدراسة", "Study destination", "የትምህርት መዳረሻ"],
-    degree: ["الدرجة العلمية", "Degree", "ዲግሪ"],
-    major: ["التخصص المطلوب", "Preferred major", "የትምህርት ዘርፍ"],
-    tripType: ["نوع الرحلة", "Trip type", "የጉዞ አይነት"],
-    cabin: ["درجة السفر", "Cabin class", "የጉዞ ክፍል"],
-    adults: ["عدد البالغين", "Adults", "አዋቂዎች"],
-    children: ["عدد الأطفال", "Children", "ልጆች"],
-    infants: ["عدد الرضع", "Infants", "ጨቅላ ሕፃናት"],
-    origin_2: ["مدينة مغادرة الرحلة الثانية", "Second flight origin", "የሁለተኛ ጉዞ መነሻ"],
-    destination_2: ["مدينة وصول الرحلة الثانية", "Second flight destination", "የሁለተኛ ጉዞ መድረሻ"],
-    depart_2: ["تاريخ الرحلة الثانية", "Second flight date", "የሁለተኛ ጉዞ ቀን"],
-    origin_3: ["مدينة مغادرة الرحلة الثالثة", "Third flight origin", "የሶስተኛ ጉዞ መነሻ"],
-    destination_3: ["مدينة وصول الرحلة الثالثة", "Third flight destination", "የሶስተኛ ጉዞ መድረሻ"],
-    depart_3: ["تاريخ الرحلة الثالثة", "Third flight date", "የሶስተኛ ጉዞ ቀን"],
-    origin_4: ["مدينة مغادرة الرحلة الرابعة", "Fourth flight origin", "የአራተኛ ጉዞ መነሻ"],
-    destination_4: ["مدينة وصول الرحلة الرابعة", "Fourth flight destination", "የአራተኛ ጉዞ መድረሻ"],
-    depart_4: ["تاريخ الرحلة الرابعة", "Fourth flight date", "የአራተኛ ጉዞ ቀን"],
-    origin_5: ["مدينة مغادرة الرحلة الخامسة", "Fifth flight origin", "የአምስተኛ ጉዞ መነሻ"],
-    destination_5: ["مدينة وصول الرحلة الخامسة", "Fifth flight destination", "የአምስተኛ ጉዞ መድረሻ"],
-    depart_5: ["تاريخ الرحلة الخامسة", "Fifth flight date", "የአምስተኛ ጉዞ ቀን"],
-    origin_6: ["مدينة مغادرة الرحلة السادسة", "Sixth flight origin", "የስድስተኛ ጉዞ መነሻ"],
-    destination_6: ["مدينة وصول الرحلة السادسة", "Sixth flight destination", "የስድስተኛ ጉዞ መድረሻ"],
-    depart_6: ["تاريخ الرحلة السادسة", "Sixth flight date", "የስድስተኛ ጉዞ ቀን"],
-    travellers: ["عدد المسافرين", "Travellers", "ተጓዦች"],
-    departure: ["تاريخ المغادرة", "Departure date", "የመነሻ ቀን"],
-    nights: ["عدد ليالي الإقامة", "Number of nights", "የምሽት ብዛት"],
-    flightOffer: ["رقم عرض الرحلة", "Flight offer reference", "የበረራ ማጣቀሻ"],
-    flightPrice: ["السعر المبدئي من سكني", "Preliminary Sakani price", "የሳካኒ ጊዜያዊ ዋጋ"],
-    airline: ["شركة الطيران", "Airline", "አየር መንገድ"],
-    flightRoute: ["مسار الرحلة", "Flight route", "የበረራ መንገድ"],
-    passengerDetails: ["بيانات المسافرين", "Passenger details", "የተጓዦች መረጃ"],
-    contactEmail: ["البريد الإلكتروني للتواصل", "Contact email", "የመገናኛ ኢሜይል"]
-  };
-  const prefilledDetails = Object.entries(query)
-    .filter(([key, value]) => key in fieldLabels && value !== undefined)
-    .map(([key, raw]) => {
-      const value = (Array.isArray(raw) ? raw.join(", ") : raw ?? "").trim().slice(0, key === "passengerDetails" ? 3500 : 500);
-      return value ? `${fieldLabels[key][locale === "ar" ? 0 : locale === "en" ? 1 : 2]}: ${value}` : "";
-    })
-    .filter(Boolean)
-    .join("\n")
-    .slice(0, 5000);
-  const nextParams = new URLSearchParams();
-  nextParams.set("service", selectedService);
-  if (selectedSample) nextParams.set("sample", selectedSample);
-  for (const [key, value] of Object.entries(query)) {
-    if (value && !["service", "sample", "submitted", "error"].includes(key)) nextParams.set(key, value);
-  }
-  const nextPath = `/${locale}/requests/new?${nextParams.toString()}`;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <main dir={locale === "ar" ? "rtl" : "ltr"} className="min-h-screen bg-[#f5f2eb] px-5 py-8 text-[#252a28] sm:py-12">
-      <div className="mx-auto max-w-2xl">
-      <header className="mb-8 flex items-center justify-between gap-4 rounded-[24px] border border-[#e7e1d6] bg-white px-5 py-4 shadow-[0_14px_40px_-30px_rgba(32,39,37,0.35)]">
-        <Link href={`/${locale}`} aria-label={t.home} className="rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><SakaniLogo locale={locale} light /></Link>
-        <Link href={`/${locale}`} className="rounded-full border border-[#c6a45b]/60 px-4 py-2 text-sm font-semibold text-[#202725] transition hover:bg-[#f3f0e9]">{t.home}</Link>
+    <main dir={dirOf(locale)} className="min-h-screen bg-[#f3f0e9] text-[#252a28]">
+      <header className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-4">
+        <div aria-hidden="true" />
+        <Link href={`/${locale}`} aria-label={t.brand} className="justify-self-center rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c6a45b]"><svg viewBox="0 0 300 180" role="img" aria-label="شعار وكالة سكني" className="h-14 w-auto sm:h-16"><path d="M42 91V75Q42 66 50 58L112 8Q138 -8 164 8L205 39" fill="none" stroke="#ff9418" strokeWidth="16" strokeLinecap="square" strokeLinejoin="round"/><path d="M232 63L248 78V91" fill="none" stroke="#ff9418" strokeWidth="16" strokeLinecap="square"/><path d="M42 150V158Q42 166 52 166H238Q248 166 248 156V150" fill="none" stroke="#ff9418" strokeWidth="16" strokeLinecap="square"/><path d="M128 68L154 94L218 30" fill="none" stroke="#35bfc0" strokeWidth="16" strokeLinecap="square"/><text x="145" y="137" textAnchor="middle" fontSize="53" fontWeight="800" fill="#38383a" direction="rtl">سكني</text></svg></Link>
+        <nav aria-label={t.languages} className="flex items-center justify-self-end gap-2 text-[11px] font-semibold text-[#626965] sm:gap-4 sm:text-sm">
+          {locales.map((l) => (
+            <Link key={l} href={`/${l}`} lang={l} className={l === locale ? "text-[#a47f37] underline underline-offset-4" : "hover:text-[#a47f37]"}>
+              {l.toUpperCase()}
+            </Link>
+          ))}
+          <Link href={`/${locale}/auth`} className="hidden rounded-full border border-[#c6a45b] px-4 py-2 text-[#202725] sm:inline-flex">
+            {locale === "ar" ? "حسابي" : locale === "en" ? "My account" : "መለያዬ"}
+          </Link>
+  
+          <a href={`/${locale}/admin`} aria-label={locale === "ar" ? "فتح لوحة الإدارة" : locale === "en" ? "Open admin dashboard" : "የአስተዳደር ፓነልን ክፈት"} className="relative z-20 inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full bg-[#202725] px-4 py-2 text-xs font-bold text-white pointer-events-auto touch-manipulation transition hover:bg-[#3d5147] sm:px-5 sm:text-sm">
+            {locale === "ar" ? "الإدارة" : locale === "en" ? "Admin" : "አስተዳደር"}
+          </a>      </nav>
       </header>
-      <h1 className="text-3xl font-bold tracking-tight text-[#202725] sm:text-4xl">{t.title}</h1>
-      <p className="mt-3 max-w-xl leading-8 text-[#626965]">{t.intro}</p>
-      {submitted && service === "travel" ? <div role="status" className="mx-auto mt-5 max-w-sm rounded-3xl bg-white p-6 text-center shadow-lg"><SakaniLogo locale={locale} /><p className="mt-5 text-2xl font-extrabold text-[#3b4a9f]">{locale === "ar" ? "تم استلام طلب رحلتك!" : locale === "am" ? "የበረራ ጥያቄዎ ደርሷል!" : "Your flight request is in!"}</p><p className="mt-4 border-t-2 border-dashed pt-4 text-sm">{locale === "ar" ? "هذا ليس تذكرة. سيتواصل معك فريق سكني لتأكيد السعر والدفع وإصدار التذكرة." : locale === "am" ? "ይህ ትኬት አይደለም። የሳካኒ ቡድን ያነጋግርዎታል።" : "This is not a ticket. Sakani will contact you to confirm the fare, payment and ticketing."}</p></div> : null}
-      {submitted && service !== "travel" ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{t.success} <Link href={`/${locale}/account`} className="mt-2 inline-block font-bold underline">{t.accountLink}</Link></p> : null}
-      {selectedSampleTitle ? <section className="mt-6 rounded-2xl border border-[#d9c89e] bg-[#fbf7eb] p-5"><p className="text-xs font-bold text-[#80632e]">{t.selectedProperty}</p><p className="mt-2 font-semibold">{selectedSampleTitle}</p><p className="mt-2 text-sm leading-6 text-[#71664f]">{t.sampleWarning}</p></section> : null}
-      {error === "invalid" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.invalid}</p> : null}
-      {error === "submit" ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">{t.failed}</p> : null}
-      {user && !user.email_confirmed_at ? (
-        <section className="mt-6 rounded-[24px] border border-[#e7e1d6] bg-white p-6 shadow-sm">
-          <p>{t.login}</p>
-          <Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="mt-2 inline-flex font-semibold text-sakani underline">{t.loginLink}</Link>
-        </section>
-      ) : (
-      <>
-      {!user ? <p className="mt-5 text-sm text-[#626965]"><Link href={`/${locale}/auth?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-sakani underline">{t.loginLink}</Link> — {locale === "ar" ? "سجّل الدخول قبل إرسال الطلب لتحصل على نقاط سكني عند تأكيد الخدمة." : locale === "en" ? "Sign in before submitting to earn Sakani points when your service is confirmed." : "የሳካኒ ነጥቦችን ለማግኘት ከመላክዎ በፊት ይግቡ።"}</p> : null}
-      <form action={submitBookingRequest} className="mt-7 grid gap-5 rounded-[28px] border border-[#e7e1d6] bg-white p-6 shadow-[0_18px_55px_-38px_rgba(32,39,37,0.35)] sm:p-8">
-          <input type="hidden" name="locale" value={locale} />
-          {selectedSample ? <input type="hidden" name="property_sample_id" value={selectedSample} /> : null}
-          <label className="grid gap-2 text-sm font-medium">{t.services}
-            <select name="service_key" required defaultValue={selectedService} className="rounded-xl border border-[#ddd8ce] bg-[#faf9f6] p-3 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20">
-              {services.map(([key, ar, en, am]) => <option key={key} value={key}>{locale === "ar" ? ar : locale === "en" ? en : am}</option>)}
-            </select>
-          </label>
-          <label className="grid gap-2 text-sm font-medium">{t.name}
-            <input name="contact_name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={query.contact_name ?? ""} className="rounded-xl border border-[#e5e0d6] bg-[#faf9f6] p-3.5 outline-none transition focus:border-[#c6a45b] focus:ring-2 focus:ring-[#c6a45b]/20" />
-          </label>
-          <label className="grid gap-2 text-sm font-medium">{t.code}
-            <input name="phone_country_code" required type="text" inputMode="tel" placeholder="+251" pattern="\+[1-9][0-9]{0,3}" className="rounded-xl border p-3" />
-          </label>
-          <label className="grid gap-2 text-sm font-medium">{t.phone}
-            <input name="phone_number" required type="tel" inputMode="numeric" autoComplete="tel-national" minLength={6} maxLength={15} pattern="[0-9]{6,15}" defaultValue={query.phone_number ?? ""} className="rounded-xl border p-3" />
-          </label>
-          <label className="flex items-center gap-3 text-sm">
-            <input name="whatsapp_available" type="checkbox" defaultChecked={query.whatsapp === "yes"} className="h-4 w-4 accent-[#a47f37]" />
-            {t.whatsapp}
-          </label>
-          <label className="grid gap-2 text-sm font-medium">{t.details}
-            <textarea name="details" rows={5} maxLength={5000} defaultValue={prefilledDetails} className="rounded-xl border p-3" />
-          </label>
-          <button type="submit" className="rounded-xl bg-[#202725] px-5 py-3.5 font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#39413d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c6a45b]">{t.submit}</button>
-      </form>
-      </>
-      )}
-      </div>
+
+      <section className="relative overflow-hidden bg-[#202725] text-white">
+        <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full border border-[#c6a45b]/20" />
+        <div className="pointer-events-none absolute -left-10 -top-16 h-52 w-52 rounded-full border border-[#c6a45b]/20" />
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 px-5 py-12 text-center sm:py-16 md:py-20">
+          <div className="relative">
+            <p className="mb-5 inline-flex items-center gap-3 text-sm font-semibold tracking-[0.12em] text-[#d6b66f]"><span className="h-px w-8 bg-[#d6b66f]" />{t.brand}<span className="h-px w-8 bg-[#d6b66f]" /></p>
+            <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.5] sm:text-5xl md:text-6xl">{t.tagline}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#e0e3e1] sm:text-lg">{t.intro}</p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <a href="#services" className="rounded-full bg-[#c6a45b] px-7 py-3 font-bold text-[#202725] transition hover:bg-[#dfc27f]">{t.explore}</a>
+              <Link href={`/${locale}/requests/new`} className="rounded-full border border-white/40 px-7 py-3 font-semibold text-white transition hover:border-[#d6b66f] hover:text-[#e4c77f]">{t.contact}</Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-3xl">
+            <div className="absolute -inset-4 rounded-[2.5rem] border border-[#c6a45b]/20" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#39443e] via-[#29332f] to-[#171e1b] p-5 shadow-2xl shadow-black/30 sm:p-7">
+              <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-[#d6b66f]/20" />
+              <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full border border-[#d6b66f]/15" />
+              <div className="relative flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold tracking-[0.18em] text-[#d6b66f]">ADDIS ABABA · ETHIOPIA</span>
+                <span className="rounded-full border border-[#d6b66f]/30 px-3 py-1 text-[10px] text-[#e8d8b1]">SAKANI</span>
+              </div>
+              <div className="relative mt-5 flex min-h-[260px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#d6b66f]/25 bg-gradient-to-br from-[#66766b] via-[#39483f] to-[#1c2924] sm:min-h-[340px]">
+                <div className="absolute h-56 w-56 rounded-full border border-[#d6b66f]/20 sm:h-72 sm:w-72" />
+                <div className="absolute h-44 w-44 rounded-full border border-[#d6b66f]/15 sm:h-60 sm:w-60" />
+                <div className="relative flex w-full items-center justify-center px-4 py-8"><svg viewBox="0 0 420 300" role="img" aria-label="شعار وكالة سكني" className="h-auto w-full max-w-[430px]"><path d="M62 154V124Q62 110 73 99L171 15Q210 -13 249 15L300 60" fill="none" stroke="#ff9418" strokeWidth="27" strokeLinecap="square" strokeLinejoin="round"/><path d="M342 108L357 125V154" fill="none" stroke="#ff9418" strokeWidth="27" strokeLinecap="square"/><path d="M62 255V270Q62 283 78 283H342Q357 283 357 267V255" fill="none" stroke="#ff9418" strokeWidth="27" strokeLinecap="square"/><path d="M193 117L236 160L328 67" fill="none" stroke="#35bfc0" strokeWidth="27" strokeLinecap="square" strokeLinejoin="miter"/><text x="210" y="222" textAnchor="middle" fontSize="82" fontWeight="800" fill="#38383a" direction="rtl">سكني</text></svg></div>
+              </div>
+              <div className="relative mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-4">
+                <div><p className="text-sm font-bold text-white">{locale === "ar" ? "مرحباً بك في أديس أبابا" : locale === "en" ? "Welcome to Addis Ababa" : "ወደ አዲስ አበባ እንኳን በደህና መጡ"}</p><p className="mt-1 text-xs text-[#c5cec8]">{locale === "ar" ? "نرافقك لتجد ما تحتاجه" : locale === "en" ? "Here to help you feel at home" : "እንደ ቤትዎ እንዲሰማዎ እንረዳዎታለን"}</p></div>
+                <div className="shrink-0"><SakaniLogo locale={locale} compact /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="services" className="mx-auto max-w-6xl scroll-mt-8 px-5 py-16 sm:py-20">
+        <div className="mb-9 max-w-2xl">
+          <p className="text-sm font-bold tracking-widest text-[#a47f37]">{t.brand}</p>
+          <h2 className="mt-2 text-3xl font-bold text-[#202725] sm:text-4xl">{t.servicesTitle}</h2>
+          <p className="mt-3 leading-7 text-[#68716e]">{t.servicesIntro}</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {t.services.map(([key, title, description, icon, image]) => (
+            <Link key={key} href={key === "realEstate" ? `/${locale}/properties` : `/${locale}/services/${key}`} className="group relative overflow-hidden rounded-[28px] border border-[#e2ded5] bg-white p-6 shadow-[0_12px_35px_-25px_rgba(32,39,37,.32)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c6a45b]/70 hover:shadow-[0_24px_55px_-28px_rgba(32,39,37,.35)]">
+              <div className="relative -mx-6 -mt-6 mb-6 h-52 overflow-hidden bg-[#e8e3d8]">
+                <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#202725]/65 via-[#202725]/10 to-transparent" />
+                {(key === "travel" || key === "visas") && <div className="absolute top-4 end-4 rounded-full border border-white/40 bg-[#202725]/80 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-white shadow-lg backdrop-blur-sm">{key === "travel" ? (locale === "ar" ? "FLIGHT BOOKING" : locale === "en" ? "FLIGHT BOOKING" : "የበረራ ትኬት") : (locale === "ar" ? "VISA SERVICES" : locale === "en" ? "VISA SERVICES" : "የቪዛ አገልግሎት")}</div>}
+                <div className="absolute bottom-4 start-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/90 text-2xl text-[#9a7839] shadow-lg backdrop-blur-sm">{icon}</div>
+              </div>
+              <h3 className="text-lg font-bold text-[#252f2b] group-hover:text-[#9a7839]">{title}</h3>
+              <p className="mt-2 text-sm leading-7 text-[#68716e]">{description}</p>
+              <span className="mt-5 inline-flex text-sm font-bold text-[#9a7839]">{locale === "ar" ? "اطلب الخدمة ←" : locale === "en" ? "Request service →" : "አገልግሎት ይጠይቁ →"}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-[#e2e2de] bg-[#e9e7e1]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-2 md:py-20">
+          <div>
+            <p className="text-sm font-bold tracking-widest text-[#a47f37]">{t.brand}</p>
+            <h2 className="mt-3 text-3xl font-bold leading-relaxed text-[#202725]">{t.aboutTitle}</h2>
+            <p className="mt-4 leading-8 text-[#626965]">{t.aboutText}</p>
+          </div>
+          <div className="rounded-3xl bg-[#303a36] p-8 text-white shadow-xl">
+            <div className="mb-5 text-3xl text-[#d6b66f]">✧</div>
+            <h3 className="text-2xl font-bold text-[#e4c77f]">{t.whyTitle}</h3>
+            <p className="mt-4 leading-8 text-[#e3e6e4]">{t.whyText}</p>
+            <Link href={`/${locale}/requests/new`} className="mt-7 inline-flex rounded-full bg-[#c6a45b] px-6 py-3 font-bold text-[#202725] hover:bg-[#dfc27f]">{t.contact}</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-[#202725] text-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-9 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xl font-bold text-[#e4c77f]">{t.brand}</p>
+            <p className="mt-2 text-sm text-[#d5d9d7]">{t.footer}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <span className="text-[#d6b66f]">{t.social}:</span>
+            <a href="https://www.facebook.com/profile.php?id=61578905237392" target="_blank" rel="noreferrer" className="hover:text-[#e4c77f]">Facebook</a>
+            <a href="https://www.tiktok.com/@sakani.17" target="_blank" rel="noreferrer" className="hover:text-[#e4c77f]">TikTok</a>
+            <Link href={`/${locale}/auth`} className="hover:text-[#e4c77f]">{locale === "ar" ? "حساب العميل" : locale === "en" ? "Customer account" : "የደንበኛ መለያ"}</Link>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }
