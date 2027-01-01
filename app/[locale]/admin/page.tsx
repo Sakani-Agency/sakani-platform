@@ -50,7 +50,7 @@ function Metric({ label, value, note, icon, tone = "olive" }: {
 
 export default async function AdminPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; flight_pricing_saved?: string; section?: string }>;
+  searchParams: Promise<{ updated?: string; error?: string; member_added?: string; member_updated?: string; task_created?: string; task_updated?: string; campaign_created?: string; lead_created?: string; lead_updated?: string; campaign_updated?: string; flight_pricing_saved?: string; flight_pricing_mode?: string; flight_pricing_value?: string; flight_pricing_currency?: string; section?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -139,7 +139,7 @@ export default async function AdminPage({ params, searchParams }: {
 
         <div className="mx-auto max-w-[1500px] space-y-9 px-4 py-6 sm:px-8 sm:py-8">
           {(query.updated || query.member_added || query.member_updated || query.task_created || query.task_updated || query.campaign_created || query.campaign_updated || query.lead_created || query.lead_updated || query.flight_pricing_saved || query.error) && <div className={`rounded-xl border p-4 text-sm ${query.error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.flight_pricing_saved ? "تم حفظ إعدادات تسعير الطيران." : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
+            {query.updated ? "تم تحديث حالة الطلب بنجاح." : query.member_added ? "تمت إضافة عضوية الفريق." : query.member_updated ? "تم تحديث بيانات الموظف وصلاحياته." : query.task_created === "1" ? "تم إنشاء المهمة وإسنادها." : query.task_updated === "1" ? "تم تحديث المهمة." : query.campaign_created === "1" ? "تم إنشاء الحملة." : query.campaign_updated === "1" ? "تم تحديث الحملة." : query.lead_created === "1" ? "تم تسجيل العميل المحتمل." : query.lead_updated === "1" ? "تم تحديث متابعة العميل." : query.flight_pricing_saved ? `تم حفظ إعدادات تسعير الطيران بنجاح: ${query.flight_pricing_mode === "percent" ? "هامش بنسبة" : "هامش ثابت"} ${query.flight_pricing_value ?? ""}${query.flight_pricing_mode === "percent" ? "%" : ` ${query.flight_pricing_currency ?? "USD"}`}.` : query.error === "last_owner" ? "لا يمكن إيقاف أو تغيير دور آخر مالك نشط للوكالة." : query.error === "role" ? "لا تسمح صلاحياتك بهذا التغيير." : "لم تكتمل العملية. تحقق من البيانات والصلاحيات ثم حاول مجدداً."}
           </div>}
 
           {activeSection === "overview" && <section id="overview" className="scroll-mt-24">
